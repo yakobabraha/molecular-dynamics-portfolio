@@ -74,14 +74,45 @@ int main(int argc, char *argsv[]) {
 }
 
 void calculateF() {
-  std::list<Particle>::iterator iterator;
-  iterator = particles.begin();
-
-  for (auto &p1 : particles) {
-    for (auto &p2 : particles) {
-      // @TODO: insert calculation of forces here!
+    // First, reset all forces to zero
+    for (auto& p : particles) {
+        p.getF() = {0.0, 0.0, 0.0};
     }
-  }
+
+    // Compute pairwise forces
+    for (auto it1 = particles.begin(); it1 != particles.end(); ++it1) {
+        auto& p1 = *it1;
+        auto it2 = it1;
+        ++it2;  // Start from next particle to avoid double counting and self-interaction
+
+        for (; it2 != particles.end(); ++it2) {
+            auto& p2 = *it2;
+
+            std::array<double, 3> dx;
+            double distSquared = 0.0;
+
+            // Compute displacement and squared distance
+            for (int i = 0; i < 3; ++i) {
+                dx[i] = p2.getX()[i] - p1.getX()[i];
+                distSquared += dx[i] * dx[i];
+            }
+
+            double dist = std::sqrt(distSquared);
+            double distCubed = dist * dist * dist;
+
+            // Avoid division by zero
+            if (distCubed < 1e-12) continue;
+
+            double factor = (p1.getM() * p2.getM()) / distCubed;
+
+            std::array<double, 3> f_ij;
+            for (int i = 0; i < 3; ++i) {
+                f_ij[i] = factor * dx[i];
+                p1.getF()[i] += f_ij[i];       // Apply force to particle 1
+                p2.getF()[i] -= f_ij[i];       // Newton's 3rd law: equal and opposite to particle 2
+            }
+        }
+    }
 }
 
 void calculateX() {
