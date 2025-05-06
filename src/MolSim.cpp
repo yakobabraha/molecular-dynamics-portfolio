@@ -41,6 +41,7 @@ int main(int argc, char *argsv[]) {
   if (argc != 2) {
     std::cout << "Erroneous programme call! " << std::endl;
     std::cout << "./molsym filename" << std::endl;
+    return 1;
   }
 
   FileReader fileReader;
@@ -85,13 +86,19 @@ void calculateF() {
 
 void calculateX() {
   for (auto &p : particles) {
-    // @TODO: insert calculation of position updates here!
+      for (int i = 0; i < 3; i++) {
+          p.getX()[i] += p.getV()[i] * delta_t +  delta_t * delta_t * 0.5 * p.getF()[i] / p.getM();
+      }
+      p.getOldF() = p.getF();
+
   }
 }
 
 void calculateV() {
   for (auto &p : particles) {
-    // @TODO: insert calculation of veclocity updates here!
+      for (int i = 0; i < 3; i++) {
+          p.getV()[i] += 0.5 * (p.getF()[i] + p.getOldF()[i]) / p.getM() * delta_t;
+      }
   }
 }
 

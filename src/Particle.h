@@ -57,13 +57,14 @@ public:
 
   virtual ~Particle();
 
-  const std::array<double, 3> &getX() const;
+  // removed const so particles are not read only anymore (relevant for calculations in MolSim)
+  std::array<double, 3> &getX();
 
-  const std::array<double, 3> &getV() const;
+  std::array<double, 3> &getV();
 
-  const std::array<double, 3> &getF() const;
+  std::array<double, 3> &getF();
 
-  const std::array<double, 3> &getOldF() const;
+  std::array<double, 3> &getOldF();
 
   double getM() const;
 
