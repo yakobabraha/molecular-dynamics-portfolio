@@ -1,6 +1,7 @@
 
 #include "FileReader.h"
 #include "outputWriter/XYZWriter.h"
+#include "outputWriter/VTKWriter.h"
 #include "utils/ArrayUtils.h"
 
 #include <iostream>
@@ -134,9 +135,13 @@ void calculateV() {
 }
 
 void plotParticles(int iteration) {
-
   std::string out_name("MD_vtk");
+  outputWriter::VTKWriter writer;
+  writer.initializeOutput(particles.size());
 
-  outputWriter::XYZWriter writer;
-  writer.plotParticles(particles, out_name, iteration);
+  for (auto &p : particles) {
+      writer.plotParticle(p);
+  }
+
+  writer.writeFile(out_name, iteration);
 }
