@@ -89,7 +89,7 @@ void calculateF() {
     for (auto it1 = container.begin(); it1 != container.end(); ++it1) {
         auto& p1 = *it1;
         auto it2 = it1;
-        ++it2;  // Start from next particle to avoid double counting and self-interaction
+        ++it2;  // Start from next particle to avoid double counting & self-interaction
 
         for (; it2 != container.end(); ++it2) {
             auto& p2 = *it2;
