@@ -1,5 +1,6 @@
 
 #include "FileReader.h"
+#include "ParticleContainer.h"
 #include "outputWriter/XYZWriter.h"
 #include "outputWriter/VTKWriter.h"
 #include "utils/ArrayUtils.h"
@@ -33,8 +34,7 @@ constexpr double start_time = 0;
 double end_time;
 double delta_t;
 
-// TODO: what data structure to pick?
-std::list<Particle> particles;
+ParticleContainer container;
 
 int main(int argc, char *argsv[]) {
 
@@ -51,7 +51,7 @@ int main(int argc, char *argsv[]) {
   delta_t = std::stod(argsv[3]);
 
   FileReader fileReader;
-  fileReader.readFile(particles, argsv[1]);
+  fileReader.readFile(container.getParticles(), argsv[1]);
 
   double current_time = start_time;
 
@@ -81,17 +81,17 @@ int main(int argc, char *argsv[]) {
 
 void calculateF() {
     // First, reset all forces to zero
-    for (auto& p : particles) {
+    for (auto& p : container.getParticles()) {
         p.getF() = {0.0, 0.0, 0.0};
     }
 
     // Compute pairwise forces
-    for (auto it1 = particles.begin(); it1 != particles.end(); ++it1) {
+    for (auto it1 = container.begin(); it1 != container.end(); ++it1) {
         auto& p1 = *it1;
         auto it2 = it1;
         ++it2;  // Start from next particle to avoid double counting and self-interaction
 
-        for (; it2 != particles.end(); ++it2) {
+        for (; it2 != container.end(); ++it2) {
             auto& p2 = *it2;
 
             std::array<double, 3> dx;
@@ -122,7 +122,7 @@ void calculateF() {
 }
 
 void calculateX() {
-  for (auto &p : particles) {
+  for (auto &p : container.getParticles()) {
       for (int i = 0; i < 3; i++) {
           p.getX()[i] += p.getV()[i] * delta_t +  delta_t * delta_t * 0.5 * p.getF()[i] / p.getM();
       }
@@ -132,7 +132,7 @@ void calculateX() {
 }
 
 void calculateV() {
-  for (auto &p : particles) {
+  for (auto &p : container.getParticles()) {
       for (int i = 0; i < 3; i++) {
           p.getV()[i] += 0.5 * (p.getF()[i] + p.getOldF()[i]) / p.getM() * delta_t;
       }
@@ -142,9 +142,9 @@ void calculateV() {
 void plotParticles(int iteration) {
   std::string out_name("MD_vtk");
   outputWriter::VTKWriter writer;
-  writer.initializeOutput(particles.size());
+  writer.initializeOutput(container.getParticles().size());
 
-  for (auto &p : particles) {
+  for (auto &p : container.getParticles()) {
       writer.plotParticle(p);
   }
 
