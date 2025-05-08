@@ -25,11 +25,11 @@ make
 ## Run Instructions
 After building the project, you can run the simulation using:
 ```bash
-./MolSim <input>
+./MolSim <inputfile> end_time delta_t
 ```
 For example:
 ```bash
-./MolSim ../input/eingabe-sonne.txt
+./MolSim ../input/eingabe-sonne.txt 1000 0.014
 ```
 
 ## Documentation (Doxygen)

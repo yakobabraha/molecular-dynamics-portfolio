@@ -38,14 +38,23 @@ int main(int argc, char *argsv[]) {
   std::cout << "Hello from MolSim for PSE!" << std::endl;
   if (argc != 4) {
     std::cout << "Erroneous programme call! " << std::endl;
-    std::cout << "./molsym filename" << std::endl;
+    std::cout << "./MolSim filename end_time delta_t" << std::endl;
     return 1;
   }
 
   std::string filename = argsv[1];
-
-  end_time = std::stod(argsv[2]);
-  delta_t = std::stod(argsv[3]);
+  try {
+    end_time = std::stod(argsv[2]);
+    delta_t = std::stod(argsv[3]);
+  } catch (const std::invalid_argument& e) {
+      std::cerr << "Error: One of the numeric arguments is not a valid number." << std::endl;
+      std::cout << "./MolSim filename end_time delta_t" << std::endl;
+      return 1;
+  } catch (const std::out_of_range& e) {
+      std::cerr << "Error: One of the numeric arguments is out of range." << std::endl;
+      std::cout << "./MolSim filename end_time delta_t" << std::endl;
+      return 1;
+  }
 
   FileReader fileReader;
   fileReader.readFile(container, argsv[1]);
