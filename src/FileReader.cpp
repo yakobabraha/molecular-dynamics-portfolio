@@ -10,6 +10,8 @@
 #include <iostream>
 #include <sstream>
 
+
+
 void FileReader::readFile(ParticleContainer& container, const char* filename) {
     std::array<double, 3> x;
     std::array<double, 3> v;
@@ -21,26 +23,39 @@ void FileReader::readFile(ParticleContainer& container, const char* filename) {
 
     if (input_file.is_open()) {
         getline(input_file, tmp_string);
+        std::cout << "Read line: " << tmp_string << std::endl;
 
         while (tmp_string.empty() || tmp_string[0] == '#') {
             getline(input_file, tmp_string);
+            std::cout << "Read line: " << tmp_string << std::endl;
         }
 
         std::istringstream numstream(tmp_string);
         numstream >> num_particles;
 
+        std::cout << "Reading " << num_particles << "." << std::endl;
         getline(input_file, tmp_string);
+        std::cout << "Read line: " << tmp_string << std::endl;
 
         for (int i = 0; i < num_particles; i++) {
             std::istringstream datastream(tmp_string);
 
             for (auto& xj : x) datastream >> xj;
-            for (auto& vj : v) datastream >> vj;
-            datastream >> m;
 
+            for (auto& vj : v) datastream >> vj;
+
+            if (datastream.eof()) {
+                std::cout
+                        << "Error reading file: eof reached unexpectedly reading from line "
+                        << i << std::endl;
+                exit(-1);
+            }
+
+            datastream >> m;
             container.emplaceParticle(x, v, m, 0);  // Typ 0 als Standardwert
 
             getline(input_file, tmp_string);
+            std::cout << "Read line: " << tmp_string << std::endl;
         }
     } else {
         std::cerr << "Error: could not open file " << filename << std::endl;
