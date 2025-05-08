@@ -1,21 +1,15 @@
-/*
- * FileReader.h
- *
- *  Created on: 23.02.2010
- *      Author: eckhardw
- */
+#ifndef FILEREADER_H
+#define FILEREADER_H
 
-#pragma once
-
-#include "Particle.h"
-
-#include <list>
+#include <string>
+#include "ParticleContainer.h"
 
 class FileReader {
-
 public:
-  FileReader();
-  virtual ~FileReader();
+    FileReader() = default;
+    ~FileReader() = default;
 
-  void readFile(std::list<Particle> &particles, char *filename);
+    void readFile(ParticleContainer& container, const char* filename);
 };
+
+#endif // FILEREADER_H

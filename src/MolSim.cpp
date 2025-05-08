@@ -51,7 +51,7 @@ int main(int argc, char *argsv[]) {
   delta_t = std::stod(argsv[3]);
 
   FileReader fileReader;
-  fileReader.readFile(container.getParticles(), argsv[1]);
+  fileReader.readFile(container, argsv[1]);
 
   double current_time = start_time;
 
@@ -80,45 +80,32 @@ int main(int argc, char *argsv[]) {
 }
 
 void calculateF() {
-    // First, reset all forces to zero
     for (auto& p : container.getParticles()) {
         p.getF() = {0.0, 0.0, 0.0};
     }
 
-    // Compute pairwise forces
-    for (auto it1 = container.begin(); it1 != container.end(); ++it1) {
-        auto& p1 = *it1;
-        auto it2 = it1;
-        ++it2;  // Start from next particle to avoid double counting & self-interaction
+    container.forEachParticlePair([](Particle& p1, Particle& p2) {
+        std::array<double, 3> dx;
+        double distSquared = 0.0;
 
-        for (; it2 != container.end(); ++it2) {
-            auto& p2 = *it2;
-
-            std::array<double, 3> dx;
-            double distSquared = 0.0;
-
-            // Compute displacement and squared distance
-            for (int i = 0; i < 3; ++i) {
-                dx[i] = p2.getX()[i] - p1.getX()[i];
-                distSquared += dx[i] * dx[i];
-            }
-
-            double dist = std::sqrt(distSquared);
-            double distCubed = dist * dist * dist;
-
-            // Avoid division by zero
-            if (distCubed < 1e-12) continue;
-
-            double factor = (p1.getM() * p2.getM()) / distCubed;
-
-            std::array<double, 3> f_ij;
-            for (int i = 0; i < 3; ++i) {
-                f_ij[i] = factor * dx[i];
-                p1.getF()[i] += f_ij[i];       // Apply force to particle 1
-                p2.getF()[i] -= f_ij[i];       // Newton's 3rd law: equal and opposite to particle 2
-            }
+        for (int i = 0; i < 3; ++i) {
+            dx[i] = p2.getX()[i] - p1.getX()[i];
+            distSquared += dx[i] * dx[i];
         }
-    }
+
+        double dist = std::sqrt(distSquared);
+        double distCubed = dist * dist * dist;
+
+        if (distCubed < 1e-12) return;
+
+        double factor = (p1.getM() * p2.getM()) / distCubed;
+
+        for (int i = 0; i < 3; ++i) {
+            double f = factor * dx[i];
+            p1.getF()[i] += f;
+            p2.getF()[i] -= f;
+        }
+    });
 }
 
 void calculateX() {
