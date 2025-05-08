@@ -11,7 +11,13 @@
 #include <sstream>
 
 
-
+/**
+ * @brief reads particles from file and saves in container
+ *
+ * @param container container of particles
+ * @param filename name of file
+ * @return void
+ */
 void FileReader::readFile(ParticleContainer& container, const char* filename) {
     std::array<double, 3> x;
     std::array<double, 3> v;

@@ -31,3 +31,21 @@ For example:
 ```bash
 ./MolSim ../input/eingabe-sonne.txt
 ```
+
+## Documentation (Doxygen)
+### Enabling Documentation
+The documentation generation is optional and can be controlled via CMake.
+```bash
+# By default, BUILD_DOCS is enabled. You can explicitly enable it:
+cmake -DBUILD_DOCS=ON ..
+```
+If Doxygen is not installed or if you don't need the documentation:
+```bash
+cmake -DBUILD_DOCS=OFF ..
+```
+### Generating Documentation
+Once the build files are configured, you can generate the documentation by running the following command in the build directory:
+```bash
+make doc_doxygen
+```
+This will generate the documentation in the doxys_documentation/ folder.

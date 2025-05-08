@@ -6,6 +6,12 @@
 
 class NewtonForceCalculator : public ForceCalculator {
 public:
+    /**
+     * @brief computes gravitational forces for all particles
+     *
+     * @param container container of all particles
+     * @return void
+     */
     void computeForces(ParticleContainer& container) override {
         for (auto& p : container.getParticles()) {
             p.getF() = {0.0, 0.0, 0.0};

@@ -78,7 +78,10 @@ int main(int argc, char *argsv[]) {
   return 0;
 }
 
-
+/**
+ * @brief calculates the position of all particles
+ * @return void
+ */
 void calculateX() {
   for (auto &p : container.getParticles()) {
       for (int i = 0; i < 3; i++) {
@@ -88,7 +91,10 @@ void calculateX() {
 
   }
 }
-
+/**
+ * @brief calculates the velocity of all particles
+ * @return void
+ */
 void calculateV() {
   for (auto &p : container.getParticles()) {
       for (int i = 0; i < 3; i++) {
