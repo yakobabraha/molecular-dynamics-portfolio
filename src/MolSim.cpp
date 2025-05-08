@@ -4,16 +4,14 @@
 #include "outputWriter/XYZWriter.h"
 #include "outputWriter/VTKWriter.h"
 #include "utils/ArrayUtils.h"
+#include "ForceCalculator.h"
+#include "NewtonForceCalculator.h"
 
 #include <iostream>
-#include <list>
+
 
 /**** forward declaration of the calculation functions ****/
 
-/**
- * calculate the force for all particles
- */
-void calculateF();
 
 /**
  * calculate the position for all particles
@@ -62,7 +60,8 @@ int main(int argc, char *argsv[]) {
     // calculate new x
     calculateX();
     // calculate new f
-    calculateF();
+    std::unique_ptr<ForceCalculator> force = std::make_unique<NewtonForceCalculator>();
+    force->computeForces(container);
     // calculate new v
     calculateV();
 
@@ -79,34 +78,6 @@ int main(int argc, char *argsv[]) {
   return 0;
 }
 
-void calculateF() {
-    for (auto& p : container.getParticles()) {
-        p.getF() = {0.0, 0.0, 0.0};
-    }
-
-    container.forEachParticlePair([](Particle& p1, Particle& p2) {
-        std::array<double, 3> dx;
-        double distSquared = 0.0;
-
-        for (int i = 0; i < 3; ++i) {
-            dx[i] = p2.getX()[i] - p1.getX()[i];
-            distSquared += dx[i] * dx[i];
-        }
-
-        double dist = std::sqrt(distSquared);
-        double distCubed = dist * dist * dist;
-
-        if (distCubed < 1e-12) return;
-
-        double factor = (p1.getM() * p2.getM()) / distCubed;
-
-        for (int i = 0; i < 3; ++i) {
-            double f = factor * dx[i];
-            p1.getF()[i] += f;
-            p2.getF()[i] -= f;
-        }
-    });
-}
 
 void calculateX() {
   for (auto &p : container.getParticles()) {
