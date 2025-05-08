@@ -20,7 +20,7 @@ file(GLOB_RECURSE MY_SRC
 )
 
 # create make target
-add_executable(MolSim ${MY_SRC} src/ParticleContainer.h src/ParticleContainer.cpp src/ForceCalculator.h src/NewtonForceCalculator.h)
+add_executable(MolSim ${MY_SRC} src/ParticleContainer.h src/ParticleContainer.cpp src/ForceCalculator.h src/NewtonForceCalculator.h src/OutputWriter.h src/VTKOutputWriter.h)
 
 # set cxx standard. You may raise this if you want.
 target_compile_features(MolSim

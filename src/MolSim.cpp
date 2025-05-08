@@ -1,11 +1,10 @@
-
 #include "FileReader.h"
 #include "ParticleContainer.h"
 #include "outputWriter/XYZWriter.h"
 #include "outputWriter/VTKWriter.h"
-#include "utils/ArrayUtils.h"
-#include "ForceCalculator.h"
 #include "NewtonForceCalculator.h"
+#include "VTKOutputWriter.h"
+
 
 #include <iostream>
 
@@ -67,7 +66,8 @@ int main(int argc, char *argsv[]) {
 
     iteration++;
     if (iteration % 10 == 0) {
-      plotParticles(iteration);
+        std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
+        writer->writeOutput(container, iteration);
     }
     std::cout << "Iteration " << iteration << " finished." << std::endl;
 
@@ -97,14 +97,3 @@ void calculateV() {
   }
 }
 
-void plotParticles(int iteration) {
-  std::string out_name("MD_vtk");
-  outputWriter::VTKWriter writer;
-  writer.initializeOutput(container.getParticles().size());
-
-  for (auto &p : container.getParticles()) {
-      writer.plotParticle(p);
-  }
-
-  writer.writeFile(out_name, iteration);
-}

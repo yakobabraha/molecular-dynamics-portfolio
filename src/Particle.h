@@ -65,6 +65,13 @@ public:
   std::array<double, 3> &getF();
 
   std::array<double, 3> &getOldF();
+  const std::array<double, 3>& getX() const;
+
+  const std::array<double, 3>& getV() const;
+
+  const std::array<double, 3>& getF() const;
+
+  const std::array<double, 3>& getOldF() const;
 
   double getM() const;
 

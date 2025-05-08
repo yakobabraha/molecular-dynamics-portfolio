@@ -17,6 +17,7 @@ public:
     void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type);
 
     std::vector<Particle>& getParticles();
+    const std::vector<Particle>& getParticles() const;
     std::vector<Particle>::iterator begin();
     std::vector<Particle>::iterator end();
 

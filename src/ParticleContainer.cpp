@@ -12,6 +12,10 @@ std::vector<Particle>& ParticleContainer::getParticles() {
     return particles;
 }
 
+const std::vector<Particle>& ParticleContainer::getParticles() const {
+    return particles;
+}
+
 std::vector<Particle>::iterator ParticleContainer::begin() {
     return particles.begin();
 }
