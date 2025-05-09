@@ -26,9 +26,9 @@ public:
                 dist_squared += dx[i] * dx[i];
             }
 
-            double dist = std::sqrt(distSquared);
+            double dist = std::sqrt(dist_squared);
             double dist_cubed = dist * dist * dist;
-            if (distCubed < 1e-12) return;
+            if (dist_cubed < 1e-12) return;
 
             double factor = (p1.getM() * p2.getM()) / dist_cubed;
 
