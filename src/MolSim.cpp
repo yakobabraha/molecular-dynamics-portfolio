@@ -1,7 +1,5 @@
 #include "FileReader.h"
 #include "ParticleContainer.h"
-#include "outputWriter/XYZWriter.h"
-#include "outputWriter/VTKWriter.h"
 #include "NewtonForceCalculator.h"
 #include "VTKOutputWriter.h"
 
@@ -42,7 +40,7 @@ int main(int argc, char *argsv[]) {
     return 1;
   }
 
-  std::string filename = argsv[1];
+
   try {
     end_time = std::stod(argsv[2]);
     delta_t = std::stod(argsv[3]);
