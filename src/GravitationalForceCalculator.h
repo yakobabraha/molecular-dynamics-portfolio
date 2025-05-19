@@ -1,10 +1,10 @@
-#ifndef NEWTONFORCECALCULATOR_H
-#define NEWTONFORCECALCULATOR_H
+#ifndef GRAVITATIONALFORCECALCULATOR_H
+#define GRAVITATIONALFORCECALCULATOR_H
 
 #include "ForceCalculator.h"
 #include <cmath>
 
-class NewtonForceCalculator : public ForceCalculator {
+class GravitationalForceCalculator : public ForceCalculator {
 public:
     /**
      * @brief computes gravitational forces for all particles
@@ -41,4 +41,4 @@ public:
     }
 };
 
-#endif // NEWTONFORCECALCULATOR_H
+#endif // GRAVITATIONALFORCECALCULATOR_H
