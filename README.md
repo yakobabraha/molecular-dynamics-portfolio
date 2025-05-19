@@ -10,7 +10,7 @@ This project simulates particle interactions using molecular dynamics methods in
 Make sure the following dependencies are installed before building:
 
 - CMake (>= 3.10)
-- C++17 compatible compiler (e.g. g++ >= 7)
+- C++17 compatible compiler (GCC ≥ 9 recommended for full standard support)
 - Xerces-C (`libxerces-c-dev`)
 
 ## Build Instructions
