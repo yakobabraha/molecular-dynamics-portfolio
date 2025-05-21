@@ -1,0 +1,26 @@
+#include "gtest/gtest.h"
+#include "../src/ParticleContainer.h"
+
+// Check that forEachParticlePair applies function for all pairs one time
+TEST(ParticleContainerTest, ForEachParticlePair) {
+    ParticleContainer container;
+    const Particle p1({}, {}, {}, 0);
+    const Particle p2({}, {}, {}, 1);
+    const Particle p3({}, {}, {}, 2);
+    const Particle p4({}, {}, {}, 3);
+    container.addParticle(p1);
+    container.addParticle(p2);
+    container.addParticle(p3);
+    container.addParticle(p4);
+
+
+    container.forEachParticlePair([](Particle& p1, Particle& p2)
+    {
+        p1.getX()[0] += 1;
+        p2.getX()[0] += 1;
+    });
+    for (auto it = container.getParticles().begin(); it != container.getParticles().end(); ++it)
+    {
+        EXPECT_DOUBLE_EQ(it->getX()[0], 3.0);
+    }
+}
