@@ -1,8 +1,8 @@
-#include "FileReader.h"
 #include "CuboidFileReader.h"
 #include "ParticleContainer.h"
 #include "GravitationalForceCalculator.h"
 #include "VTKOutputWriter.h"
+#include "LennardJonesForceCalculator.h"
 
 
 #include <iostream>
@@ -67,7 +67,7 @@ int main(int argc, char *argsv[]) {
     // calculate new x
     calculateX();
     // calculate new f
-    std::unique_ptr<ForceCalculator> force = std::make_unique<GravitationalForceCalculator>();
+    std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
     force->computeForces(container);
     // calculate new v
     calculateV();
