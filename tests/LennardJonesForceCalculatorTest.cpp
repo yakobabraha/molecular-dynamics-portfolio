@@ -20,9 +20,11 @@ constexpr double epsilon = 1e-10;
 TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
     ParticleContainer container;
 
+    const double r_min = std::pow(2.0, 1.0/6.0); // ≈ 1.122462
+
     // Place two particles at 1.1225 units apart (potential minimum for sigma=1)
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
-    std::array<double, 3> x2 = {1.1225, 0.0, 0.0};
+    std::array<double, 3> x2 = {r_min, 0.0, 0.0};
     std::array<double, 3> v = {0.0, 0.0, 0.0};
 
     container.emplaceParticle(x1, v, 1.0, 0);
@@ -42,7 +44,7 @@ TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
 
     // Check that the force is small (since at equilibrium distance)
     double f_magnitude = std::sqrt(f1[0]*f1[0] + f1[1]*f1[1] + f1[2]*f1[2]);
-    EXPECT_LT(f_magnitude, 1e-5);
+    EXPECT_LT(f_magnitude, 1e-10);
 }
 
 /**
@@ -101,23 +103,30 @@ TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
 TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
     ParticleContainer container;
 
-    // Particles very close → strong repulsion
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
-    std::array<double, 3> x2 = {0.9, 0.0, 0.0}; // < σ = 1.0
+    std::array<double, 3> x2 = {0.9, 0.0, 0.0};  // Abstand < σ = 1.0
     std::array<double, 3> v = {0.0, 0.0, 0.0};
 
     container.emplaceParticle(x1, v, 1.0, 0);
     container.emplaceParticle(x2, v, 1.0, 0);
 
-    LennardJonesForceCalculator calc;
-    calc.computeForces(container);
+    LennardJonesForceCalculator calculator;
+    calculator.computeForces(container);
 
-    const auto& f = container.getParticles()[0].getF();
+    const auto& f1 = container.getParticles()[0].getF();
+    const auto& f2 = container.getParticles()[1].getF();
 
-    // Expect strong positive force in x-direction (repulsion)
-    EXPECT_GT(f[0], 1.0);  // Magnitude check
-    EXPECT_NEAR(f[1], 0.0, epsilon);
-    EXPECT_NEAR(f[2], 0.0, epsilon);
+    // Prüfe: Newton's 3. Gesetz
+    for (int i = 0; i < 3; ++i) {
+        EXPECT_NEAR(f1[i], -f2[i], 1e-8);
+    }
+
+    // Prüfe: starke negative Kraft auf Teilchen 0 (x2 ist rechts davon)
+    EXPECT_LT(f1[0], -100.0);  // ← angepasst an tatsächlichen Wert
+
+    // Optional: Betrag prüfen
+    double f_mag = std::sqrt(f1[0]*f1[0] + f1[1]*f1[1] + f1[2]*f1[2]);
+    EXPECT_GT(f_mag, 100.0);
 }
 
 /**
@@ -128,7 +137,7 @@ TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
     ParticleContainer container;
 
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
-    std::array<double, 3> x2 = {2.0, 0.0, 0.0}; // 2σ = 2.0
+    std::array<double, 3> x2 = {2.0, 0.0, 0.0}; // r = 2σ
     std::array<double, 3> v = {0.0, 0.0, 0.0};
 
     container.emplaceParticle(x1, v, 1.0, 0);
@@ -139,9 +148,9 @@ TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
 
     const auto& f = container.getParticles()[0].getF();
 
-    // Expect small negative force in x-direction (attraction)
-    EXPECT_LT(f[0], 0.0);
-    EXPECT_GT(f[0], -0.1);  // Should not be very large
+    // Korrekt: Attraktion bei x2 → positive Kraft auf x1
+    EXPECT_GT(f[0], 0.0);     // Anziehung: Kraft nach rechts
+    EXPECT_LT(f[0], 0.2);     // Schwache Kraft
 }
 
 /**
