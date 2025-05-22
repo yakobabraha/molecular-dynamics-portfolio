@@ -8,14 +8,36 @@
 
 #include "ForceCalculator.h"
 #include "ParticleContainer.h"
+/**
+ * @file LennardJonesForceCalculator.h
+ * @brief Defines the LennardJonesForceCalculator class, which computes inter-particle forces
+ *        using the Lennard-Jones potential.
+ */
 
+/**
+ * @class LennardJonesForceCalculator
+ * @brief Computes forces between particles based on the Lennard-Jones potential.
+ *
+ * This class implements the Lennard-Jones force calculation to simulate
+ * short-range interactions between neutral particles. It resets all forces before computation
+ * and applies Newton's third law to update both interacting particles symmetrically.
+ */
 class LennardJonesForceCalculator : public ForceCalculator {
 public:
+    /**
+     * @brief Compute pairwise Lennard-Jones forces on all particles in the container.
+     *
+     * This function resets all existing forces and then applies the Lennard-Jones
+     * potential to compute new forces between all unordered particle pairs.
+     *
+     * @param container A reference to the ParticleContainer holding all particles.
+     */
     void computeForces(ParticleContainer& container) override;
 
 private:
-    static constexpr double epsilon = 1.0;  // ε
-    static constexpr double sigma = 1.0;    // σ
+    static constexpr double epsilon = 1.0;  ///< Depth of the potential well (ε)
+    static constexpr double sigma = 1.0;    ///< Finite distance at which the potential is zero (σ)
+
 };
 
 #endif //PSEMOLDYN_GROUPA_LENNARDJONESFORCECALCULATOR_H
