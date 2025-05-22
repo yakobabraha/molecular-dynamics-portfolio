@@ -1,6 +1,5 @@
 #include "CuboidFileReader.h"
 #include "ParticleContainer.h"
-#include "GravitationalForceCalculator.h"
 #include "VTKOutputWriter.h"
 #include "LennardJonesForceCalculator.h"
 
@@ -21,10 +20,7 @@ void calculateX();
  */
 void calculateV();
 
-/**
- * plot the particles to a xyz-file
- */
-void plotParticles(int iteration);
+
 
 constexpr double start_time = 0;
 double end_time;
