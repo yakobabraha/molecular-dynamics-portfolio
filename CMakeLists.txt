@@ -3,6 +3,25 @@ cmake_minimum_required(VERSION 3.10)
 # define project name, version
 project(PSEMolDyn_GroupA VERSION 0.0.1)
 
+option(LOG_LEVEL "Set log level (trace, debug, info, warn, error, critical, off)" "info")
+add_compile_definitions(LOG_LEVEL="${LOG_LEVEL}")
+
+# Set SPDLOG_ACTIVE_LEVEL based on LOG_LEVEL
+if(LOG_LEVEL STREQUAL "trace")
+    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_TRACE)
+elseif(LOG_LEVEL STREQUAL "debug")
+    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG)
+elseif(LOG_LEVEL STREQUAL "info")
+    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_INFO)
+elseif(LOG_LEVEL STREQUAL "warn")
+    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_WARN)
+elseif(LOG_LEVEL STREQUAL "error")
+    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_ERROR)
+elseif(LOG_LEVEL STREQUAL "critical")
+    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_CRITICAL)
+elseif(LOG_LEVEL STREQUAL "off")
+    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_OFF)
+endif()
 
 # let ccmake and cmake-gui offer the default build type options
 set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug;Release;RelWithDebInfo;MinSizeRel")
@@ -40,6 +59,7 @@ target_link_libraries(MolSim
         # stuff that is used in headers and source files
         PUBLIC
             xerces-c
+            spdlog::spdlog
 )
 
 # activate all compiler warnings. Clean up your code :P
@@ -68,3 +88,10 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(googletest)
 
 add_subdirectory(tests)
+
+FetchContent_Declare(
+        spdlog
+        GIT_REPOSITORY https://github.com/gabime/spdlog.git
+        GIT_TAG v1.15.3
+)
+FetchContent_MakeAvailable(spdlog)

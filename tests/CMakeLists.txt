@@ -1,9 +1,18 @@
 enable_testing()
 
-add_executable(ParticleContainerTest ParticleContainerTest.cpp
+add_executable(ParticleContainerTest
+        ParticleContainerTest.cpp
+        LennardJonesForceCalculatorTest.cpp
+        CuboidFileReaderTest.cpp
+        CuboidGeneratorTest.cpp
+
         ${CMAKE_SOURCE_DIR}/src/Particle.cpp
-        ${CMAKE_SOURCE_DIR}/src/ParticleContainer.cpp LennardJonesForceCalculatorTest.cpp CuboidFileReaderTest.cpp CuboidFileReaderTest.cpp CuboidGeneratorTest.cpp CuboidGeneratorTest.cpp)
-target_link_libraries(ParticleContainerTest gtest_main)
+        ${CMAKE_SOURCE_DIR}/src/ParticleContainer.cpp
+        ${CMAKE_SOURCE_DIR}/src/LennardJonesForceCalculator.cpp
+        ${CMAKE_SOURCE_DIR}/src/CuboidFileReader.cpp
+        ${CMAKE_SOURCE_DIR}/src/CuboidGenerator.cpp
+)
+target_link_libraries(ParticleContainerTest gtest_main spdlog)
 
 target_include_directories(ParticleContainerTest PRIVATE ${CMAKE_SOURCE_DIR}/src)
 
