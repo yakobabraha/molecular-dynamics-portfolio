@@ -53,6 +53,7 @@ target_compile_options(MolSim
 
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/modules)
 
+set(DOXYGEN_EXECUTABLE "/usr/bin/doxygen")
 include(doxygen)
 
 enable_testing()
