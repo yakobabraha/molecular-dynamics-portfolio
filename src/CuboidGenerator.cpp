@@ -3,7 +3,7 @@
 //
 
 #include "CuboidGenerator.h"
-#include "MaxwellBoltzmannDistribution.h"
+#include "utils/MaxwellBoltzmannDistribution.h"
 
 void CuboidGenerator::generateCuboid(ParticleContainer& container,
                                      const std::array<double, 3>& origin,
