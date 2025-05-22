@@ -1,4 +1,5 @@
 #include "FileReader.h"
+#include "CuboidFileReader.h"
 #include "ParticleContainer.h"
 #include "GravitationalForceCalculator.h"
 #include "VTKOutputWriter.h"
@@ -54,8 +55,8 @@ int main(int argc, char *argsv[]) {
       return 1;
   }
 
-  FileReader fileReader;
-  fileReader.readFile(container, argsv[1]);
+  CuboidFileReader fileReader;
+  fileReader.readCuboidsFromFile(container, argsv[1]);
 
   double current_time = start_time;
 
