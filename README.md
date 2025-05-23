@@ -29,13 +29,13 @@ After building the project, you can run the simulation using:
 ```
 For example:
 ```bash
-./MolSim ../input/eingabe-sonne.txt 1000 0.014
+./MolSim ../input/eingabe-cuboid.txt 5 0.0002
 ```
 The input file needs to have the following format:
 ```bash
 x y z N1 N2 N3 h m vx vy vz thermalVel
 ```
-You can also run the simulation in benchmarking mode, which disables all VTK output and Logging using:
+You can also run the simulation in benchmarking mode, which disables all VTK output using:
 ```bash
 ./MolSim <inputfile> end_time delta_t --no-output
 ```
@@ -57,3 +57,16 @@ Once the build files are configured, you can generate the documentation by runni
 make doc_doxygen
 ```
 This will generate the documentation in the doxys_documentation/ folder.
+
+## Testing
+After building, you can run all our tests using: 
+```bash
+ctest
+```
+
+## Logging
+You can control which messages are printed by choosing a log level via:
+```bash
+cmake -DLOG_LEVEL=trace ..
+```
+trace is detailed, you can also choose debug, info (default, for benchmarking), warn, error, critical and off
