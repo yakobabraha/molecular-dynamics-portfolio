@@ -33,7 +33,7 @@ jobs:
       - name: Run Main Program
         run: |
           cd build
-          ./MolSim ../input/eingabe-cuboid.txt 1000 0.014
+          ./MolSim ../input/eingabe-cuboid.txt 5 0.0002
 
       - name: Run Unit Tests
         run: |
