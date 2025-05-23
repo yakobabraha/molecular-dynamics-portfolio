@@ -31,6 +31,14 @@ For example:
 ```bash
 ./MolSim ../input/eingabe-sonne.txt 1000 0.014
 ```
+The input file needs to have the following format:
+```bash
+x y z N1 N2 N3 h m vx vy vz thermalVel
+```
+You can also run the simulation in benchmarking mode, which disables all VTK output and Logging using:
+```bash
+./MolSim <inputfile> end_time delta_t --no-output
+```
 
 ## Documentation (Doxygen)
 ### Enabling Documentation
