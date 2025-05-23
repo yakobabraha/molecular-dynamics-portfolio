@@ -69,8 +69,7 @@ int main(int argc, char *argsv[]) {
       return 1;
   }
 
-  CuboidFileReader fileReader;
-  fileReader.readCuboidsFromFile(container, argsv[1]);
+  CuboidFileReader::readCuboidsFromFile(container, argsv[1]);
 
   double current_time = start_time;
   int iteration = 0;

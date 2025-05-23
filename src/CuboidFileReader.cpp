@@ -21,8 +21,9 @@ void CuboidFileReader::readCuboidsFromFile(ParticleContainer& container, const s
         if (line.empty() || line[0] == '#') continue;
 
         std::istringstream iss(line);
-        std::array<double, 3> origin, velocity;
-        std::array<int, 3> dimensions;
+        std::array<double, 3> origin{};
+        std::array<double, 3> velocity{};
+        std::array<int, 3> dimensions{};
         double h, m, thermalVel;
 
         if (!(iss >> origin[0] >> origin[1] >> origin[2]

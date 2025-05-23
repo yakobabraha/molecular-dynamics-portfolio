@@ -31,8 +31,7 @@ TEST(CuboidFileReaderTest, ValidFileCreatesParticles) {
     );
 
     ParticleContainer container;
-    CuboidFileReader reader;
-    reader.readCuboidsFromFile(container, filename);
+    CuboidFileReader::readCuboidsFromFile(container, filename);
 
     // 2×2×1 = 4 particles
     EXPECT_EQ(container.getParticles().size(), 4);
@@ -87,8 +86,7 @@ TEST(CuboidFileReaderTest, SkipsCommentsAndEmptyLines) {
     );
 
     ParticleContainer container;
-    CuboidFileReader reader;
-    reader.readCuboidsFromFile(container, filename);
+    CuboidFileReader::readCuboidsFromFile(container, filename);
 
     EXPECT_EQ(container.getParticles().size(), 1);
     std::remove(filename.c_str());
