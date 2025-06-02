@@ -23,7 +23,7 @@ jobs:
         run: |
           mkdir build
           cd build
-          cmake .. -DBUILD_DOCS=OFF -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address -g"
+          cmake .. -DBUILD_DOCS=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-fsanitize=address -g"
 
       - name: Build with Make
         run: |
@@ -33,7 +33,7 @@ jobs:
       - name: Run Main Program
         run: |
           cd build
-          ./MolSim ../input/eingabe-cuboid.txt 5 0.0002
+          ./MolSim ../input/eingabe-cuboid.txt 5 0.2
 
       - name: Run Unit Tests
         run: |
