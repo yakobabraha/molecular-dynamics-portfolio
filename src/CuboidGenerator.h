@@ -7,8 +7,7 @@
 #include "ParticleContainer.h"
 #include <array>
 
-class CuboidGenerator {
-public:
+namespace CuboidGenerator {
     /**
      * @brief Generates a 3D cuboid of particles with Brownian motion perturbation.
      *
@@ -20,7 +19,7 @@ public:
      * @param velocity Initial velocity vector (base velocity for all)
      * @param thermalVel Standard deviation of thermal velocity (Brownian noise)
      */
-    static void generateCuboid(ParticleContainer& container,
+    void generateCuboid(ParticleContainer& container,
                                const std::array<double, 3>& origin,
                                const std::array<int, 3>& dimensions,
                                double h,
