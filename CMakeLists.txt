@@ -3,25 +3,16 @@ cmake_minimum_required(VERSION 3.10)
 # define project name, version
 project(PSEMolDyn_GroupA VERSION 0.0.1)
 
-option(LOG_LEVEL "Set log level (trace, debug, info, warn, error, critical, off)" "info")
-add_compile_definitions(LOG_LEVEL="${LOG_LEVEL}")
-
-# Set SPDLOG_ACTIVE_LEVEL based on LOG_LEVEL
-if(LOG_LEVEL STREQUAL "trace")
-    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_TRACE)
-elseif(LOG_LEVEL STREQUAL "debug")
-    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_DEBUG)
-elseif(LOG_LEVEL STREQUAL "info")
-    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_INFO)
-elseif(LOG_LEVEL STREQUAL "warn")
-    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_WARN)
-elseif(LOG_LEVEL STREQUAL "error")
-    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_ERROR)
-elseif(LOG_LEVEL STREQUAL "critical")
-    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_CRITICAL)
-elseif(LOG_LEVEL STREQUAL "off")
-    add_compile_definitions(SPDLOG_ACTIVE_LEVEL=SPDLOG_LEVEL_OFF)
-endif()
+# Set the Logging Level
+set(LOG_LEVEL_LIST "TRACE" "DEBUG" "INFO" "WARN" "ERROR" "CRITICAL" "OFF")
+set(LOG_LEVEL "INFO" CACHE STRING "Set the Logging level, default (INFO), available options: TRACE, DEBUG, INFO, WARN, ERROR, CRITICAL, OFF")
+set_property(CACHE LOG_LEVEL PROPERTY STRINGS ${LOG_LEVEL_LIST})
+# Convert the logging level string to its corresponding number
+list(FIND LOG_LEVEL_LIST ${LOG_LEVEL} LOG_LEVEL_INDEX)
+if (${LOG_LEVEL_INDEX} EQUAL -1)
+    message(FATAL_ERROR "Invalid logging level: ${LOG_LEVEL}")
+endif ()
+add_compile_definitions(SPDLOG_ACTIVE_LEVEL=${LOG_LEVEL_INDEX})
 
 # let ccmake and cmake-gui offer the default build type options
 set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug;Release;RelWithDebInfo;MinSizeRel")
