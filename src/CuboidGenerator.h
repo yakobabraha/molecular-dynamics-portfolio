@@ -2,8 +2,6 @@
 // Created by niko on 22.05.2025.
 //
 
-#ifndef MOLECULAR_DYNAMICS_SIMULATION4_CUBOIDGENERATOR_H
-#define MOLECULAR_DYNAMICS_SIMULATION4_CUBOIDGENERATOR_H
 #pragma once
 
 #include "ParticleContainer.h"
@@ -31,4 +29,3 @@ public:
                                double thermalVel);
 };
 
-#endif //MOLECULAR_DYNAMICS_SIMULATION4_CUBOIDGENERATOR_H
