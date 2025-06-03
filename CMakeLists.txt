@@ -31,7 +31,7 @@ file(GLOB_RECURSE MY_SRC
 )
 
 # create make target
-add_executable(MolSim ${MY_SRC} src/ParticleContainer.h src/ParticleContainer.cpp src/ForceCalculator.h src/GravitationalForceCalculator.h src/OutputWriter.h src/VTKOutputWriter.h src/CuboidFileReader.h src/CuboidFileReader.cpp src/CuboidGenerator.h src/CuboidGenerator.cpp src/LennardJonesForceCalculator.h src/LennardJonesForceCalculator.h src/LennardJonesForceCalculator.cpp src/LennardJonesForceCalculator.cpp)
+add_executable(MolSim ${MY_SRC})
 
 # set cxx standard. You may raise this if you want.
 target_compile_features(MolSim
@@ -64,7 +64,6 @@ target_compile_options(MolSim
 
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/modules)
 
-set(DOXYGEN_EXECUTABLE "/usr/bin/doxygen")
 include(doxygen)
 
 enable_testing()
