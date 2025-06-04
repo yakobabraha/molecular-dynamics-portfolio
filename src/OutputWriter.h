@@ -7,7 +7,7 @@
 
 class OutputWriter {
 public:
-    virtual void writeOutput(const ParticleContainer& container, int iteration) = 0;
+    virtual void writeOutput(ParticleContainer& container, int iteration) = 0;
     virtual ~OutputWriter() = default;
 };
 

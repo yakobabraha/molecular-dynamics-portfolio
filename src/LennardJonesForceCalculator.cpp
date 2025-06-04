@@ -7,9 +7,10 @@
 
 void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
     // Reset all forces to zero
-    for (auto& p : container.getParticles()) {
+    container.forEachParticle([&](Particle& p)
+    {
         p.getF() = {0.0, 0.0, 0.0};
-    }
+    });
 
     container.forEachParticlePair([&](Particle& pi, Particle& pj) {
         std::array<double, 3> r_ij{};

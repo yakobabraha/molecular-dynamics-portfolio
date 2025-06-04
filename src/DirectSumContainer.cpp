@@ -17,6 +17,14 @@ void DirectSumContainer::addParticle(const Particle& p) {
 void DirectSumContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type) {
     particles.emplace_back(x, v, m, type);
 }
+/*
+ *@return number of particles
+ */
+int DirectSumContainer::getParticleNum() const
+{
+    return particles.size();
+}
+
 /**
  * @return particles
  */
@@ -41,6 +49,18 @@ std::vector<Particle>::iterator DirectSumContainer::begin() {
 std::vector<Particle>::iterator DirectSumContainer::end() {
     return particles.end();
 }
+
+/**
+ * @brief applies given function to all particles
+*/
+void DirectSumContainer::forEachParticle(const std::function<void(Particle&)>& f)
+{
+    for(Particle& p : particles)
+    {
+        f(p);
+    }
+}
+
 
 /**
  * @brief applies given function to all particle pairs

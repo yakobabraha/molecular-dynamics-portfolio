@@ -113,24 +113,25 @@ int main(int argc, char *argsv[]) {
  * @return void
  */
 void calculateX() {
-  for (auto &p : container->getParticles()) {
-      for (int i = 0; i < 3; i++) {
-          p.getX()[i] += p.getV()[i] * delta_t +  delta_t * delta_t * 0.5 * p.getF()[i] / p.getM();
-      }
-      p.getOldF() = p.getF();
-
-  }
+  container->forEachParticle([](Particle &p)
+  {
+    for (int i = 0; i < 3; i++) {
+      p.getX()[i] += p.getV()[i] * delta_t +  delta_t * delta_t * 0.5 * p.getF()[i] / p.getM();
+    }
+    p.getOldF() = p.getF()  ;
+  });
 }
 /**
  * @brief calculates the velocity of all particles
  * @return void
  */
 void calculateV() {
-  for (auto &p : container->getParticles()) {
-      for (int i = 0; i < 3; i++) {
-          p.getV()[i] += 0.5 * (p.getF()[i] + p.getOldF()[i]) / p.getM() * delta_t;
-      }
-  }
+  container->forEachParticle([&](Particle &p)
+  {
+    for (int i = 0; i < 3; i++) {
+      p.getV()[i] += 0.5 * (p.getF()[i] + p.getOldF()[i]) / p.getM() * delta_t;
+    }
+  });
 }
 
 

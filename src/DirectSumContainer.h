@@ -5,7 +5,7 @@
 #pragma once
 #include "ParticleContainer.h"
 
-class DirectSumContainer final : public ParticleContainer{
+class DirectSumContainer : public ParticleContainer{
 private:
     std::vector<Particle>  particles;
 public:
@@ -15,12 +15,15 @@ public:
     void addParticle(const Particle& p) override;
     void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type) override;
 
-    std::vector<Particle>& getParticles() override;
-    const std::vector<Particle>& getParticles() const override;
+    int getParticleNum() const override;
 
-    std::vector<Particle>::iterator begin() override;
-    std::vector<Particle>::iterator end() override;
+    std::vector<Particle>& getParticles();
+    const std::vector<Particle>& getParticles() const;
 
+    std::vector<Particle>::iterator begin();
+    std::vector<Particle>::iterator end();
+
+    void forEachParticle(const std::function<void(Particle&)>& f) override;
     void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) override;
 };
 

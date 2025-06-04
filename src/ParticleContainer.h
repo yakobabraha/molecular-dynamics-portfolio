@@ -12,12 +12,10 @@ public:
     virtual void addParticle(const Particle& p) = 0;
     virtual void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type) = 0;
 
-    virtual std::vector<Particle>& getParticles() = 0;
     [[nodiscard]]
-    virtual const std::vector<Particle>& getParticles() const = 0;
-    virtual std::vector<Particle>::iterator begin() = 0;
-    virtual std::vector<Particle>::iterator end() = 0;
+    virtual int getParticleNum() const = 0;
 
+    virtual void forEachParticle(const std::function<void(Particle&)>& f) = 0;
     virtual void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) = 0;
 };
 
