@@ -6,6 +6,7 @@
 #include "gtest/gtest.h"
 #include "LennardJonesForceCalculator.h"
 #include "ParticleContainer.h"
+#include "DirectSumContainer.h"
 #include <cmath>
 
 constexpr double epsilon = 1e-10;
@@ -18,7 +19,7 @@ constexpr double epsilon = 1e-10;
  * Also confirms Newton's 3rd law: \f$ \vec{F}_{ij} = -\vec{F}_{ji} \f$
  */
 TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     const double r_min = std::pow(2.0, 1.0/6.0); // ≈ 1.122462
 
@@ -52,7 +53,7 @@ TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
  * @brief Ensures that particles very far apart exert negligible force on each other.
  */
 TEST(LennardJonesForceTest, FarApartParticlesExperienceNoForce) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
     std::array<double, 3> x2 = {100.0, 0.0, 0.0}; // very far apart
@@ -78,7 +79,7 @@ TEST(LennardJonesForceTest, FarApartParticlesExperienceNoForce) {
  * @brief Tests that the force vector is cleared before each compute step.
  */
 TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
     std::array<double, 3> x2 = {1.1225, 0.0, 0.0};
@@ -101,7 +102,7 @@ TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
  * @brief Verifies that particles closer than σ experience a strong repulsive force.
  */
 TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
     std::array<double, 3> x2 = {0.9, 0.0, 0.0};  // Abstand < σ = 1.0
@@ -134,7 +135,7 @@ TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
  * @brief Verifies that particles at 2σ distance attract each other.
  */
 TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
     std::array<double, 3> x2 = {2.0, 0.0, 0.0}; // r = 2σ
@@ -161,7 +162,7 @@ TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
  * This ensures that interaction exists but is not extreme (no overlap).
  */
 TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     const double spacing = 1.1225; // ~ LJ equilibrium distance
     std::array<double, 3> v = {0.0, 0.0, 0.0};

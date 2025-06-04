@@ -4,6 +4,7 @@
 #include "gtest/gtest.h"
 #include "CuboidFileReader.h"
 #include "ParticleContainer.h"
+#include "DirectSumContainer.h"
 
 #include <fstream>
 #include <string>
@@ -30,7 +31,7 @@ TEST(CuboidFileReaderTest, ValidFileCreatesParticles) {
                   "0 0 0 2 2 1 1.0 1.0 0 0 0 0.1\n"
     );
 
-    ParticleContainer container;
+    DirectSumContainer container;
     CuboidFileReader::readCuboidsFromFile(container, filename);
 
     // 2×2×1 = 4 particles
@@ -49,7 +50,7 @@ TEST(CuboidFileReaderTest, ThrowsOnInvalidFormat) {
                   "0 0 0 2 2 1 1.0 1.0 0 0\n"  // missing vz and thermalVel
     );
 
-    ParticleContainer container;
+    DirectSumContainer container;
     CuboidFileReader reader;
 
     EXPECT_THROW(reader.readCuboidsFromFile(container, filename), std::runtime_error);
@@ -66,7 +67,7 @@ TEST(CuboidFileReaderTest, ThrowsOnInvalidDimensions) {
                   "0 0 0 0 2 1 1.0 1.0 0 0 0 0.1\n"  // N1 = 0 → invalid
     );
 
-    ParticleContainer container;
+    DirectSumContainer container;
     CuboidFileReader reader;
 
     EXPECT_THROW(reader.readCuboidsFromFile(container, filename), std::runtime_error);
@@ -85,7 +86,7 @@ TEST(CuboidFileReaderTest, SkipsCommentsAndEmptyLines) {
                   "0 0 0 1 1 1 1.0 1.0 0 0 0 0.1\n"
     );
 
-    ParticleContainer container;
+    DirectSumContainer container;
     CuboidFileReader::readCuboidsFromFile(container, filename);
 
     EXPECT_EQ(container.getParticles().size(), 1);

@@ -7,7 +7,7 @@ add_executable(ParticleContainerTest
         CuboidGeneratorTest.cpp
 
         ${CMAKE_SOURCE_DIR}/src/Particle.cpp
-        ${CMAKE_SOURCE_DIR}/src/ParticleContainer.cpp
+        ${CMAKE_SOURCE_DIR}/src/DirectSumContainer.cpp
         ${CMAKE_SOURCE_DIR}/src/LennardJonesForceCalculator.cpp
         ${CMAKE_SOURCE_DIR}/src/CuboidFileReader.cpp
         ${CMAKE_SOURCE_DIR}/src/CuboidGenerator.cpp

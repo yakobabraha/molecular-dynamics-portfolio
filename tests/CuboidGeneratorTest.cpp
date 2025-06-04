@@ -4,6 +4,7 @@
 #include "gtest/gtest.h"
 #include "CuboidGenerator.h"
 #include "ParticleContainer.h"
+#include "DirectSumContainer.h"
 #include <cmath>
 #include <unordered_set>
 
@@ -17,7 +18,7 @@
  * @brief Tests that generateCuboid produces exactly N1×N2×N3 particles.
  */
 TEST(CuboidGeneratorTest, GeneratesCorrectNumberOfParticles) {
-ParticleContainer container;
+DirectSumContainer container;
 
 std::array<double, 3> origin = {0.0, 0.0, 0.0};
 std::array<int, 3> dims = {3, 2, 2};  // 3×2×2 = 12
@@ -32,7 +33,7 @@ EXPECT_EQ(container.getParticles().size(), 12);
  * @brief Ensures particles are placed at correct grid positions.
  */
 TEST(CuboidGeneratorTest, ParticlesHaveCorrectPositions) {
-ParticleContainer container;
+DirectSumContainer container;
 
 std::array<double, 3> origin = {1.0, 2.0, 3.0};
 std::array<int, 3> dims = {2, 1, 1};  // 2 particles in x
@@ -53,7 +54,7 @@ EXPECT_NEAR(particles[1].getX()[0], 2.5, 1e-10);
  * @brief Checks that velocity != baseVelocity when thermal > 0
  */
 TEST(CuboidGeneratorTest, ParticlesHaveThermalVelocity) {
-ParticleContainer container;
+DirectSumContainer container;
 
 std::array<double, 3> origin = {0.0, 0.0, 0.0};
 std::array<int, 3> dims = {1, 1, 1};  // Single particle

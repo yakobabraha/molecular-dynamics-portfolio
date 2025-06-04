@@ -8,6 +8,8 @@
 #include <iostream>
 #include <chrono>
 
+#include "DirectSumContainer.h"
+
 
 /**** forward declaration of the calculation functions ****/
 
@@ -38,7 +40,7 @@ constexpr double start_time = 0;
 double end_time;
 double delta_t;
 
-ParticleContainer container;
+std::unique_ptr<ParticleContainer> container;
 
 int main(int argc, char *argsv[]) {
   setupLogger();
@@ -69,7 +71,8 @@ int main(int argc, char *argsv[]) {
       return 1;
   }
 
-  CuboidFileReader::readCuboidsFromFile(container, argsv[1]);
+  container = std::make_unique<DirectSumContainer>();
+  CuboidFileReader::readCuboidsFromFile(*container, argsv[1]);
 
   double current_time = start_time;
   int iteration = 0;
@@ -83,14 +86,14 @@ int main(int argc, char *argsv[]) {
     calculateX();
     // calculate new f
     std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
-    force->computeForces(container);
+    force->computeForces(*container);
     // calculate new v
     calculateV();
 
     iteration++;
     if (output_enabled && iteration % 10 == 0) {
         std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
-        writer->writeOutput(container, iteration);
+        writer->writeOutput(*container, iteration);
     }
     SPDLOG_TRACE("Iteration {} finished.", iteration);
 
@@ -110,7 +113,7 @@ int main(int argc, char *argsv[]) {
  * @return void
  */
 void calculateX() {
-  for (auto &p : container.getParticles()) {
+  for (auto &p : container->getParticles()) {
       for (int i = 0; i < 3; i++) {
           p.getX()[i] += p.getV()[i] * delta_t +  delta_t * delta_t * 0.5 * p.getF()[i] / p.getM();
       }
@@ -123,7 +126,7 @@ void calculateX() {
  * @return void
  */
 void calculateV() {
-  for (auto &p : container.getParticles()) {
+  for (auto &p : container->getParticles()) {
       for (int i = 0; i < 3; i++) {
           p.getV()[i] += 0.5 * (p.getF()[i] + p.getOldF()[i]) / p.getM() * delta_t;
       }

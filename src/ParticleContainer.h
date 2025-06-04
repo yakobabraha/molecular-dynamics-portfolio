@@ -6,22 +6,19 @@
 #include "Particle.h"
 
 class ParticleContainer {
-private:
-    std::vector<Particle> particles;
-
 public:
-    ParticleContainer() = default;
-    ~ParticleContainer() = default;
+    virtual ~ParticleContainer() = default;
 
-    void addParticle(const Particle& p);
-    void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type);
+    virtual void addParticle(const Particle& p) = 0;
+    virtual void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type) = 0;
 
-    std::vector<Particle>& getParticles();
-    const std::vector<Particle>& getParticles() const;
-    std::vector<Particle>::iterator begin();
-    std::vector<Particle>::iterator end();
+    virtual std::vector<Particle>& getParticles() = 0;
+    [[nodiscard]]
+    virtual const std::vector<Particle>& getParticles() const = 0;
+    virtual std::vector<Particle>::iterator begin() = 0;
+    virtual std::vector<Particle>::iterator end() = 0;
 
-    void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f);
+    virtual void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) = 0;
 };
 
 #endif // PARTICLECONTAINER_H
