@@ -73,8 +73,9 @@ int main(int argc, char *argsv[]) {
   }
   // hardcoded for now
   //container = std::make_unique<DirectSumContainer>();
-  bool is_outflow_cond = true;
-  std::array<double, 3> domain_size = {15., 15., 1.};
+  bool is_left_reflective = false, is_right_reflective = true;
+  bool is_bottom_reflective = false, is_top_reflective = true;
+  std::array<double, 3> domain_size = {16., 16., 1.};
   double cutoff = 3.;
   container = std::make_unique<LinkedCellContainer>(domain_size, cutoff);
   CuboidFileReader::readCuboidsFromFile(*container, argsv[1]);
@@ -90,7 +91,7 @@ int main(int argc, char *argsv[]) {
     // calculate new x
     calculateX();
     // update Container (important for linkedCellContainer: updateCells, removeOutflowParticles/updateGhostParticles
-    container->updateContainer(is_outflow_cond);
+    container->updateContainer(is_left_reflective, is_right_reflective, is_bottom_reflective,is_top_reflective);
     // calculate new f
     std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
     force->computeForces(*container);
@@ -122,6 +123,9 @@ int main(int argc, char *argsv[]) {
 void calculateX() {
   container->forEachParticle([](Particle &p)
   {
+    if (p.getType() == 1) {
+      return; //dont bother with ghost particles
+    }
     for (int i = 0; i < 3; i++) {
       p.getX()[i] += p.getV()[i] * delta_t +  delta_t * delta_t * 0.5 * p.getF()[i] / p.getM();
     }

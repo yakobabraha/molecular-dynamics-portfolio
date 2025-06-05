@@ -8,7 +8,7 @@
 
 LinkedCellContainer::LinkedCellContainer(std::array<double, 3> domain_size, double cutoff)
     : domain_size(domain_size), cutoff(cutoff) {
-    numNormalParticles = 0;
+    num_particles = 0;
     num_cells = {
         num_cells[0] = static_cast<size_t>(std::floor(domain_size[0] / cutoff)),
         num_cells[1] = static_cast<size_t>(std::floor(domain_size[1] / cutoff))
@@ -51,7 +51,7 @@ size_t LinkedCellContainer::getCellIndexForPosition(const std::array<double, 3>&
 void LinkedCellContainer::addParticle(const Particle& p) {
     const size_t index = getCellIndexForPosition(p.getX());
     cells[index].push_back(p);
-    numNormalParticles++;
+    num_particles++;
 }
 /**
  * @brief emplace a particle in container
@@ -60,27 +60,25 @@ void LinkedCellContainer::addParticle(const Particle& p) {
 void LinkedCellContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type) {
     const size_t index = getCellIndexForPosition(x);
     cells[index].emplace_back(x, v, m, type);
-    numNormalParticles++;
+    num_particles++;
 }
 /**
  * @return Number of Normal Particles
  */
 size_t LinkedCellContainer::getParticleNum() const
 {
-    return numNormalParticles;
+    return num_particles;
 }
 
 /**
  * @brief move Particles to their right cell & delete outflow cells or update ghost cells
  */
-void LinkedCellContainer::updateContainer(bool is_outflow_cond)
+void LinkedCellContainer::updateContainer(bool is_left_reflective, bool is_right_reflective,
+    bool is_bottom_reflective, bool is_top_reflective)
 {
     updateCells();
-    if (is_outflow_cond) {
-        deleteOutflowParticles();
-    } else {
-        updateGhostParticles();
-    }
+    deleteHaloParticles();
+    createGhostParticles(is_left_reflective, is_right_reflective, is_bottom_reflective, is_top_reflective);
 }
 
 /**
@@ -103,28 +101,73 @@ void LinkedCellContainer::updateCells() {
     }
 }
 /**
- * @brief delete and create new ghost particles (for reflection)
+ * @brief creates new ghost particles with type 1 (for reflection)
  */
-void LinkedCellContainer::updateGhostParticles() {
+void LinkedCellContainer::createGhostParticles(bool is_left_reflective, bool is_right_reflective,
+    bool is_bottom_reflective, bool is_top_reflective) {
+    // old ghost particles already removed in deleteHaloParticles()
 
+    // ghost particles on the left and on the right
+    for (size_t y = 1; y < num_cells[1] - 1; ++y) {
+        if (is_left_reflective)
+        {
+            for (const Particle& p : cells[getCellIndex(1, y)]) {
+                std::array<double,3> x = p.getX();
+                x[0] = -x[0];  // Mirroring on the left wall
+                cells[getCellIndex(0, y)].emplace_back(x, p.getV(), p.getM(), 1);
+                num_particles++;
+            }
+        }
+        if (is_right_reflective)
+        {
+            for (const Particle& p : cells[getCellIndex(num_cells[0] - 2, y)]) {
+                std::array<double,3> x = p.getX();
+                x[0] = 2 * domain_size[0] - x[0]; // Mirroring on the right Wall
+                cells[getCellIndex(num_cells[0] - 1, y)].emplace_back(x, p.getV(), p.getM(), 1);
+                num_particles++;
+            }
+        }
+    }
+
+    // ghost particles for top and bottom edge
+    for (size_t x = 1; x < num_cells[0] - 1; ++x) {
+        if (is_bottom_reflective)
+        {
+            for (const Particle& p : cells[getCellIndex(x, 1)]) {
+                std::array<double,3> x_pos = p.getX();
+                x_pos[1] = -x_pos[1]; // Mirroring on the bottom edge
+                cells[getCellIndex(x, 0)].emplace_back(x_pos, p.getV(), p.getM(), 1);
+                num_particles++;
+            }
+        }
+        if (is_top_reflective)
+        {
+            for (const Particle& p : cells[getCellIndex(x, num_cells[1] - 2)]) {
+                std::array<double,3> x_pos = p.getX();
+                x_pos[1] = 2 * domain_size[1] - x_pos[1]; // Mirroring on the top edge
+                cells[getCellIndex(x, num_cells[1] - 1)].emplace_back(x_pos, p.getV(), p.getM(), 1);
+                num_particles++;
+            }
+        }
+    }
 }
 /**
- * @brief delete particles that left the domain (for outflow condition)
+ * @brief delete particles in Halo (ghost particles, or particles that flew out)
  */
-void LinkedCellContainer::deleteOutflowParticles()
+void LinkedCellContainer::deleteHaloParticles()
 {
     // delete on the halo sides
     for (size_t y = 0; y < num_cells[1]; ++y) {
-        numNormalParticles -= cells[getCellIndex(0, y)].size();
+        num_particles -= cells[getCellIndex(0, y)].size();
         cells[getCellIndex(0, y)].clear();
-        numNormalParticles -= cells[getCellIndex(num_cells[0] - 1, y)].size();
+        num_particles -= cells[getCellIndex(num_cells[0] - 1, y)].size();
         cells[getCellIndex(num_cells[0] - 1, y)].clear();
     }
     // delete in upper and lower halo edge
     for (size_t x = 1; x < num_cells[0] - 1; ++x) {
-        numNormalParticles -= cells[getCellIndex(x, 0)].size();
+        num_particles -= cells[getCellIndex(x, 0)].size();
         cells[getCellIndex(x, 0)].clear();
-        numNormalParticles -= cells[getCellIndex(x, num_cells[1] - 1)].size();
+        num_particles -= cells[getCellIndex(x, num_cells[1] - 1)].size();
         cells[getCellIndex(x, num_cells[1] - 1)].clear();
     }
 }

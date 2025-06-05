@@ -11,7 +11,7 @@ private:
     std::array<double, 3> domain_size;
     std::array<size_t, 2> num_cells;
     std::array<double, 2> cell_size;
-    size_t numNormalParticles;
+    size_t num_particles;
     double cutoff;
 
     [[nodiscard]]
@@ -19,8 +19,9 @@ private:
     [[nodiscard]]
     size_t getCellIndexForPosition(const std::array<double, 3>& pos) const;
     void updateCells();
-    void deleteOutflowParticles();
-    void updateGhostParticles();
+    void deleteHaloParticles();
+    void createGhostParticles(bool is_left_reflective, bool is_right_reflective,
+    bool is_bottom_reflective, bool is_top_reflective);
 public:
     LinkedCellContainer(std::array<double, 3> domain_size, double cutoff);
     ~LinkedCellContainer() override = default;
@@ -31,7 +32,8 @@ public:
     [[nodiscard]]
     size_t getParticleNum() const override;
 
-    void updateContainer(bool is_outflow_cond) override;
+    void updateContainer(bool is_left_reflective, bool is_right_reflective,
+    bool is_bottom_reflective, bool is_top_reflective) override;
 
     void forEachParticle(const std::function<void(Particle&)>& f) override;
     void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) override;

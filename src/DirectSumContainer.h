@@ -23,7 +23,8 @@ public:
     std::vector<Particle>::iterator begin();
     std::vector<Particle>::iterator end();
 
-    void updateContainer(bool is_outflow_cond) override;
+    void updateContainer(bool is_left_reflective, bool is_right_reflective,
+    bool is_bottom_reflective, bool is_top_reflective) override;
 
     void forEachParticle(const std::function<void(Particle&)>& f) override;
     void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) override;
