@@ -20,7 +20,7 @@ void DirectSumContainer::emplaceParticle(std::array<double,3> x, std::array<doub
 /*
  *@return number of particles
  */
-int DirectSumContainer::getParticleNum() const
+size_t DirectSumContainer::getParticleNum() const
 {
     return particles.size();
 }
@@ -49,6 +49,10 @@ std::vector<Particle>::iterator DirectSumContainer::begin() {
 std::vector<Particle>::iterator DirectSumContainer::end() {
     return particles.end();
 }
+/**
+ * @brief does nothing here because thera are no cells (updateContainer important in linkedCellContainer)
+ */
+void DirectSumContainer::updateContainer(bool is_outflow_cond){}
 
 /**
  * @brief applies given function to all particles

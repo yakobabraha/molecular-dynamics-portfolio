@@ -9,6 +9,7 @@
 #include <chrono>
 
 #include "DirectSumContainer.h"
+#include "LinkedCellContainer.h"
 
 
 /**** forward declaration of the calculation functions ****/
@@ -70,8 +71,12 @@ int main(int argc, char *argsv[]) {
       SPDLOG_INFO("./MolSim filename end_time delta_t");
       return 1;
   }
-
-  container = std::make_unique<DirectSumContainer>();
+  // hardcoded for now
+  //container = std::make_unique<DirectSumContainer>();
+  bool is_outflow_cond = true;
+  std::array<double, 3> domain_size = {15., 15., 1.};
+  double cutoff = 3.;
+  container = std::make_unique<LinkedCellContainer>(domain_size, cutoff);
   CuboidFileReader::readCuboidsFromFile(*container, argsv[1]);
 
   double current_time = start_time;
@@ -84,6 +89,8 @@ int main(int argc, char *argsv[]) {
   while (current_time < end_time) {
     // calculate new x
     calculateX();
+    // update Container (important for linkedCellContainer: updateCells, removeOutflowParticles/updateGhostParticles
+    container->updateContainer(is_outflow_cond);
     // calculate new f
     std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
     force->computeForces(*container);

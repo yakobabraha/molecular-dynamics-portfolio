@@ -15,13 +15,15 @@ public:
     void addParticle(const Particle& p) override;
     void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type) override;
 
-    int getParticleNum() const override;
+    size_t getParticleNum() const override;
 
     std::vector<Particle>& getParticles();
     const std::vector<Particle>& getParticles() const;
 
     std::vector<Particle>::iterator begin();
     std::vector<Particle>::iterator end();
+
+    void updateContainer(bool is_outflow_cond) override;
 
     void forEachParticle(const std::function<void(Particle&)>& f) override;
     void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) override;
