@@ -4,6 +4,8 @@
 
 #include "LennardJonesForceCalculator.h"
 #include <cmath>
+LennardJonesForceCalculator::LennardJonesForceCalculator(double epsilon, double sigma)
+    : epsilon(epsilon), sigma(sigma) {}
 
 void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
     // Reset all forces to zero
