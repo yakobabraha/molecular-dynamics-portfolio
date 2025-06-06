@@ -46,4 +46,5 @@ TEST(LinkedCellContainerTest, MixedBoundaryConditions) {
     container.updateContainer(true, false, false, true);  // left & top reflective
 
     EXPECT_GE(container.getParticleNum(), 2);  // original + 1 ghost - outside particle
+
 }
