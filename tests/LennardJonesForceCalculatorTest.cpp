@@ -9,6 +9,8 @@
 #include "DirectSumContainer.h"
 #include <cmath>
 
+#include "LinkedCellContainer.h"
+
 constexpr double epsilon = 1e-10;
 
 /**
@@ -186,4 +188,56 @@ TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
         EXPECT_TRUE(std::isfinite(f_mag));
         EXPECT_LT(f_mag, 10.0);  // No massive divergence
     }
+}
+// Tests if ghost particles applies repulsive forces if particle close enough
+TEST(LennardJonesForceCalculatorTest, GhostParticleAppliesRepulsiveForce) {
+    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+
+    // Normal particle close to the left wall (will generate ghost on the left)
+    container.emplaceParticle({0.5, 5.0, 0.0}, {0., 0., 0.}, 1., 0);
+
+    container.updateContainer(true, false, false, false);  // Left reflective
+
+    // Clear forces before force calculation
+    container.forEachParticle([](Particle& p) {p.getF() = {0.0, 0.0, 0.0};});
+
+    // Apply LJ forces (only if closer than sqrt(6,2) * sigma)
+    LennardJonesForceCalculator calc(1.0, 1.0);
+    calc.computeForces(container);
+
+    bool found_force = false;
+    container.forEachParticle([&](Particle& p) {
+        if (p.getType() == 0) {
+            auto f = p.getF();
+            double magnitude = std::sqrt(f[0]*f[0] + f[1]*f[1]);
+            found_force = magnitude > 0;
+        }
+    });
+
+    EXPECT_TRUE(found_force);  // Should experience repulsion
+}
+//Tests that no forces are applied if too far away from ghost particle
+TEST(LennardJonesForceCalculatorTest, GhostParticleDoesNotApplyForceIfTooFar) {
+    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+
+    // Places particle far from left wall, ghost will be too far to exert repulsion
+    container.emplaceParticle({0.9, 5.0, 0.0}, {0., 0., 0.}, 1., 0);  // Distance to ghost will be > 1.225
+
+    container.updateContainer(true, false, false, false);
+
+    container.forEachParticle([](Particle& p) { p.getF() = {0.0, 0.0, 0.0}; });
+
+    LennardJonesForceCalculator calc(1.0, 1.0);
+    calc.computeForces(container);
+
+    bool force_applied = false;
+    container.forEachParticle([&](Particle& p) {
+        if (p.getType() == 0) {
+            auto f = p.getF();
+            double mag = std::sqrt(f[0]*f[0] + f[1]*f[1]);
+            force_applied = mag > 1e-6;
+        }
+    });
+
+    EXPECT_FALSE(force_applied);  // Too far for interaction
 }
