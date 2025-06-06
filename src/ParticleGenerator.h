@@ -9,7 +9,7 @@
 #include "ParticleContainer.h"
 #include <array>
 
-class CuboidGenerator {
+class ParticleGenerator {
 public:
     /**
      * @brief Generates a 3D cuboid of particles with Brownian motion perturbation.
@@ -29,6 +29,24 @@ public:
                                double m,
                                const std::array<double, 3>& velocity,
                                double thermalVel);
+    /**
+     * @brief Generates a 2D disc (circular area) of particles with Brownian motion perturbation.
+     *
+     * @param container Reference to the ParticleContainer
+     * @param center Center coordinates of the disc
+     * @param h Distance between adjacent particles (grid spacing)
+     * @param radius_in_particles Radius of the disc in number of particles (not physical length)
+     * @param m Mass of each particle
+     * @param baseVelocity Initial velocity vector applied to all particles
+     * @param thermalVel Standard deviation of thermal velocity
+     */
+    static void generateDisc(ParticleContainer& container,
+                                     const std::array<double, 3>& center,
+                                     double h,
+                                     int radius_in_particles,
+                                     double m,
+                                     const std::array<double, 3>& baseVelocity,
+                                     double thermalVel);
 };
 
 #endif //MOLECULAR_DYNAMICS_SIMULATION4_CUBOIDGENERATOR_H

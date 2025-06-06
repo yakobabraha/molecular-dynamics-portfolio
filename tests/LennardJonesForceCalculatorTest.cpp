@@ -31,7 +31,7 @@ TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
     container.emplaceParticle(x1, v, 1.0, 0);
     container.emplaceParticle(x2, v, 1.0, 0);
 
-    LennardJonesForceCalculator calculator;
+    LennardJonesForceCalculator calculator(1.0, 1.0);
     calculator.computeForces(container);
 
     auto& particles = container.getParticles();
@@ -62,7 +62,7 @@ TEST(LennardJonesForceTest, FarApartParticlesExperienceNoForce) {
     container.emplaceParticle(x1, v, 1.0, 0);
     container.emplaceParticle(x2, v, 1.0, 0);
 
-    LennardJonesForceCalculator calculator;
+    LennardJonesForceCalculator calculator(1.0, 1.0);
     calculator.computeForces(container);
 
     auto& f1 = container.getParticles()[0].getF();
@@ -91,7 +91,7 @@ TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
     auto& f1 = container.getParticles()[0].getF();
     f1[0] = 999.0;  // Set to garbage
 
-    LennardJonesForceCalculator calculator;
+    LennardJonesForceCalculator calculator(1.0, 1.0);
     calculator.computeForces(container);
 
     EXPECT_LT(std::abs(container.getParticles()[0].getF()[0]), 1e-2);
@@ -111,7 +111,7 @@ TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
     container.emplaceParticle(x1, v, 1.0, 0);
     container.emplaceParticle(x2, v, 1.0, 0);
 
-    LennardJonesForceCalculator calculator;
+    LennardJonesForceCalculator calculator(1.0, 1.0);
     calculator.computeForces(container);
 
     const auto& f1 = container.getParticles()[0].getF();
@@ -144,7 +144,7 @@ TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
     container.emplaceParticle(x1, v, 1.0, 0);
     container.emplaceParticle(x2, v, 1.0, 0);
 
-    LennardJonesForceCalculator calc;
+    LennardJonesForceCalculator calc(1.0, 1.0);
     calc.computeForces(container);
 
     const auto& f = container.getParticles()[0].getF();
@@ -175,7 +175,7 @@ TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
         }
     }
 
-    LennardJonesForceCalculator calc;
+    LennardJonesForceCalculator calc(1.0, 1.0);
     calc.computeForces(container);
 
     for (auto &p: container.getParticles()) {

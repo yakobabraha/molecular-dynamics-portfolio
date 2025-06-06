@@ -10,6 +10,7 @@
 
 #include "DirectSumContainer.h"
 #include "LinkedCellContainer.h"
+#include "ParticleGenerator.h"
 
 
 /**** forward declaration of the calculation functions ****/
@@ -71,14 +72,22 @@ int main(int argc, char *argsv[]) {
       SPDLOG_INFO("./MolSim filename end_time delta_t");
       return 1;
   }
-  // hardcoded for now
+  // HARDCODED FOR NOW
   //container = std::make_unique<DirectSumContainer>();
-  bool is_left_reflective = false, is_right_reflective = true;
-  bool is_bottom_reflective = false, is_top_reflective = true;
-  std::array<double, 3> domain_size = {16., 16., 1.};
+  bool is_left_reflective = true, is_right_reflective = true;
+  bool is_bottom_reflective = true, is_top_reflective = true;
+  std::array<double, 3> domain_size = {120., 50., 1.};
   double cutoff = 3.;
   container = std::make_unique<LinkedCellContainer>(domain_size, cutoff);
-  CuboidFileReader::readCuboidsFromFile(*container, argsv[1]);
+  //CuboidFileReader::readCuboidsFromFile(*container, argsv[1]);
+  const std::array<double, 3>& center = {60, 25, 0};
+  double h = 1.1225;
+  int radiusInParticles = 15;
+  double m = 1.0;
+  const std::array<double, 3>& baseVelocity = {0.0, -10.0, 0.0};
+  double thermalVel = 0.1;
+  double epsilon = 5.0, sigma = 1.0;
+  ParticleGenerator::generateDisc(*container, center, h, radiusInParticles, m, baseVelocity, thermalVel);
 
   double current_time = start_time;
   int iteration = 0;
@@ -93,7 +102,7 @@ int main(int argc, char *argsv[]) {
     // update Container (important for linkedCellContainer: updateCells, removeOutflowParticles/updateGhostParticles
     container->updateContainer(is_left_reflective, is_right_reflective, is_bottom_reflective,is_top_reflective);
     // calculate new f
-    std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
+    std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>(epsilon, sigma);
     force->computeForces(*container);
     // calculate new v
     calculateV();

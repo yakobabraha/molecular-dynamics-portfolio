@@ -25,6 +25,12 @@
 class LennardJonesForceCalculator : public ForceCalculator {
 public:
     /**
+     * @brief Constructor with user-defined epsilon and sigma.
+     * @param epsilon Depth of the potential well.
+     * @param sigma Distance at which the potential is zero.
+     */
+    LennardJonesForceCalculator(double epsilon, double sigma);
+    /**
      * @brief Compute pairwise Lennard-Jones forces on all particles in the container.
      *
      * This function resets all existing forces and then applies the Lennard-Jones
@@ -35,8 +41,8 @@ public:
     void computeForces(ParticleContainer& container) override;
 
 private:
-    static constexpr double epsilon = 1.0;  ///< Depth of the potential well (ε)
-    static constexpr double sigma = 1.0;    ///< Finite distance at which the potential is zero (σ)
+    double epsilon = 1.0;  ///< Depth of the potential well (ε)
+    double sigma = 1.0;    ///< Finite distance at which the potential is zero (σ)
 
 };
 

@@ -4,13 +4,13 @@ add_executable(ParticleContainerTest
         ParticleContainerTest.cpp
         LennardJonesForceCalculatorTest.cpp
         CuboidFileReaderTest.cpp
-        CuboidGeneratorTest.cpp
+        ParticleGeneratorTest.cpp
 
         ${CMAKE_SOURCE_DIR}/src/Particle.cpp
         ${CMAKE_SOURCE_DIR}/src/DirectSumContainer.cpp
         ${CMAKE_SOURCE_DIR}/src/LennardJonesForceCalculator.cpp
         ${CMAKE_SOURCE_DIR}/src/CuboidFileReader.cpp
-        ${CMAKE_SOURCE_DIR}/src/CuboidGenerator.cpp
+        ${CMAKE_SOURCE_DIR}/src/ParticleGenerator.cpp
 )
 target_link_libraries(ParticleContainerTest gtest_main spdlog)
 

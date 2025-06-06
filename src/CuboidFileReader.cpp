@@ -2,7 +2,7 @@
 // Created by niko on 22.05.2025.
 
 #include "CuboidFileReader.h"
-#include "CuboidGenerator.h"
+#include "ParticleGenerator.h"
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -42,7 +42,7 @@ void CuboidFileReader::readCuboidsFromFile(ParticleContainer& container, const s
             throw std::runtime_error("Invalid physical values in line " + std::to_string(lineNumber));
         }
 
-        CuboidGenerator::generateCuboid(container, origin, dimensions, h, m, velocity, thermalVel);
+        ParticleGenerator::generateCuboid(container, origin, dimensions, h, m, velocity, thermalVel);
     }
 }
 
