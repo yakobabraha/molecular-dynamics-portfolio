@@ -10,7 +10,6 @@ add_executable(ParticleContainerTest
         ${CMAKE_SOURCE_DIR}/src/DirectSumContainer.cpp
         ${CMAKE_SOURCE_DIR}/src/LennardJonesForceCalculator.cpp
         ${CMAKE_SOURCE_DIR}/src/CuboidFileReader.cpp
-        ${CMAKE_SOURCE_DIR}/src/ParticleGenerator.cpp
 )
 target_link_libraries(ParticleContainerTest gtest_main spdlog)
 

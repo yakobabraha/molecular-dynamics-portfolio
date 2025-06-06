@@ -111,7 +111,7 @@ int main(int argc, char *argsv[]) {
         calculateX();
         container->updateContainer(is_left_reflective, is_right_reflective,
                                    is_bottom_reflective, is_top_reflective);
-        std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
+        std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>(5, 1);
         force->computeForces(*container);
         calculateV();
 
