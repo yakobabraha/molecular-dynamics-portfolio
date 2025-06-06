@@ -2,6 +2,7 @@
 #include "ParticleContainer.h"
 #include "VTKOutputWriter.h"
 #include "LennardJonesForceCalculator.h"
+#include "CuboidXsdReader.hpp"
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
@@ -10,7 +11,6 @@
 
 #include "DirectSumContainer.h"
 #include "LinkedCellContainer.h"
-#include "ParticleGenerator.h"
 
 
 /**** forward declaration of the calculation functions ****/
@@ -45,84 +45,92 @@ double delta_t;
 std::unique_ptr<ParticleContainer> container;
 
 int main(int argc, char *argsv[]) {
-  setupLogger();
-  SPDLOG_INFO("Hello from MolSim for PSE!");
+    setupLogger();
+    SPDLOG_INFO("Hello from MolSim for PSE!");
 
-  if (argc < 4 || argc > 5) {
-    SPDLOG_ERROR("Erroneous programme call!");
-    SPDLOG_INFO("./MolSim filename end_time delta_t");
-    return 1;
-  }
-
-  bool output_enabled = true;
-  if(argc == 5 && std::string(argsv[4]) == "--no-output") {
-      output_enabled = false;
-      SPDLOG_INFO("[Benchmark Mode] VTK output disabled.");
-  }
-
-  try {
-    end_time = std::stod(argsv[2]);
-    delta_t = std::stod(argsv[3]);
-  } catch (const std::invalid_argument& e) {
-      SPDLOG_ERROR("One of the numeric arguments is not a valid number.");
-      SPDLOG_INFO("./MolSim filename end_time delta_t");
-      return 1;
-  } catch (const std::out_of_range& e) {
-      SPDLOG_ERROR("One of the numeric arguments is out of range.");
-      SPDLOG_INFO("./MolSim filename end_time delta_t");
-      return 1;
-  }
-  // HARDCODED FOR NOW
-  //container = std::make_unique<DirectSumContainer>();
-  bool is_left_reflective = true, is_right_reflective = true;
-  bool is_bottom_reflective = true, is_top_reflective = true;
-  std::array<double, 3> domain_size = {120., 50., 1.};
-  double cutoff = 3.;
-  container = std::make_unique<LinkedCellContainer>(domain_size, cutoff);
-  //CuboidFileReader::readCuboidsFromFile(*container, argsv[1]);
-  const std::array<double, 3>& center = {60, 25, 0};
-  double h = 1.1225;
-  int radiusInParticles = 15;
-  double m = 1.0;
-  const std::array<double, 3>& baseVelocity = {0.0, -10.0, 0.0};
-  double thermalVel = 0.1;
-  double epsilon = 5.0, sigma = 1.0;
-  ParticleGenerator::generateDisc(*container, center, h, radiusInParticles, m, baseVelocity, thermalVel);
-
-  double current_time = start_time;
-  int iteration = 0;
-
-  // start benchmark timer
-  auto sim_start = std::chrono::high_resolution_clock::now();
-
-  // for this loop, we assume: current x, current f and current v are known
-  while (current_time < end_time) {
-    // calculate new x
-    calculateX();
-    // update Container (important for linkedCellContainer: updateCells, removeOutflowParticles/updateGhostParticles
-    container->updateContainer(is_left_reflective, is_right_reflective, is_bottom_reflective,is_top_reflective);
-    // calculate new f
-    std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>(epsilon, sigma);
-    force->computeForces(*container);
-    // calculate new v
-    calculateV();
-
-    iteration++;
-    if (output_enabled && iteration % 10 == 0) {
-        std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
-        writer->writeOutput(*container, iteration);
+    if (argc < 2 || argc > 3) {
+        SPDLOG_ERROR("Invalid arguments.");
+        SPDLOG_INFO("Usage: ./MolSim <config.xml> [--no-output]");
+        return 1;
     }
-    SPDLOG_TRACE("Iteration {} finished.", iteration);
 
-    current_time += delta_t;
-  }
-  // End benchmark timer
-  auto sim_end = std::chrono::high_resolution_clock::now();
-  std::chrono::duration<double> elapsed = sim_end - sim_start;
+    const std::string xmlFile = argsv[1];
+    bool output_enabled = true;
+    if (argc == 3 && std::string(argsv[2]) == "--no-output") {
+        output_enabled = false;
+        SPDLOG_INFO("[Benchmark Mode] VTK output disabled.");
+    }
 
-  SPDLOG_INFO("Simulation runtime: {} seconds", elapsed.count());
-  SPDLOG_INFO("Output {}. Terminating...", (output_enabled ? "enabled" : "disabled"));
-  return 0;
+    // Simulation parameters from XML
+    double end_time, delta_t;
+    std::array<double, 3> domain_size;
+    double cutoff_radius;
+    std::map<std::string, std::string> boundary_conditions;
+
+    try {
+        // Create container first
+        // We need to extract domain and cutoff first, so use a temporary dummy
+        LinkedCellContainer dummy({1.0, 1.0, 1.0}, 1.0);
+        container = std::make_unique<LinkedCellContainer>(dummy);
+
+        // Call the reader (this fills in container and outputs params)
+        CuboidXsdReader::readCuboidsFromXml(
+                *container, argsv[1],
+                end_time, delta_t,
+                domain_size, cutoff_radius,
+                boundary_conditions
+        );
+
+        // Now reset container with proper domain/cutoff
+        container = std::make_unique<LinkedCellContainer>(domain_size, cutoff_radius);
+
+        // Regenerate cuboids now that container is valid
+        CuboidXsdReader::readCuboidsFromXml(
+                *container, argsv[1],
+                end_time, delta_t,
+                domain_size, cutoff_radius,
+                boundary_conditions
+        );
+    } catch (const std::exception& e) {
+        SPDLOG_ERROR("Error parsing XML: {}", e.what());
+        return 1;
+    }
+
+    // Reflective boundaries
+    bool is_left_reflective   = (boundary_conditions["left"]   == "reflecting");
+    bool is_right_reflective  = (boundary_conditions["right"]  == "reflecting");
+    bool is_bottom_reflective = (boundary_conditions["bottom"] == "reflecting");
+    bool is_top_reflective    = (boundary_conditions["top"]    == "reflecting");
+
+    double current_time = 0.0;
+    int iteration = 0;
+
+    auto sim_start = std::chrono::high_resolution_clock::now();
+
+    while (current_time < end_time) {
+        calculateX();
+        container->updateContainer(is_left_reflective, is_right_reflective,
+                                   is_bottom_reflective, is_top_reflective);
+        std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>(5, 1);
+        force->computeForces(*container);
+        calculateV();
+
+        iteration++;
+        if (output_enabled && iteration % 10 == 0) {
+            std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
+            writer->writeOutput(*container, iteration);
+        }
+
+        SPDLOG_TRACE("Iteration {} finished.", iteration);
+        current_time += delta_t;
+    }
+
+    auto sim_end = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double> elapsed = sim_end - sim_start;
+
+    SPDLOG_INFO("Simulation runtime: {} seconds", elapsed.count());
+    SPDLOG_INFO("Output {}. Terminating...", (output_enabled ? "enabled" : "disabled"));
+    return 0;
 }
 
 /**

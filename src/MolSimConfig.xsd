@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+           targetNamespace="http://tum.de/molsim"
+           xmlns="http://tum.de/molsim"
+           elementFormDefault="qualified">
+
+    <!-- Root element -->
+    <xs:element name="MolSimConfig" type="MolSimConfigType"/>
+
+    <!-- Top-level config: simulation parameters + cuboids + domain size etc. -->
+    <xs:complexType name="MolSimConfigType">
+        <xs:sequence>
+            <xs:element name="SimulationParameters" type="SimulationParametersType"/>
+            <xs:element name="Cuboids" type="CuboidListType"/>
+            <xs:element name="Discs" type="DiscListType" minOccurs="0"/>
+            <xs:element name="DomainSize" type="Vector3DType"/>
+            <xs:element name="CutoffRadius" type="xs:double"/>
+            <xs:element name="BoundaryConditions" type="BoundaryConditionListType"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Global simulation parameters -->
+    <xs:complexType name="SimulationParametersType">
+        <xs:sequence>
+            <xs:element name="EndTime" type="xs:double"/>
+            <xs:element name="DeltaT" type="xs:double"/>
+            <xs:element name="NoOutput" type="xs:boolean" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- 3D vector (used for DomainSize) -->
+    <xs:complexType name="Vector3DType">
+        <xs:sequence>
+            <xs:element name="X" type="xs:double"/>
+            <xs:element name="Y" type="xs:double"/>
+            <xs:element name="Z" type="xs:double"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- One Cuboid with twelve values -->
+    <xs:complexType name="CuboidType">
+        <xs:sequence>
+            <xs:element name="X" type="xs:double"/>
+            <xs:element name="Y" type="xs:double"/>
+            <xs:element name="Z" type="xs:double"/>
+            <xs:element name="N1" type="xs:int"/>
+            <xs:element name="N2" type="xs:int"/>
+            <xs:element name="N3" type="xs:int"/>
+            <xs:element name="H" type="xs:double"/>
+            <xs:element name="M" type="xs:double"/>
+            <xs:element name="Vx" type="xs:double"/>
+            <xs:element name="Vy" type="xs:double"/>
+            <xs:element name="Vz" type="xs:double"/>
+            <xs:element name="ThermalVel" type="xs:double"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- List of Cuboids -->
+    <xs:complexType name="CuboidListType">
+        <xs:sequence>
+            <xs:element name="Cuboid" type="CuboidType" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Boundary condition spec -->
+    <xs:complexType name="BoundaryConditionType">
+        <xs:sequence>
+            <xs:element name="Direction" type="xs:string"/>
+            <xs:element name="Type" type="xs:string"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- List of BoundaryConditionType -->
+    <xs:complexType name="BoundaryConditionListType">
+        <xs:sequence>
+            <xs:element name="BoundaryCondition" type="BoundaryConditionType" maxOccurs="6"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="DiscType">
+        <xs:sequence>
+            <xs:element name="CenterX" type="xs:double"/>
+            <xs:element name="CenterY" type="xs:double"/>
+            <xs:element name="Radius" type="xs:int"/>
+            <xs:element name="H" type="xs:double"/>
+            <xs:element name="M" type="xs:double"/>
+            <xs:element name="Vx" type="xs:double"/>
+            <xs:element name="Vy" type="xs:double"/>
+            <xs:element name="ThermalVel" type="xs:double"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="DiscListType">
+        <xs:sequence>
+            <xs:element name="Disc" type="DiscType" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+</xs:schema>
