@@ -73,24 +73,20 @@ int main(int argc, char *argsv[]) {
         LinkedCellContainer dummy({1.0, 1.0, 1.0}, 1.0);
         container = std::make_unique<LinkedCellContainer>(dummy);
 
-        // Call the reader (this fills in container and outputs params)
-        CuboidXsdReader::readCuboidsFromXml(
-                *container, argsv[1],
-                end_time, delta_t,
-                domain_size, cutoff_radius,
-                boundary_conditions
+        // reads only parameters
+        CuboidXsdReader::readSimulationParametersFromXml(
+            argsv[1],
+            end_time, delta_t,
+            domain_size, cutoff_radius,
+            boundary_conditions
         );
 
-        // Now reset container with proper domain/cutoff
+        // initialize container
         container = std::make_unique<LinkedCellContainer>(domain_size, cutoff_radius);
 
-        // Regenerate cuboids now that container is valid
-        CuboidXsdReader::readCuboidsFromXml(
-                *container, argsv[1],
-                end_time, delta_t,
-                domain_size, cutoff_radius,
-                boundary_conditions
-        );
+        // generate particles
+        CuboidXsdReader::readParticlesFromXml(*container, argsv[1], domain_size);
+
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error parsing XML: {}", e.what());
         return 1;

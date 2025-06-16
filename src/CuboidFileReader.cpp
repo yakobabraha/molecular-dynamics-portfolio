@@ -42,7 +42,9 @@ void CuboidFileReader::readCuboidsFromFile(ParticleContainer& container, const s
             throw std::runtime_error("Invalid physical values in line " + std::to_string(lineNumber));
         }
 
-        CuboidGenerator::generateCuboid(container, origin, dimensions, h, m, velocity, thermalVel);
+        std::array<double, 3> domainSize = {0.0, 0.0, 0.0};
+
+        CuboidGenerator::generateCuboid(container, origin, dimensions, h, m, velocity, thermalVel, domainSize);
     }
 }
 

@@ -12,7 +12,8 @@ public:
                              double h,
                              double mass,
                              std::array<double, 2> velocity,
-                             double thermalVelocity);
+                             double thermalVelocity,
+                             const std::array<double, 3>& domainSize);
 };
 
 #endif // DISC_GENERATOR_HPP

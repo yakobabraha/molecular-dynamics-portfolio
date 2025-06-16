@@ -14,12 +14,19 @@ public:
     /// @param filename    path to the .xml file
     /// @param outEndTime  will be set to the <EndTime> value
     /// @param outDeltaT   will be set to the <DeltaT> value
-    static void readCuboidsFromXml(ParticleContainer& container,
-                                   const std::string& filename,
-                                   double& outEndTime,
-                                   double& outDeltaT,
-                                   std::array<double, 3>& outDomainSize,
-                                   double& outCutoffRadius,
-                                   std::map<std::string, std::string>& outBoundaryConditions);
+    static void readSimulationParametersFromXml(
+         const std::string& filename,
+         double& outEndTime,
+         double& outDeltaT,
+         std::array<double, 3>& outDomainSize,
+         double& outCutoffRadius,
+         std::map<std::string, std::string>& outBoundaryConditions
+     );
+
+    static void readParticlesFromXml(
+        ParticleContainer& container,
+        const std::string& filename,
+        const std::array<double, 3>& domainSize
+    );
 
 };
