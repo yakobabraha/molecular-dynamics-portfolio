@@ -3,6 +3,8 @@
 #include <xsd/cxx/tree/parsing.hxx> // XSD tree‐mapping parser
 #include <xsd/cxx/tree/exceptions.hxx>
 #include <stdexcept>
+#include <array>
+
 
 using namespace xsd::cxx::tree;  // for parse<>
 using namespace xml_schema;

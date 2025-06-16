@@ -38,7 +38,13 @@ file(GLOB_RECURSE MY_SRC
     # header don't need to be included but this might be necessary for some IDEs
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.h"
 )
-
+include(FetchContent)
+FetchContent_Declare(
+        spdlog
+        GIT_REPOSITORY https://github.com/gabime/spdlog.git
+        GIT_TAG v1.15.3
+)
+FetchContent_MakeAvailable(spdlog)
 # create make target
 add_executable(MolSim ${MY_SRC}  src/ForceCalculator.h src/GravitationalForceCalculator.h src/OutputWriter.h src/VTKOutputWriter.h src/CuboidFileReader.h src/CuboidFileReader.cpp src/CuboidGenerator.h src/CuboidGenerator.cpp src/LennardJonesForceCalculator.h src/LennardJonesForceCalculator.h src/LennardJonesForceCalculator.cpp src/LennardJonesForceCalculator.cpp src/CuboidGenerator.h)
 
@@ -78,7 +84,6 @@ include(doxygen)
 
 enable_testing()
 
-include(FetchContent)
 
 FetchContent_Declare(
         googletest
@@ -88,10 +93,3 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(googletest)
 
 add_subdirectory(tests)
-
-FetchContent_Declare(
-        spdlog
-        GIT_REPOSITORY https://github.com/gabime/spdlog.git
-        GIT_TAG v1.15.3
-)
-FetchContent_MakeAvailable(spdlog)
