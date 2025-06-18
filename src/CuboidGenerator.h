@@ -1,10 +1,8 @@
-
 //
 // Created by niko on 22.05.2025.
 //
 
-#ifndef CUBOIDGENERATOR_HPP
-#define CUBOIDGENERATOR_HPP
+#pragma once
 
 #include <array>
 #include "ParticleContainer.h"  // Passe diesen Include ggf. an deinen Projektpfad an
@@ -31,4 +29,3 @@ public:
                                double thermalVel);
 };
 
-#endif // CUBOIDGENERATOR_HPP

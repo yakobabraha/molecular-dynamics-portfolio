@@ -3,8 +3,6 @@
 //
 
 #include "CuboidGenerator.h"
-
-#include "spdlog/spdlog.h"
 #include "utils/MaxwellBoltzmannDistribution.h"
 
 void CuboidGenerator::generateCuboid(ParticleContainer& container,

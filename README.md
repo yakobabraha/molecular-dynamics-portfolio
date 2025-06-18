@@ -79,6 +79,6 @@ ctest
 ## Logging
 You can control which messages are printed by choosing a log level via:
 ```bash
-cmake -DLOG_LEVEL=trace ..
+cmake -DLOG_LEVEL=TRACE ..
 ```
-trace is detailed, you can also choose debug, info (default, for benchmarking), warn, error, critical and off
+TRACE is detailed, you can also choose DEBUG, INFO (default, for benchmarking), WARN, ERROR, CRITICAL and OFF

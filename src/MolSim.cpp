@@ -159,22 +159,6 @@ void calculateV() {
 
 
 /**
- * @brief get log Level from CMake Macro (given by CMake argument)
- * @return log Level (trace, debug, info, warn, error, critical)
- */
-spdlog::level::level_enum getLogLevelFromMacro()
-{
-    std::string log_level = LOG_LEVEL;
-    if (log_level == "trace") return spdlog::level::trace;
-    if (log_level == "debug") return spdlog::level::debug;
-    if (log_level == "info") return spdlog::level::info;
-    if (log_level == "warn") return spdlog::level::warn;
-    if (log_level == "error") return spdlog::level::err;
-    if (log_level == "critical") return spdlog::level::critical;
-    return spdlog::level::info; // default
-}
-
-/**
  * @brief setup the spd Logger
  */
 void setupLogger()
@@ -185,5 +169,5 @@ void setupLogger()
 
     spdlog::set_default_logger(logger);
 
-    spdlog::set_level(getLogLevelFromMacro());
+    spdlog::set_level(static_cast<spdlog::level::level_enum>(SPDLOG_ACTIVE_LEVEL));
 }

@@ -2,8 +2,6 @@
 // Created by niko on 22.05.2025.
 //
 
-#ifndef MOLECULAR_DYNAMICS_SIMULATION4_CUBOIDFILEREADER_H
-#define MOLECULAR_DYNAMICS_SIMULATION4_CUBOIDFILEREADER_H
 #pragma once
 
 #include "ParticleContainer.h"
@@ -38,4 +36,3 @@ public:
     static void readCuboidsFromFile(ParticleContainer& container, const std::string& filename);
 };
 
-#endif //MOLECULAR_DYNAMICS_SIMULATION4_CUBOIDFILEREADER_H
