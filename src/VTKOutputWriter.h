@@ -14,14 +14,15 @@ public:
      * @param iteration current iteration of simulation
      * @return void
      */
-    void writeOutput(const ParticleContainer& container, int iteration) override {
+    void writeOutput(ParticleContainer& container, int iteration) override {
         std::string out_name("MD_vtk");
         outputWriter::VTKWriter writer;
-        writer.initializeOutput(container.getParticles().size());
+        writer.initializeOutput(container.getParticleNum());
 
-        for (const auto &p : container.getParticles()) {
+        container.forEachParticle([&writer](const Particle &p)
+        {
             writer.plotParticle(p);
-        }
+        });
 
         writer.writeFile(out_name, iteration);
     }

@@ -1,9 +1,10 @@
+#include "DirectSumContainer.h"
 #include "gtest/gtest.h"
 #include "../src/ParticleContainer.h"
 
 // Check that forEachParticlePair applies function for all pairs one time
-TEST(ParticleContainerTest, ForEachParticlePair) {
-    ParticleContainer container;
+TEST(DirectSumContainerTest, ForEachParticlePair) {
+    DirectSumContainer container;
     const Particle p1({}, {}, {}, 0);
     const Particle p2({}, {}, {}, 1);
     const Particle p3({}, {}, {}, 2);

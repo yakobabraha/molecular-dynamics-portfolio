@@ -25,20 +25,32 @@ make
 ## Run Instructions
 After building the project, you can run the simulation using:
 ```bash
-./MolSim <inputfile> end_time delta_t
+./MolSim <config.xml> 
 ```
 For example:
 ```bash
-./MolSim ../input/eingabe-cuboid.txt 5 0.0002
+./MolSim ../input/sample_config.xml 
 ```
-The input file needs to have the following format:
-```bash
-x y z N1 N2 N3 h m vx vy vz thermalVel
-```
+
 You can also run the simulation in benchmarking mode, which disables all VTK output using:
 ```bash
-./MolSim <inputfile> end_time delta_t --no-output
+./MolSim ../input/sample_config.xml --no-output
 ```
+
+## XML Input Format
+The XML configuration file must follow the MolSimConfig.xsd schema. It includes:
+
+-Simulation parameters: End time, time step, output settings.
+
+-Cuboids: 3D blocks of particles defined by origin, dimensions, spacing, etc.
+
+-Discs (optional): 2D circular regions of particles with thermal motion.
+
+-Domain settings: Domain size, cutoff radius.
+
+-Boundary conditions: Specify per-direction reflective or outflow behavior.
+
+Refer to MolSimConfig.xsd and provided example files under input/ for guidance.
 
 ## Documentation (Doxygen)
 ### Enabling Documentation

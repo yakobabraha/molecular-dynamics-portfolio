@@ -4,27 +4,28 @@
 
 #pragma once
 
-#include "ParticleContainer.h"
 #include <array>
+#include "ParticleContainer.h"  // Passe diesen Include ggf. an deinen Projektpfad an
 
-namespace CuboidGenerator {
+class CuboidGenerator {
+public:
     /**
-     * @brief Generates a 3D cuboid of particles with Brownian motion perturbation.
+     * Generate particles in a 3D cuboid grid and add them to the particle container.
      *
-     * @param container Reference to the ParticleContainer
-     * @param origin Lower-left-front corner of the cuboid
-     * @param dimensions Number of particles in x, y, z (N1 × N2 × N3)
-     * @param h Distance between particles (grid spacing)
-     * @param m Mass of each particle
-     * @param velocity Initial velocity vector (base velocity for all)
-     * @param thermalVel Standard deviation of thermal velocity (Brownian noise)
+     * @param container Reference to the particle container where particles will be added.
+     * @param origin Starting position (lower-left corner) of the cuboid.
+     * @param dimensions Number of particles along each dimension (x, y, z).
+     * @param h Distance between particles (grid spacing).
+     * @param m Mass of each particle.
+     * @param baseVelocity Base velocity vector to which thermal velocity is added.
+     * @param thermalVel Standard deviation for Maxwell-Boltzmann distributed thermal velocities.
      */
-    void generateCuboid(ParticleContainer& container,
+    static void generateCuboid(ParticleContainer& container,
                                const std::array<double, 3>& origin,
                                const std::array<int, 3>& dimensions,
                                double h,
                                double m,
-                               const std::array<double, 3>& velocity,
+                               const std::array<double, 3>& baseVelocity,
                                double thermalVel);
 };
 

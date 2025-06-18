@@ -4,12 +4,17 @@
 
 #include "LennardJonesForceCalculator.h"
 #include <cmath>
+LennardJonesForceCalculator::LennardJonesForceCalculator(double epsilon, double sigma)
+    : epsilon(epsilon), sigma(sigma) {}
 
 void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
     // Reset all forces to zero
-    for (auto& p : container.getParticles()) {
+    container.forEachParticle([&](Particle& p)
+    {
         p.getF() = {0.0, 0.0, 0.0};
-    }
+    });
+
+    const double repulsive_cutoff_squared = std::pow(2.0, 1.0 / 3.0) * sigma * sigma;
 
     container.forEachParticlePair([&](Particle& pi, Particle& pj) {
         std::array<double, 3> r_ij{};
@@ -20,6 +25,11 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
             r_squared += r_ij[d] * r_ij[d];
         }
 
+        bool isGhostInteraction = (pi.getType() == 1 || pj.getType() == 1);
+        if (isGhostInteraction && r_squared >= repulsive_cutoff_squared) {
+            return; // Only repulsive interactions with ghost particles
+        }
+
         double inv_r2 = 1.0 / r_squared;
         double inv_r6 = std::pow(sigma * sigma * inv_r2, 3);        // (σ² / r²)^3
         double inv_r12 = inv_r6 * inv_r6;                           // (σ² / r²)^6
@@ -28,8 +38,16 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
 
         for (int d = 0; d < 3; ++d) {
             double force_component = scalar * r_ij[d];
-            pi.getF()[d] += force_component;
-            pj.getF()[d] -= force_component; // Newton's third law
+
+            // Only normal particles get the forces
+            bool pi_is_normal = (pi.getType() == 0);
+            bool pj_is_normal = (pj.getType() == 0);
+            if (pi_is_normal) {
+                pi.getF()[d] += force_component;
+            }
+            if (pj_is_normal) {
+                pj.getF()[d] -= force_component; // Newton's third law
+            }
         }
     });
 }

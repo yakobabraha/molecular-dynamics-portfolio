@@ -13,9 +13,10 @@ public:
      * @return void
      */
     void computeForces(ParticleContainer& container) override {
-        for (auto& p : container.getParticles()) {
+        container.forEachParticle([](Particle& p)
+        {
             p.getF() = {0.0, 0.0, 0.0};
-        }
+        });
 
         container.forEachParticlePair([](Particle& p1, Particle& p2) {
             std::array<double, 3> dx;

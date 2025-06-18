@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MolSimConfig xmlns="http://tum.de/molsim"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
+    <SimulationParameters>
+        <EndTime>10</EndTime>
+        <DeltaT>0.00005</DeltaT>
+    </SimulationParameters>
+
+    <Cuboids>
+        <Cuboid>
+            <X>0.0</X>
+            <Y>0.0</Y>
+            <Z>0.0</Z>
+            <N1>0</N1>
+            <N2>0</N2>
+            <N3>0</N3>
+            <H>1.0</H>
+            <M>1.0</M>
+            <Vx>0.0</Vx>
+            <Vy>0.0</Vy>
+            <Vz>0.0</Vz>
+            <ThermalVel>0.0</ThermalVel>
+        </Cuboid>
+    </Cuboids>
+
+    <Discs>
+        <Disc>
+            <CenterX>60.0</CenterX>
+            <CenterY>25.0</CenterY>
+            <Radius>15</Radius>
+            <H>1.0</H>
+            <M>1.0</M>
+            <Vx>0.0</Vx>
+            <Vy>-10.0</Vy>
+            <ThermalVel>0.0</ThermalVel>
+        </Disc>
+    </Discs>
+
+    <DomainSize>
+        <X>120.0</X>
+        <Y>50.0</Y>
+        <Z>1.0</Z>
+    </DomainSize>
+
+    <CutoffRadius>3.0</CutoffRadius>
+
+    <BoundaryConditions>
+        <BoundaryCondition>
+            <Direction>left</Direction>
+            <Type>reflecting</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>right</Direction>
+            <Type>reflecting</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>bottom</Direction>
+            <Type>reflecting</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>top</Direction>
+            <Type>reflecting</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>front</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>back</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+    </BoundaryConditions>
+</MolSimConfig>

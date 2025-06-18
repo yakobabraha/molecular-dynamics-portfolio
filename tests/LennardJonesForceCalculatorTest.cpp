@@ -6,7 +6,10 @@
 #include "gtest/gtest.h"
 #include "LennardJonesForceCalculator.h"
 #include "ParticleContainer.h"
+#include "DirectSumContainer.h"
 #include <cmath>
+
+#include "LinkedCellContainer.h"
 
 constexpr double epsilon = 1e-10;
 
@@ -18,7 +21,7 @@ constexpr double epsilon = 1e-10;
  * Also confirms Newton's 3rd law: \f$ \vec{F}_{ij} = -\vec{F}_{ji} \f$
  */
 TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     const double r_min = std::pow(2.0, 1.0/6.0); // ≈ 1.122462
 
@@ -30,7 +33,7 @@ TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
     container.emplaceParticle(x1, v, 1.0, 0);
     container.emplaceParticle(x2, v, 1.0, 0);
 
-    LennardJonesForceCalculator calculator;
+    LennardJonesForceCalculator calculator(1.0, 1.0);
     calculator.computeForces(container);
 
     auto& particles = container.getParticles();
@@ -52,7 +55,7 @@ TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
  * @brief Ensures that particles very far apart exert negligible force on each other.
  */
 TEST(LennardJonesForceTest, FarApartParticlesExperienceNoForce) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
     std::array<double, 3> x2 = {100.0, 0.0, 0.0}; // very far apart
@@ -61,7 +64,7 @@ TEST(LennardJonesForceTest, FarApartParticlesExperienceNoForce) {
     container.emplaceParticle(x1, v, 1.0, 0);
     container.emplaceParticle(x2, v, 1.0, 0);
 
-    LennardJonesForceCalculator calculator;
+    LennardJonesForceCalculator calculator(1.0, 1.0);
     calculator.computeForces(container);
 
     auto& f1 = container.getParticles()[0].getF();
@@ -78,7 +81,7 @@ TEST(LennardJonesForceTest, FarApartParticlesExperienceNoForce) {
  * @brief Tests that the force vector is cleared before each compute step.
  */
 TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
     std::array<double, 3> x2 = {1.1225, 0.0, 0.0};
@@ -90,7 +93,7 @@ TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
     auto& f1 = container.getParticles()[0].getF();
     f1[0] = 999.0;  // Set to garbage
 
-    LennardJonesForceCalculator calculator;
+    LennardJonesForceCalculator calculator(1.0, 1.0);
     calculator.computeForces(container);
 
     EXPECT_LT(std::abs(container.getParticles()[0].getF()[0]), 1e-2);
@@ -101,7 +104,7 @@ TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
  * @brief Verifies that particles closer than σ experience a strong repulsive force.
  */
 TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
     std::array<double, 3> x2 = {0.9, 0.0, 0.0};  // Abstand < σ = 1.0
@@ -110,7 +113,7 @@ TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
     container.emplaceParticle(x1, v, 1.0, 0);
     container.emplaceParticle(x2, v, 1.0, 0);
 
-    LennardJonesForceCalculator calculator;
+    LennardJonesForceCalculator calculator(1.0, 1.0);
     calculator.computeForces(container);
 
     const auto& f1 = container.getParticles()[0].getF();
@@ -134,7 +137,7 @@ TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
  * @brief Verifies that particles at 2σ distance attract each other.
  */
 TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     std::array<double, 3> x1 = {0.0, 0.0, 0.0};
     std::array<double, 3> x2 = {2.0, 0.0, 0.0}; // r = 2σ
@@ -143,7 +146,7 @@ TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
     container.emplaceParticle(x1, v, 1.0, 0);
     container.emplaceParticle(x2, v, 1.0, 0);
 
-    LennardJonesForceCalculator calc;
+    LennardJonesForceCalculator calc(1.0, 1.0);
     calc.computeForces(container);
 
     const auto& f = container.getParticles()[0].getF();
@@ -161,7 +164,7 @@ TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
  * This ensures that interaction exists but is not extreme (no overlap).
  */
 TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
-    ParticleContainer container;
+    DirectSumContainer container;
 
     const double spacing = 1.1225; // ~ LJ equilibrium distance
     std::array<double, 3> v = {0.0, 0.0, 0.0};
@@ -174,7 +177,7 @@ TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
         }
     }
 
-    LennardJonesForceCalculator calc;
+    LennardJonesForceCalculator calc(1.0, 1.0);
     calc.computeForces(container);
 
     for (auto &p: container.getParticles()) {
@@ -185,4 +188,56 @@ TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
         EXPECT_TRUE(std::isfinite(f_mag));
         EXPECT_LT(f_mag, 10.0);  // No massive divergence
     }
+}
+// Tests if ghost particles applies repulsive forces if particle close enough
+TEST(LennardJonesForceCalculatorTest, GhostParticleAppliesRepulsiveForce) {
+    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+
+    // Normal particle close to the left wall (will generate ghost on the left)
+    container.emplaceParticle({0.5, 5.0, 0.0}, {0., 0., 0.}, 1., 0);
+
+    container.updateContainer(true, false, false, false);  // Left reflective
+
+    // Clear forces before force calculation
+    container.forEachParticle([](Particle& p) {p.getF() = {0.0, 0.0, 0.0};});
+
+    // Apply LJ forces (only if closer than sqrt(6,2) * sigma)
+    LennardJonesForceCalculator calc(1.0, 1.0);
+    calc.computeForces(container);
+
+    bool found_force = false;
+    container.forEachParticle([&](Particle& p) {
+        if (p.getType() == 0) {
+            auto f = p.getF();
+            double magnitude = std::sqrt(f[0]*f[0] + f[1]*f[1]);
+            found_force = magnitude > 0;
+        }
+    });
+
+    EXPECT_TRUE(found_force);  // Should experience repulsion
+}
+//Tests that no forces are applied if too far away from ghost particle
+TEST(LennardJonesForceCalculatorTest, GhostParticleDoesNotApplyForceIfTooFar) {
+    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+
+    // Places particle far from left wall, ghost will be too far to exert repulsion
+    container.emplaceParticle({0.9, 5.0, 0.0}, {0., 0., 0.}, 1., 0);  // Distance to ghost will be > 1.225
+
+    container.updateContainer(true, false, false, false);
+
+    container.forEachParticle([](Particle& p) { p.getF() = {0.0, 0.0, 0.0}; });
+
+    LennardJonesForceCalculator calc(1.0, 1.0);
+    calc.computeForces(container);
+
+    bool force_applied = false;
+    container.forEachParticle([&](Particle& p) {
+        if (p.getType() == 0) {
+            auto f = p.getF();
+            double mag = std::sqrt(f[0]*f[0] + f[1]*f[1]);
+            force_applied = mag > 1e-6;
+        }
+    });
+
+    EXPECT_FALSE(force_applied);  // Too far for interaction
 }

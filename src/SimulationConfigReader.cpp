@@ -1,0 +1,109 @@
+#include "SimulationConfigReader.hpp"
+#include <iostream>
+#include <xsd/cxx/tree/parsing.hxx> // XSD tree‐mapping parser
+#include <xsd/cxx/tree/exceptions.hxx>
+#include <stdexcept>
+#include <array>
+
+
+using namespace xsd::cxx::tree;  // for parse<>
+using namespace xml_schema;
+
+SimulationConfigReader::SimulationConfigReader(std::istream& in, bool validate) {
+    // Determine flags: if validate==false, pass dont_validate, else default
+    xsd::cxx::tree::flags flags_;
+    if (validate) {
+        flags_ = xsd::cxx::tree::flags();            // default (validation ON)
+    }
+    else {
+        flags_ = xsd::cxx::tree::flags::dont_validate; // validation OFF
+    }
+
+    try {
+        _root = molsim::MolSimConfig(in, flags_);
+    }
+    catch (const xml_schema::exception& e) {
+        std::cerr << "Detailed XSD error: " << e.what() << std::endl;
+        throw std::runtime_error(std::string("XML parse/validation error: ")
+                                 + e.what());
+    }
+}
+
+double SimulationConfigReader::getEndTime() const {
+    // Navigate: _root->SimulationParameters().EndTime()
+    return _root->SimulationParameters().EndTime();
+}
+
+double SimulationConfigReader::getDeltaT() const {
+    return _root->SimulationParameters().DeltaT();
+}
+
+bool SimulationConfigReader::getNoOutput() const {
+    // NoOutput is optional; use “specified()” check
+    const molsim::SimulationParametersType& sp = _root->SimulationParameters();
+    if (sp.NoOutput().present()) {
+        return sp.NoOutput();
+    }
+    return false;
+}
+
+std::array<double, 3> SimulationConfigReader::getDomainSize() const {
+    const auto& ds = _root->DomainSize();
+    return { ds.X(), ds.Y(), ds.Z() };
+}
+
+double SimulationConfigReader::getCutoffRadius() const {
+    return _root->CutoffRadius();
+}
+
+std::map<std::string, std::string> SimulationConfigReader::getBoundaryConditions() const {
+    std::map<std::string, std::string> result;
+    const auto& bcList = _root->BoundaryConditions().BoundaryCondition();
+    for (const auto& bc : bcList) {
+        result[bc.Direction()] = bc.Type();
+    }
+    return result;
+}
+
+std::vector<Cuboid> SimulationConfigReader::getCuboids() const {
+    std::vector<Cuboid> out;
+    const molsim::CuboidListType& list = _root->Cuboids();
+
+    for (const molsim::CuboidType& ct : list.Cuboid()) {
+        Cuboid c;
+        c.originX    = ct.X();
+        c.originY    = ct.Y();
+        c.originZ    = ct.Z();
+        c.N1         = ct.N1();
+        c.N2         = ct.N2();
+        c.N3         = ct.N3();
+        c.h          = ct.H();
+        c.m          = ct.M();
+        c.vx         = ct.Vx();
+        c.vy         = ct.Vy();
+        c.vz         = ct.Vz();
+        c.thermalVel = ct.ThermalVel();
+        out.push_back(c);
+    }
+    return out;
+}
+
+std::vector<Disc> SimulationConfigReader::getDiscs() const {
+    std::vector<Disc> out;
+    if (!_root->Discs().present()) return out;
+
+    const molsim::DiscListType& list = _root->Discs().get();
+    for (const molsim::DiscType& d : list.Disc()) {
+        Disc disc;
+        disc.centerX = d.CenterX();
+        disc.centerY = d.CenterY();
+        disc.radius  = d.Radius();
+        disc.h       = d.H();
+        disc.m       = d.M();
+        disc.vx      = d.Vx();
+        disc.vy      = d.Vy();
+        disc.thermalVel = d.ThermalVel();
+        out.push_back(disc);
+    }
+    return out;
+}
