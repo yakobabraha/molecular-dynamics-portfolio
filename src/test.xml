@@ -4,7 +4,7 @@
               xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
 
     <SimulationParameters>
-        <EndTime>10.0</EndTime>
+        <EndTime>1.0</EndTime>
         <DeltaT>0.01</DeltaT>
     </SimulationParameters>
 
