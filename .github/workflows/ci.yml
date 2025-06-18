@@ -1,0 +1,41 @@
+name: Continuous Integration
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y cmake build-essential
+          sudo apt install libxerces-c-dev
+
+      - name: Configure with CMake and AddressSanitizer
+        run: |
+          mkdir build
+          cd build
+          cmake .. -DBUILD_DOCS=OFF -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="-fsanitize=address -g"
+
+      - name: Build with Make
+        run: |
+          cd build
+          make
+
+      - name: Run Main Program
+        run: |
+          cd build
+          ./MolSim ../input/eingabe-cuboid.txt 5 0.2
+
+      - name: Run Unit Tests
+        run: |
+          cd build
+          ctest --output-on-failure

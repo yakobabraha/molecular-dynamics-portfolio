@@ -1,0 +1,35 @@
+//
+// Created by niko on 22.05.2025.
+//
+
+#include "LennardJonesForceCalculator.h"
+#include <cmath>
+
+void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
+    // Reset all forces to zero
+    for (auto& p : container.getParticles()) {
+        p.getF() = {0.0, 0.0, 0.0};
+    }
+
+    container.forEachParticlePair([&](Particle& pi, Particle& pj) {
+        std::array<double, 3> r_ij{};
+        double r_squared = 0.0;
+
+        for (int d = 0; d < 3; ++d) {
+            r_ij[d] = pi.getX()[d] - pj.getX()[d];
+            r_squared += r_ij[d] * r_ij[d];
+        }
+
+        double inv_r2 = 1.0 / r_squared;
+        double inv_r6 = std::pow(sigma * sigma * inv_r2, 3);        // (σ² / r²)^3
+        double inv_r12 = inv_r6 * inv_r6;                           // (σ² / r²)^6
+
+        double scalar = 24.0 * epsilon * inv_r2 * (2 * inv_r12 - inv_r6);
+
+        for (int d = 0; d < 3; ++d) {
+            double force_component = scalar * r_ij[d];
+            pi.getF()[d] += force_component;
+            pj.getF()[d] -= force_component; // Newton's third law
+        }
+    });
+}

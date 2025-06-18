@@ -1,10 +1,12 @@
-#include "FileReader.h"
+#include "CuboidFileReader.h"
 #include "ParticleContainer.h"
-#include "GravitationalForceCalculator.h"
 #include "VTKOutputWriter.h"
-
+#include "LennardJonesForceCalculator.h"
+#include <spdlog/spdlog.h>
+#include <spdlog/sinks/stdout_color_sinks.h>
 
 #include <iostream>
+#include <chrono>
 
 
 /**** forward declaration of the calculation functions ****/
@@ -21,9 +23,16 @@ void calculateX();
 void calculateV();
 
 /**
- * plot the particles to a xyz-file
+ * get log Level from CMake Macro (given by CMake argument)
  */
-void plotParticles(int iteration);
+spdlog::level::level_enum getLogLevelFromMacro();
+
+/**
+ * setup the spdLogger
+ */
+void setupLogger();
+
+
 
 constexpr double start_time = 0;
 double end_time;
@@ -32,56 +41,67 @@ double delta_t;
 ParticleContainer container;
 
 int main(int argc, char *argsv[]) {
+  setupLogger();
+  SPDLOG_INFO("Hello from MolSim for PSE!");
 
-  std::cout << "Hello from MolSim for PSE!" << std::endl;
-  if (argc != 4) {
-    std::cout << "Erroneous programme call! " << std::endl;
-    std::cout << "./MolSim filename end_time delta_t" << std::endl;
+  if (argc < 4 || argc > 5) {
+    SPDLOG_ERROR("Erroneous programme call!");
+    SPDLOG_INFO("./MolSim filename end_time delta_t");
     return 1;
   }
 
+  bool output_enabled = true;
+  if(argc == 5 && std::string(argsv[4]) == "--no-output") {
+      output_enabled = false;
+      SPDLOG_INFO("[Benchmark Mode] VTK output disabled.");
+  }
 
   try {
     end_time = std::stod(argsv[2]);
     delta_t = std::stod(argsv[3]);
   } catch (const std::invalid_argument& e) {
-      std::cerr << "Error: One of the numeric arguments is not a valid number." << std::endl;
-      std::cout << "./MolSim filename end_time delta_t" << std::endl;
+      SPDLOG_ERROR("One of the numeric arguments is not a valid number.");
+      SPDLOG_INFO("./MolSim filename end_time delta_t");
       return 1;
   } catch (const std::out_of_range& e) {
-      std::cerr << "Error: One of the numeric arguments is out of range." << std::endl;
-      std::cout << "./MolSim filename end_time delta_t" << std::endl;
+      SPDLOG_ERROR("One of the numeric arguments is out of range.");
+      SPDLOG_INFO("./MolSim filename end_time delta_t");
       return 1;
   }
 
-  FileReader fileReader;
-  fileReader.readFile(container, argsv[1]);
+  CuboidFileReader::readCuboidsFromFile(container, argsv[1]);
 
   double current_time = start_time;
-
   int iteration = 0;
+
+  // start benchmark timer
+  auto sim_start = std::chrono::high_resolution_clock::now();
 
   // for this loop, we assume: current x, current f and current v are known
   while (current_time < end_time) {
     // calculate new x
     calculateX();
     // calculate new f
-    std::unique_ptr<ForceCalculator> force = std::make_unique<GravitationalForceCalculator>();
+    std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
     force->computeForces(container);
     // calculate new v
     calculateV();
 
     iteration++;
-    if (iteration % 10 == 0) {
+    if (output_enabled && iteration % 10 == 0) {
         std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
         writer->writeOutput(container, iteration);
     }
-    std::cout << "Iteration " << iteration << " finished." << std::endl;
+    SPDLOG_TRACE("Iteration {} finished.", iteration);
 
     current_time += delta_t;
   }
+  // End benchmark timer
+  auto sim_end = std::chrono::high_resolution_clock::now();
+  std::chrono::duration<double> elapsed = sim_end - sim_start;
 
-  std::cout << "output written. Terminating..." << std::endl;
+  SPDLOG_INFO("Simulation runtime: {} seconds", elapsed.count());
+  SPDLOG_INFO("Output {}. Terminating...", (output_enabled ? "enabled" : "disabled"));
   return 0;
 }
 
@@ -110,3 +130,17 @@ void calculateV() {
   }
 }
 
+
+/**
+ * @brief setup the spd Logger
+ */
+void setupLogger()
+{
+    auto console_sink = std::make_shared<spdlog::sinks::stdout_color_sink_mt>();
+
+    auto logger = std::make_shared<spdlog::logger>("MolSim", console_sink);
+
+    spdlog::set_default_logger(logger);
+
+    spdlog::set_level(static_cast<spdlog::level::level_enum>(SPDLOG_ACTIVE_LEVEL));
+}

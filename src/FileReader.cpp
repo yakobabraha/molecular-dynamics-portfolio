@@ -9,7 +9,7 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
-
+#include <spdlog/spdlog.h>
 
 /**
  * @brief reads particles from file and saves in container
@@ -29,19 +29,19 @@ void FileReader::readFile(ParticleContainer& container, const char* filename) {
 
     if (input_file.is_open()) {
         getline(input_file, tmp_string);
-        std::cout << "Read line: " << tmp_string << std::endl;
+        SPDLOG_INFO("Read line: {}", tmp_string);
 
         while (tmp_string.empty() || tmp_string[0] == '#') {
             getline(input_file, tmp_string);
-            std::cout << "Read line: " << tmp_string << std::endl;
+            SPDLOG_INFO("Read line: {}", tmp_string);
         }
 
         std::istringstream numstream(tmp_string);
         numstream >> num_particles;
 
-        std::cout << "Reading " << num_particles << "." << std::endl;
+        SPDLOG_INFO("Reading {}.", num_particles);
         getline(input_file, tmp_string);
-        std::cout << "Read line: " << tmp_string << std::endl;
+        SPDLOG_INFO("Read line: {}", tmp_string);
 
         for (int i = 0; i < num_particles; i++) {
             std::istringstream datastream(tmp_string);
@@ -51,9 +51,7 @@ void FileReader::readFile(ParticleContainer& container, const char* filename) {
             for (auto& vj : v) datastream >> vj;
 
             if (datastream.eof()) {
-                std::cout
-                        << "Error reading file: eof reached unexpectedly reading from line "
-                        << i << std::endl;
+                SPDLOG_ERROR("Error reading file: eof reached unexpectedly reading from line {}", i);
                 exit(-1);
             }
 
@@ -61,10 +59,10 @@ void FileReader::readFile(ParticleContainer& container, const char* filename) {
             container.emplaceParticle(x, v, m, 0);  // Typ 0 als Standardwert
 
             getline(input_file, tmp_string);
-            std::cout << "Read line: " << tmp_string << std::endl;
+            SPDLOG_INFO("Read line: {}", tmp_string);
         }
     } else {
-        std::cerr << "Error: could not open file " << filename << std::endl;
+        SPDLOG_ERROR("Error: could not open file {}", filename);
         exit(-1);
     }
 }

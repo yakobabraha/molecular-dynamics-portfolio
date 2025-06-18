@@ -3,6 +3,16 @@ cmake_minimum_required(VERSION 3.10)
 # define project name, version
 project(PSEMolDyn_GroupA VERSION 0.0.1)
 
+# Set the Logging Level
+set(LOG_LEVEL_LIST "TRACE" "DEBUG" "INFO" "WARN" "ERROR" "CRITICAL" "OFF")
+set(LOG_LEVEL "INFO" CACHE STRING "Set the Logging level, default (INFO), available options: TRACE, DEBUG, INFO, WARN, ERROR, CRITICAL, OFF")
+set_property(CACHE LOG_LEVEL PROPERTY STRINGS ${LOG_LEVEL_LIST})
+# Convert the logging level string to its corresponding number
+list(FIND LOG_LEVEL_LIST ${LOG_LEVEL} LOG_LEVEL_INDEX)
+if (${LOG_LEVEL_INDEX} EQUAL -1)
+    message(FATAL_ERROR "Invalid logging level: ${LOG_LEVEL}")
+endif ()
+add_compile_definitions(SPDLOG_ACTIVE_LEVEL=${LOG_LEVEL_INDEX})
 
 # let ccmake and cmake-gui offer the default build type options
 set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug;Release;RelWithDebInfo;MinSizeRel")
@@ -21,7 +31,7 @@ file(GLOB_RECURSE MY_SRC
 )
 
 # create make target
-add_executable(MolSim ${MY_SRC} src/ParticleContainer.h src/ParticleContainer.cpp src/ForceCalculator.h src/GravitationalForceCalculator.h src/OutputWriter.h src/VTKOutputWriter.h)
+add_executable(MolSim ${MY_SRC})
 
 # set cxx standard. You may raise this if you want.
 target_compile_features(MolSim
@@ -40,6 +50,7 @@ target_link_libraries(MolSim
         # stuff that is used in headers and source files
         PUBLIC
             xerces-c
+            spdlog::spdlog
 )
 
 # activate all compiler warnings. Clean up your code :P
@@ -54,3 +65,10 @@ target_compile_options(MolSim
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/modules)
 
 include(doxygen)
+include(spdlog)
+include(googletest)
+
+enable_testing()
+
+
+add_subdirectory(tests)
