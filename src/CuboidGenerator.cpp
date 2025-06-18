@@ -13,8 +13,7 @@ void CuboidGenerator::generateCuboid(ParticleContainer& container,
                                      double h,
                                      double m,
                                      const std::array<double, 3>& baseVelocity,
-                                     double thermalVel,
-                                     const std::array<double, 3>& domainSize) {
+                                     double thermalVel) {
 
     for (int i = 0; i < dimensions[0]; ++i) {
         for (int j = 0; j < dimensions[1]; ++j) {
@@ -26,13 +25,6 @@ void CuboidGenerator::generateCuboid(ParticleContainer& container,
                         origin[1] + j * h,
                         origin[2] + k * h
                 };
-
-                if (x[0] < 0.0 || x[0] >= domainSize[0] ||
-                    x[1] < 0.0 || x[1] >= domainSize[1] ||
-                    x[2] < 0.0 || x[2] >= domainSize[2]) {
-                    SPDLOG_WARN("Skipped particle at ({}, {}, {}) - outside domain", x[0], x[1], x[2]);
-                    continue;
-    }
 
                 // Get thermal component
                 std::array<double, 3> thermal = maxwellBoltzmannDistributedVelocity(thermalVel, 3);

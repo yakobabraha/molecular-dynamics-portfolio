@@ -3,7 +3,7 @@
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
     <SimulationParameters>
-        <EndTime>0.02</EndTime>
+        <EndTime>10</EndTime>
         <DeltaT>0.00005</DeltaT>
     </SimulationParameters>
 

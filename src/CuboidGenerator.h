@@ -28,8 +28,7 @@ public:
                                double h,
                                double m,
                                const std::array<double, 3>& baseVelocity,
-                               double thermalVel,
-                               const std::array<double, 3>& domainSize);
+                               double thermalVel);
 };
 
 #endif // CUBOIDGENERATOR_HPP

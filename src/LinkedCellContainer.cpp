@@ -40,7 +40,7 @@ size_t LinkedCellContainer::getCellIndexForPosition(const std::array<double, 3>&
         std::cerr << "Particle out of bounds at position: ("
                   << pos[0] << ", " << pos[1] << ", " << pos[2]
                       << ") and cellIndex: (" << cell_x << ", " << cell_y << ")\n";
-        throw std::out_of_range("Invalid cell index in getCellIndexForPosition");
+        throw std::out_of_range("Given particle outside domain.");
         }
     return getCellIndex(static_cast<size_t>(cell_x), static_cast<size_t>(cell_y));
 }

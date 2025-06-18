@@ -48,7 +48,7 @@ void CuboidXsdReader::readParticlesFromXml(
         std::array<double, 3> baseV = {c.vx, c.vy, c.vz};
 
         CuboidGenerator::generateCuboid(container, origin, dimensions,
-                                        c.h, c.m, baseV, c.thermalVel, domainSize);
+                                        c.h, c.m, baseV, c.thermalVel);
     }
 
     std::vector<Disc> discs = reader.getDiscs();
@@ -57,6 +57,6 @@ void CuboidXsdReader::readParticlesFromXml(
         std::array<double, 2> baseV = {d.vx, d.vy};
 
         DiscGenerator::generateDisc(container, center, d.radius,
-                                    d.h, d.m, baseV, d.thermalVel, domainSize);
+                                    d.h, d.m, baseV, d.thermalVel);
     }
 }
