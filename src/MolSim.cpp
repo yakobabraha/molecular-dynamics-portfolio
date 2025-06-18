@@ -62,7 +62,6 @@ int main(int argc, char *argsv[]) {
     }
 
     // Simulation parameters from XML
-    double end_time, delta_t;
     std::array<double, 3> domain_size;
     double cutoff_radius;
     std::map<std::string, std::string> boundary_conditions;

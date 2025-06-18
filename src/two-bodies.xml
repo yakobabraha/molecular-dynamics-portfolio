@@ -3,8 +3,8 @@
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
     <SimulationParameters>
-        <EndTime>1</EndTime>
-        <DeltaT>0.00005</DeltaT>
+        <EndTime>20</EndTime>
+        <DeltaT>0.0005</DeltaT>
     </SimulationParameters>
 
     <Cuboids>
