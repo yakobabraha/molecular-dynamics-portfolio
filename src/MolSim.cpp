@@ -108,6 +108,9 @@ int main(int argc, char *argsv[]) {
                                    is_bottom_reflective, is_top_reflective);
         std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>(5, 1);
         force->computeForces(*container);
+
+        container->deleteHaloParticles();
+
         calculateV();
 
         iteration++;

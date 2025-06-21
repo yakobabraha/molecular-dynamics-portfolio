@@ -19,7 +19,6 @@ private:
     [[nodiscard]]
     size_t getCellIndexForPosition(const std::array<double, 3>& pos) const;
     void updateCells();
-    void deleteHaloParticles();
     void createGhostParticles(bool is_left_reflective, bool is_right_reflective,
     bool is_bottom_reflective, bool is_top_reflective);
 public:
@@ -34,6 +33,7 @@ public:
 
     void updateContainer(bool is_left_reflective, bool is_right_reflective,
     bool is_bottom_reflective, bool is_top_reflective) override;
+    void deleteHaloParticles() override;
 
     void forEachParticle(const std::function<void(Particle&)>& f) override;
     void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) override;

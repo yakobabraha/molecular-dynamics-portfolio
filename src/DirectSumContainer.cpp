@@ -54,7 +54,10 @@ std::vector<Particle>::iterator DirectSumContainer::end() {
  */
 void DirectSumContainer::updateContainer(bool is_left_reflective, bool is_right_reflective,
     bool is_bottom_reflective, bool is_top_reflective){}
-
+/**
+ * @brief does nothing here because there is no domain (but important for linkedCellContainer)
+ */
+void DirectSumContainer::deleteHaloParticles(){}
 /**
  * @brief applies given function to all particles
 */
