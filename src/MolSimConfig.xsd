@@ -25,6 +25,19 @@
             <xs:element name="EndTime" type="xs:double"/>
             <xs:element name="DeltaT" type="xs:double"/>
             <xs:element name="NoOutput" type="xs:boolean" minOccurs="0"/>
+            <xs:element name="Thermostat" type="ThermostatType" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- ─────────────────────────────────────────────── Thermostat -->
+    <xs:complexType name="ThermostatType">
+        <xs:sequence>
+            <xs:element name="Tinit"        type="xs:double"           minOccurs="0"/>
+            <xs:element name="BrownianInit" type="xs:boolean"          minOccurs="0"/>
+            <xs:element name="Nthermostat"  type="xs:positiveInteger"/>
+            <xs:element name="Target"       type="xs:double"           minOccurs="0"/>
+            <xs:element name="DeltaT"       type="xs:double"           minOccurs="0"/>
+            <xs:element name="Gradual"      type="xs:boolean"          minOccurs="0"/>
         </xs:sequence>
     </xs:complexType>
 

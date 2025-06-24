@@ -3,7 +3,8 @@
 #include <vector>
 #include <istream>
 #include <memory>
-#include "MolSimConfig.hpp"
+#include <limits>
+#include "MolSimConfig.hxx"
 
 /// Plain data struct matching CuboidType in the XSD
 struct Cuboid {
@@ -23,6 +24,15 @@ struct Disc {
     double vx;
     double vy;
     double thermalVel;
+};
+
+struct ThermostatConfig {
+    double T_init = 0.0;
+    double T_target = std::numeric_limits<double>::quiet_NaN();  // optional
+    int n_thermostat = 0;
+    double delta_T = std::numeric_limits<double>::infinity();   // optional
+    bool gradual = false;
+    bool brownianInit = false;
 };
 
 
@@ -47,6 +57,8 @@ public:
     /// Get a vector of Cuboid structs—one per <Cuboid> element
     std::vector<Cuboid> getCuboids()  const;
     std::vector<Disc> getDiscs() const;
+
+    ThermostatConfig getThermostatConfig() const;
 
 private:
     // Underlying root pointer (auto_ptr or unique_ptr depending on XSD version)

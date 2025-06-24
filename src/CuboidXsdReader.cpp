@@ -3,6 +3,7 @@
 #include "SimulationConfigReader.hpp"
 #include "CuboidGenerator.h"
 #include "DiscGenerator.hpp"
+#include "Thermostat.h"
 
 #include <fstream>
 #include <stdexcept>
@@ -13,7 +14,8 @@ void CuboidXsdReader::readSimulationParametersFromXml(
     double& outDeltaT,
     std::array<double, 3>& outDomainSize,
     double& outCutoffRadius,
-    std::map<std::string, std::string>& outBoundaryConditions
+    std::map<std::string, std::string>& outBoundaryConditions,
+    ThermostatConfig& outThermostat
 ) {
     std::ifstream ifs(filename);
     if (!ifs.is_open()) {
@@ -27,6 +29,8 @@ void CuboidXsdReader::readSimulationParametersFromXml(
     outDomainSize = reader.getDomainSize();
     outCutoffRadius = reader.getCutoffRadius();
     outBoundaryConditions = reader.getBoundaryConditions();
+    outThermostat        = reader.getThermostatConfig();
+
 }
 
 void CuboidXsdReader::readParticlesFromXml(

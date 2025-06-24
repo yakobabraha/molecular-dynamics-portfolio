@@ -2,6 +2,7 @@
 #pragma once
 
 #include "ParticleContainer.h"
+#include "Thermostat.h"
 #include <map>
 #include <string>
 
@@ -15,13 +16,13 @@ public:
     /// @param outEndTime  will be set to the <EndTime> value
     /// @param outDeltaT   will be set to the <DeltaT> value
     static void readSimulationParametersFromXml(
-         const std::string& filename,
-         double& outEndTime,
-         double& outDeltaT,
-         std::array<double, 3>& outDomainSize,
-         double& outCutoffRadius,
-         std::map<std::string, std::string>& outBoundaryConditions
-     );
+            const std::string& filename,
+            double& outEndTime, double& outDeltaT,
+            std::array<double,3>& outDomainSize,
+            double& outCutoffRadius,
+            std::map<std::string,std::string>& outBoundaryConditions,
+            ThermostatConfig& outThermostat        //  ← neu
+    );
 
     static void readParticlesFromXml(
         ParticleContainer& container,

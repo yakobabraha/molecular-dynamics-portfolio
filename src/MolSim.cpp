@@ -3,6 +3,7 @@
 #include "VTKOutputWriter.h"
 #include "LennardJonesForceCalculator.h"
 #include "CuboidXsdReader.hpp"
+#include "Thermostat.h"
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
@@ -66,19 +67,27 @@ int main(int argc, char *argsv[]) {
     double cutoff_radius;
     std::map<std::string, std::string> boundary_conditions;
 
+    ThermostatConfig thermostatConfig;                       // bleibt gültig
+    VelocityScalingThermostat thermostat{thermostatConfig};
+
     try {
         // Create container first
         // We need to extract domain and cutoff first, so use a temporary dummy
         LinkedCellContainer dummy({1.0, 1.0, 1.0}, 1.0);
         container = std::make_unique<LinkedCellContainer>(dummy);
 
+
         // reads only parameters
         CuboidXsdReader::readSimulationParametersFromXml(
             argsv[1],
             end_time, delta_t,
             domain_size, cutoff_radius,
-            boundary_conditions
+            boundary_conditions,
+            thermostatConfig
         );
+
+
+        thermostat.brownianKick(*container);
 
         // initialize container
         container = std::make_unique<LinkedCellContainer>(domain_size, cutoff_radius);
@@ -112,6 +121,7 @@ int main(int argc, char *argsv[]) {
         container->deleteHaloParticles();
 
         calculateV();
+        thermostat(*container, iteration);
 
         iteration++;
         if (output_enabled && iteration % 10 == 0) {

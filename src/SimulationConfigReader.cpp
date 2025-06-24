@@ -4,6 +4,7 @@
 #include <xsd/cxx/tree/exceptions.hxx>
 #include <stdexcept>
 #include <array>
+#include <limits>
 
 
 using namespace xsd::cxx::tree;  // for parse<>
@@ -106,4 +107,36 @@ std::vector<Disc> SimulationConfigReader::getDiscs() const {
         out.push_back(disc);
     }
     return out;
+}
+
+ThermostatConfig SimulationConfigReader::getThermostatConfig() const
+{
+    ThermostatConfig cfg;                     // Default-Werte (alle 0/NaN)
+
+    const auto& sp = _root->SimulationParameters();
+    if (!sp.Thermostat().present())           // <Thermostat/> fehlt → fertig
+        return cfg;
+
+    const auto& th = sp.Thermostat().get();
+
+    /* -------- optionale Felder sauber abfragen -------- */
+    if (th.Tinit().present())                 // <Tinit>
+        cfg.T_init = th.Tinit().get();        //  ^^^^^^^^^  Wert herausziehen
+
+    if (th.Target().present())                // <Target>   (T_target)
+        cfg.T_target = th.Target().get();
+
+    if (th.DeltaT().present())                // <DeltaT>
+        cfg.delta_T = th.DeltaT().get();
+
+    if (th.Gradual().present())               // <Gradual> (bool)
+        cfg.gradual = th.Gradual().get();
+
+    if (th.BrownianInit().present())          // <BrownianInit> (bool)
+        cfg.brownianInit = th.BrownianInit().get();
+
+    /* -------- required Element -------- */
+    cfg.n_thermostat = static_cast<int>(th.Nthermostat()); // <Nthermostat>
+
+    return cfg;
 }

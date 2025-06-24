@@ -31,7 +31,7 @@ file(GLOB_RECURSE MY_SRC
 )
 
 # create make target
-add_executable(MolSim ${MY_SRC})
+add_executable(MolSim ${MY_SRC} src/Thermostat.h src/Thermostat.h src/Thermostat.cpp src/Thermostat.cpp)
 
 # set cxx standard. You may raise this if you want.
 target_compile_features(MolSim
@@ -66,7 +66,7 @@ list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/modules)
 
 include(doxygen)
 include(spdlog)
-include(googletest)
+include(fetchGoogleTest)
 
 enable_testing()
 
