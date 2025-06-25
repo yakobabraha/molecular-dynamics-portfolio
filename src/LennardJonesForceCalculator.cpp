@@ -14,8 +14,6 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
         p.getF() = {0.0, 0.0, 0.0};
     });
 
-    const double repulsive_cutoff_squared = std::pow(2.0, 1.0 / 3.0) * sigma * sigma;
-
     container.forEachParticlePair([&](Particle& pi, Particle& pj) {
         std::array<double, 3> r_ij{};
         double r_squared = 0.0;
@@ -24,6 +22,18 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
             r_ij[d] = pi.getX()[d] - pj.getX()[d];
             r_squared += r_ij[d] * r_ij[d];
         }
+        // Lorentz-Berthelot mixing rules
+        double sigma_i = pi.getSigma();
+        double sigma_j = pj.getSigma();
+        double epsilon_i = pi.getEpsilon();
+        double epsilon_j = pj.getEpsilon();
+
+        double sigma_ij = 0.5 * (sigma_i + sigma_j);
+        double epsilon_ij = std::sqrt(epsilon_i * epsilon_j);
+
+        // Keep your original repulsive cutoff logic
+        const double repulsive_cutoff_squared = std::pow(2.0, 1.0 / 3.0) * sigma_ij * sigma_ij;
+
 
         bool isGhostInteraction = (pi.getType() == 1 || pj.getType() == 1);
         if (isGhostInteraction && r_squared >= repulsive_cutoff_squared) {

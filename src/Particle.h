@@ -39,6 +39,13 @@ private:
    */
   double m;
 
+ /**
+  * Lennard Jones parameters of the particle
+  */
+
+  double sigma;
+  double epsilon;
+
   /**
    * Type of the particle. Use it for whatever you want (e.g. to separate
    * molecules belonging to different bodies, matters, and so on)
@@ -66,6 +73,11 @@ public:
   std::array<double, 3> &getF();
 
   std::array<double, 3> &getOldF();
+
+  double getSigma();
+
+  double getEpsilon();
+
   const std::array<double, 3>& getX() const;
 
   const std::array<double, 3>& getV() const;
