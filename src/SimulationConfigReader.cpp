@@ -127,7 +127,7 @@ ThermostatConfig SimulationConfigReader::getThermostatConfig() const
         cfg.T_target = th.Target().get();
 
     if (th.DeltaT().present())                // <DeltaT>
-        cfg.delta_T = th.DeltaT().get();
+        cfg.dT_max = th.DeltaT().get();
 
     if (th.Gradual().present())               // <Gradual> (bool)
         cfg.gradual = th.Gradual().get();
@@ -136,7 +136,7 @@ ThermostatConfig SimulationConfigReader::getThermostatConfig() const
         cfg.brownianInit = th.BrownianInit().get();
 
     /* -------- required Element -------- */
-    cfg.n_thermostat = static_cast<int>(th.Nthermostat()); // <Nthermostat>
+    cfg.n_step = static_cast<int>(th.Nthermostat()); // <Nthermostat>
 
     return cfg;
 }

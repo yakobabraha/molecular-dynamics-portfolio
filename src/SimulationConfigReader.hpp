@@ -5,6 +5,7 @@
 #include <memory>
 #include <limits>
 #include "MolSimConfig.hxx"
+#include "Thermostat.h"
 
 /// Plain data struct matching CuboidType in the XSD
 struct Cuboid {
@@ -26,14 +27,6 @@ struct Disc {
     double thermalVel;
 };
 
-struct ThermostatConfig {
-    double T_init = 0.0;
-    double T_target = std::numeric_limits<double>::quiet_NaN();  // optional
-    int n_thermostat = 0;
-    double delta_T = std::numeric_limits<double>::infinity();   // optional
-    bool gradual = false;
-    bool brownianInit = false;
-};
 
 
 /// Reads the MolSimConfig XML using XSD tree mapping.
