@@ -74,7 +74,7 @@ public:
 
   const std::array<double, 3>& getOldF() const;
 
-  double getM() const;
+  double &getM();
 
   int getType() const;
 
