@@ -38,7 +38,7 @@ void CuboidGenerator::generateCuboid(ParticleContainer& container,
                 };
 
                 // Insert particle
-                container.emplaceParticle(x, v, m, type, sigma, epsilon);
+                container.emplaceParticle(x, v, m, type, sigma, epsilon, 0); // state = 0
             }
         }
     }

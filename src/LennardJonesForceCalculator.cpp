@@ -32,9 +32,9 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
         // Repulsive-only cutoff for ghost particles
         const double repulsive_cutoff_squared = std::pow(2.0, 1.0 / 3.0) * sigma_ij * sigma_ij;
 
-        bool isGhostInteraction = (pi.getType() == 1 || pj.getType() == 1);
+        bool isGhostInteraction = (pi.getState() == 1 || pj.getState() == 1);
         if (isGhostInteraction && r_squared >= repulsive_cutoff_squared) {
-            return; // Skip attractive part for ghost pairs
+            return; // Only repulsive interactions with ghost particles
         }
 
         // Compute LJ force components using mixed parameters
@@ -47,10 +47,10 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
         // Apply forces (Newton's third law), only to normal particles
         for (int d = 0; d < 3; ++d) {
             double force_component = scalar * r_ij[d];
-            if (pi.getType() == 0) {
+            if (pi.getState() != 1) {
                 pi.getF()[d] += force_component;
             }
-            if (pj.getType() == 0) {
+            if (pj.getState() != 1) {
                 pj.getF()[d] -= force_component;
             }
         }

@@ -129,7 +129,7 @@ int main(int argc, char *argsv[]) {
         thermostat(*container, iteration);
 
         iteration++;
-        if (output_enabled && iteration % 10 == 0) {
+        if (output_enabled && (iteration % 40 == 0 || iteration == 1)) {
             std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
             writer->writeOutput(*container, iteration);
         }
@@ -153,7 +153,7 @@ int main(int argc, char *argsv[]) {
 void calculateX() {
   container->forEachParticle([](Particle &p)
   {
-    if (p.getType() == 1) {
+    if (p.getState() == 1) {
       return; //dont bother with ghost particles
     }
     for (int i = 0; i < 3; i++) {

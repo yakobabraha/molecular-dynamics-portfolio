@@ -14,8 +14,8 @@ void DirectSumContainer::addParticle(const Particle& p) {
  * @brief emplace a particle in container
  * @return void
  */
-void DirectSumContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon) {
-    particles.emplace_back(x, v, m, sigma, epsilon, type);
+void DirectSumContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon, int state) {
+    particles.emplace_back(x, v, m, sigma, epsilon, type, state);
 }
 /*
  *@return number of particles

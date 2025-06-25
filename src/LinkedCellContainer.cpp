@@ -57,9 +57,9 @@ void LinkedCellContainer::addParticle(const Particle& p) {
  * @brief emplace a particle in container
  * @return void
  */
-void LinkedCellContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon) {
+void LinkedCellContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon, int state) {
     const size_t index = getCellIndexForPosition(x);
-    cells[index].emplace_back(x, v, m, sigma, epsilon, type);
+    cells[index].emplace_back(x, v, m, sigma, epsilon, type, state);
     num_particles++;
 }
 /**
@@ -114,7 +114,7 @@ void LinkedCellContainer::createGhostParticles(bool is_left_reflective, bool is_
             for (const Particle& p : cells[getCellIndex(1, y)]) {
                 std::array<double,3> x = p.getX();
                 x[0] = -x[0];  // Mirroring on the left wall
-                cells[getCellIndex(0, y)].emplace_back(x, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(),1);
+                cells[getCellIndex(0, y)].emplace_back(x, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(),1);
                 num_particles++;
             }
         }
@@ -123,7 +123,7 @@ void LinkedCellContainer::createGhostParticles(bool is_left_reflective, bool is_
             for (const Particle& p : cells[getCellIndex(num_cells[0] - 2, y)]) {
                 std::array<double,3> x = p.getX();
                 x[0] = 2 * domain_size[0] - x[0]; // Mirroring on the right Wall
-                cells[getCellIndex(num_cells[0] - 1, y)].emplace_back(x, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), 1);
+                cells[getCellIndex(num_cells[0] - 1, y)].emplace_back(x, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 1);
                 num_particles++;
             }
         }
@@ -136,7 +136,7 @@ void LinkedCellContainer::createGhostParticles(bool is_left_reflective, bool is_
             for (const Particle& p : cells[getCellIndex(x, 1)]) {
                 std::array<double,3> x_pos = p.getX();
                 x_pos[1] = -x_pos[1]; // Mirroring on the bottom edge
-                cells[getCellIndex(x, 0)].emplace_back(x_pos, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), 1);
+                cells[getCellIndex(x, 0)].emplace_back(x_pos, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 1);
                 num_particles++;
             }
         }
@@ -145,7 +145,7 @@ void LinkedCellContainer::createGhostParticles(bool is_left_reflective, bool is_
             for (const Particle& p : cells[getCellIndex(x, num_cells[1] - 2)]) {
                 std::array<double,3> x_pos = p.getX();
                 x_pos[1] = 2 * domain_size[1] - x_pos[1]; // Mirroring on the top edge
-                cells[getCellIndex(x, num_cells[1] - 1)].emplace_back(x_pos, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), 1);
+                cells[getCellIndex(x, num_cells[1] - 1)].emplace_back(x_pos, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 1);
                 num_particles++;
             }
         }

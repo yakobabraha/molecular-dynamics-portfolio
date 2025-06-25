@@ -21,8 +21,8 @@ TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
     const double r_min = std::pow(2.0, 1.0/6.0);
 
     std::array<double,3> x1{0.0,0.0,0.0}, x2{r_min,0.0,0.0}, v{0.0,0.0,0.0};
-    container.emplaceParticle(x1, v, 1.0, 1, 1, 0);
-    container.emplaceParticle(x2, v, 1.0, 1, 1, 0);
+    container.emplaceParticle(x1, v, 1.0, 1, 1, 0, 0);
+    container.emplaceParticle(x2, v, 1.0, 1, 1, 0, 0);
 
     LennardJonesForceCalculator calc;
     calc.computeForces(container);
@@ -41,10 +41,14 @@ TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
     EXPECT_LT(mag, epsilon_tol);
 }
 
+/**
+ * @test FarApartParticlesExperienceNoForce
+ * @brief Ensures that particles very far apart exert negligible force on each other.
+ */
 TEST(LennardJonesForceTest, FarApartParticlesExperienceNoForce) {
     DirectSumContainer c;
-    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0);
-    c.emplaceParticle({100.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0);
+    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
+    c.emplaceParticle({100.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
 
     LennardJonesForceCalculator calc;
     calc.computeForces(c);
@@ -56,10 +60,14 @@ TEST(LennardJonesForceTest, FarApartParticlesExperienceNoForce) {
     }
 }
 
+/**
+ * @test ForcesAreResetBeforeRecompute
+ * @brief Tests that the force vector is cleared before each compute step.
+ */
 TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
     DirectSumContainer c;
-    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0);
-    c.emplaceParticle({1.1225,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0);
+    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
+    c.emplaceParticle({1.1225,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
 
     // Set garbage force
     c.getParticles()[0].getF()[0] = 999.0;
@@ -70,10 +78,14 @@ TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
     EXPECT_LT(std::abs(c.getParticles()[0].getF()[0]), 1e-2);
 }
 
+/**
+ * @test StrongRepulsionNearSigma
+ * @brief Verifies that particles closer than σ experience a strong repulsive force.
+ */
 TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
     DirectSumContainer c;
-    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0);
-    c.emplaceParticle({0.9,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0);
+    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
+    c.emplaceParticle({0.9,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
 
     LennardJonesForceCalculator calc;
     calc.computeForces(c);
@@ -89,10 +101,14 @@ TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
     EXPECT_GT(mag, 100.0);
 }
 
+/**
+ * @test WeakAttractionAt2Sigma
+ * @brief Verifies that particles at 2σ distance attract each other.
+ */
 TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
     DirectSumContainer c;
-    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0);
-    c.emplaceParticle({2.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0);
+    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
+    c.emplaceParticle({2.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
 
     LennardJonesForceCalculator calc;
     calc.computeForces(c);
@@ -102,13 +118,20 @@ TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
     EXPECT_LT(fx, 0.2);  // weak
 }
 
+/**
+ * @test ForceDistributionIn3x3Grid
+ * @brief Tests that particles in a regular 3x3 grid have finite, symmetric force contributions.
+ *
+ * Particles are spaced at approximately the Lennard-Jones equilibrium distance.
+ * This ensures that interaction exists but is not extreme (no overlap).
+ */
 TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
     DirectSumContainer c;
     const double spacing = 1.1225;
     std::array<double,3> v{0.0,0.0,0.0};
     for (int i = 0; i < 3; ++i) {
         for (int j = 0; j < 3; ++j) {
-            c.emplaceParticle({i*spacing, j*spacing, 0.0}, v, 1.0, 1, 1, 0);
+            c.emplaceParticle({i*spacing, j*spacing, 0.0}, v, 1.0, 1, 1, 0, 0);
         }
     }
 
@@ -125,14 +148,10 @@ TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
         EXPECT_LT(mag, 10.0);
     }
 }
-
-//----------------------------------------------------------------------------|
-// Ghost-particle tests
-//----------------------------------------------------------------------------|
-
+// Tests if ghost particles applies repulsive forces if particle close enough
 TEST(LennardJonesForceCalculatorTest, GhostParticleAppliesRepulsiveForce) {
     LinkedCellContainer c({10.0, 10.0, 0.0}, 1.0);
-    c.emplaceParticle({0.5, 5.0, 0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0);
+    c.emplaceParticle({0.5, 5.0, 0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
     c.updateContainer(true, false, false, false);
     c.forEachParticle([](Particle& p){ p.getF() = {0.0,0.0,0.0}; });
 
@@ -148,10 +167,10 @@ TEST(LennardJonesForceCalculatorTest, GhostParticleAppliesRepulsiveForce) {
     });
     EXPECT_TRUE(found);
 }
-
+//Tests that no forces are applied if too far away from ghost particle
 TEST(LennardJonesForceCalculatorTest, GhostParticleDoesNotApplyForceIfTooFar) {
     LinkedCellContainer c({10.0, 10.0, 0.0}, 1.0);
-    c.emplaceParticle({0.9, 5.0, 0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0);
+    c.emplaceParticle({0.9, 5.0, 0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
     c.updateContainer(true, false, false, false);
     c.forEachParticle([](Particle& p){ p.getF() = {0.0,0.0,0.0}; });
 
@@ -183,8 +202,8 @@ TEST(LennardJonesMixingTest, ZeroForceAtMixedEquilibriumDistance) {
     double r_min    = std::pow(2.0, 1.0/6.0) * sigma_ij;
 
     std::array<double,3> x1{0.0,0.0,0.0}, x2{r_min,0.0,0.0}, v{0.0,0.0,0.0};
-    c.emplaceParticle(x1, v, sigma1, 0, 0, 0);
-    c.emplaceParticle(x2, v, sigma2, 0, 0, 0);
+    c.emplaceParticle(x1, v, sigma1, 0, 0, 0, 0);
+    c.emplaceParticle(x2, v, sigma2, 0, 0, 0, 0);
 
     // global parameters are unused by mixing rule
     LennardJonesForceCalculator calc;
@@ -199,4 +218,3 @@ TEST(LennardJonesMixingTest, ZeroForceAtMixedEquilibriumDistance) {
         EXPECT_NEAR(f1[d],  0.0,    epsilon_tol);
     }
 }
-

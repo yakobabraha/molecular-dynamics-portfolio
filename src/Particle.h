@@ -1,4 +1,3 @@
-
 /*
  * Particle.h
  *
@@ -52,6 +51,11 @@ private:
    */
   int type;
 
+  /**
+   * State of the particle: 0 normal 1 ghost
+   */
+  int state;
+
 public:
   explicit Particle(int type = 0);
 
@@ -60,7 +64,8 @@ public:
   Particle(
       // for visualization, we need always 3 coordinates
       // -> in case of 2d, we use only the first and the second
-      std::array<double, 3> x_arg, std::array<double, 3> v_arg, double m_arg, double sigma_in, double epsilon_in, int type = 0);
+      std::array<double, 3> x_arg, std::array<double, 3> v_arg, double m_arg, double sigma_in, double epsilon_in,
+      int type = 0, int state = 0);
 
   virtual ~Particle();
 
@@ -91,6 +96,8 @@ public:
   double getM() const;
 
   int getType() const;
+
+  int getState() const;
 
   bool operator==(Particle &other);
 
