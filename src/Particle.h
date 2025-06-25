@@ -52,7 +52,7 @@ private:
   int type;
 
   /**
-   * State of the particle: 0 normal 1 ghost
+   * State of the particle: 0 normal 1 ghost 2 mirrored (periodic)
    */
   int state;
 

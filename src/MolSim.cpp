@@ -11,7 +11,7 @@
 #include <chrono>
 
 #include "LinkedCellContainer.h"
-
+#include "BoundaryCondition.h"
 
 /**** forward declaration of the calculation functions ****/
 
@@ -100,11 +100,11 @@ int main(int argc, char *argsv[]) {
         return 1;
     }
 
-    // Reflective boundaries
-    bool is_left_reflective   = (boundary_conditions["left"]   == "reflecting");
-    bool is_right_reflective  = (boundary_conditions["right"]  == "reflecting");
-    bool is_bottom_reflective = (boundary_conditions["bottom"] == "reflecting");
-    bool is_top_reflective    = (boundary_conditions["top"]    == "reflecting");
+    //Boundaries
+    BoundaryCondition left_bc   = stringToBoundaryCondition(boundary_conditions["left"]);
+    BoundaryCondition right_bc   = stringToBoundaryCondition(boundary_conditions["right"]);
+    BoundaryCondition bottom_bc   = stringToBoundaryCondition(boundary_conditions["bottom"]);
+    BoundaryCondition top_bc   = stringToBoundaryCondition(boundary_conditions["top"]);
 
     double current_time = 0.0;
     int iteration = 0;
@@ -113,23 +113,21 @@ int main(int argc, char *argsv[]) {
 
     while (current_time < end_time) {
         calculateX();
-
-        container->updateContainer(is_left_reflective, is_right_reflective,
-                                   is_bottom_reflective, is_top_reflective);
+        container->updateContainer(left_bc, right_bc, bottom_bc, top_bc);
 
         //calculate and apply forces
         GravitationalForceCalculator::applyUniformGravity(*container, {0.0, gravitational_constant, 0.0});
         std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
         force->computeForces(*container);
 
-        container->deleteHaloParticles();
+
 
         //calculate and apply velocities
         calculateV();
         thermostat(*container, iteration);
 
         iteration++;
-        if (output_enabled && (iteration % 40 == 0 || iteration == 1)) {
+        if (output_enabled && iteration % 10 == 0) {
             std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
             writer->writeOutput(*container, iteration);
         }

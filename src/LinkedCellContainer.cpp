@@ -5,6 +5,8 @@
 #include <cmath>
 #include <iostream>
 #include <stdexcept>
+#include <spdlog/spdlog.h>
+#include <spdlog/sinks/stdout_color_sinks.h>
 
 LinkedCellContainer::LinkedCellContainer(std::array<double, 3> domain_size, double cutoff)
     : domain_size(domain_size), cutoff(cutoff) {
@@ -37,9 +39,8 @@ size_t LinkedCellContainer::getCellIndexForPosition(const std::array<double, 3>&
 
     if (cell_x < 0 || cell_x >= static_cast<int>(num_cells[0]) ||
         cell_y < 0 || cell_y >= static_cast<int>(num_cells[1])) {
-        std::cerr << "Particle out of bounds at position: ("
-                  << pos[0] << ", " << pos[1] << ", " << pos[2]
-                      << ") and cellIndex: (" << cell_x << ", " << cell_y << ")\n";
+        SPDLOG_DEBUG("Particle out of bounds at position: ({}, {}, {}) and cellIndex: ({}, {})",
+             pos[0], pos[1], pos[2], cell_x, cell_y);
         throw std::out_of_range("Given particle outside domain.");
         }
     return getCellIndex(static_cast<size_t>(cell_x), static_cast<size_t>(cell_y));
@@ -51,7 +52,7 @@ size_t LinkedCellContainer::getCellIndexForPosition(const std::array<double, 3>&
 void LinkedCellContainer::addParticle(const Particle& p) {
     const size_t index = getCellIndexForPosition(p.getX());
     cells[index].push_back(p);
-    num_particles++;
+    if (p.getState() == 0) num_particles++;
 }
 /**
  * @brief emplace a particle in container
@@ -60,7 +61,7 @@ void LinkedCellContainer::addParticle(const Particle& p) {
 void LinkedCellContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon, int state) {
     const size_t index = getCellIndexForPosition(x);
     cells[index].emplace_back(x, v, m, sigma, epsilon, type, state);
-    num_particles++;
+    if (state == 0) num_particles++;
 }
 /**
  * @return Number of Normal Particles
@@ -73,18 +74,19 @@ size_t LinkedCellContainer::getParticleNum() const
 /**
  * @brief move Particles to their right cell & delete outflow cells or update ghost cells
  */
-void LinkedCellContainer::updateContainer(bool is_left_reflective, bool is_right_reflective,
-    bool is_bottom_reflective, bool is_top_reflective)
+void LinkedCellContainer::updateContainer(BoundaryCondition left_bc, BoundaryCondition right_bc,
+        BoundaryCondition bottom_bc, BoundaryCondition top_bc)
 {
     updateCells();
     deleteHaloParticles();
-    createGhostParticles(is_left_reflective, is_right_reflective, is_bottom_reflective, is_top_reflective);
+    createGhostParticles(left_bc, right_bc, bottom_bc, top_bc);
 }
 
 /**
- * @brief Move particles into right Cells
+ * @brief Move particles into right Cells and delete particles outside of halo
  */
 void LinkedCellContainer::updateCells() {
+    num_particles = 0;
     // 1. collect all particles
     std::vector<Particle> allParticles;
     for (auto& cell : cells) {
@@ -94,60 +96,140 @@ void LinkedCellContainer::updateCells() {
         cell.clear();
     }
 
-    // 2. put particles into right cells
+    // 2. put particles into right cells or delete particles outside of halo
     for (auto& p : allParticles) {
-        size_t index = getCellIndexForPosition(p.getX());
-        cells[index].push_back(std::move(p));
+        try {
+            size_t index = getCellIndexForPosition(p.getX());
+            cells[index].push_back(std::move(p));
+            if (p.getX()[0] >= 0 && p.getX()[0] < domain_size[0] &&
+        p.getX()[1] >= 0 && p.getX()[1] < domain_size[1]) {
+                num_particles++;
+            }
+        } catch (const std::out_of_range& e) {
+            // skip this particle
+        }
     }
 }
 /**
- * @brief creates new ghost particles with type 1 (for reflection)
+ * @brief creates new ghost particles with state 1 (for reflection or periodic)
  */
-void LinkedCellContainer::createGhostParticles(bool is_left_reflective, bool is_right_reflective,
-    bool is_bottom_reflective, bool is_top_reflective) {
+void LinkedCellContainer::createGhostParticles(BoundaryCondition left_bc, BoundaryCondition right_bc,
+        BoundaryCondition bottom_bc, BoundaryCondition top_bc) {
     // old ghost particles already removed in deleteHaloParticles()
 
     // ghost particles on the left and on the right
     for (size_t y = 1; y < num_cells[1] - 1; ++y) {
-        if (is_left_reflective)
+        if (left_bc == BoundaryCondition::Reflecting)
         {
             for (const Particle& p : cells[getCellIndex(1, y)]) {
                 std::array<double,3> x = p.getX();
                 x[0] = -x[0];  // Mirroring on the left wall
-                cells[getCellIndex(0, y)].emplace_back(x, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(),1);
-                num_particles++;
+                cells[getCellIndex(0, y)].emplace_back(x, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 1);
             }
         }
-        if (is_right_reflective)
+        if (right_bc == BoundaryCondition::Reflecting)
         {
             for (const Particle& p : cells[getCellIndex(num_cells[0] - 2, y)]) {
                 std::array<double,3> x = p.getX();
                 x[0] = 2 * domain_size[0] - x[0]; // Mirroring on the right Wall
                 cells[getCellIndex(num_cells[0] - 1, y)].emplace_back(x, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 1);
-                num_particles++;
+            }
+        }
+        // Periodic: LEFT -> RIGHT Halo
+        if (left_bc == BoundaryCondition::Periodic) {
+            for (const Particle& p : cells[getCellIndex(1, y)]) {
+               auto x = p.getX();
+                x[0] += domain_size[0];  // mirrored position
+                cells[getCellIndex(num_cells[0] - 1, y)].emplace_back(x, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 2);
+            }
+        }
+
+        // Periodic: RIGHT -> LEFT Halo
+        if (right_bc == BoundaryCondition::Periodic) {
+            for (const Particle& p : cells[getCellIndex(num_cells[0] - 2, y)]) {
+                auto x = p.getX();
+                x[0] -= domain_size[0]; // mirrored position
+                cells[getCellIndex(0, y)].emplace_back(x, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 2);
             }
         }
     }
 
     // ghost particles for top and bottom edge
     for (size_t x = 1; x < num_cells[0] - 1; ++x) {
-        if (is_bottom_reflective)
+        if (bottom_bc == BoundaryCondition::Reflecting)
         {
             for (const Particle& p : cells[getCellIndex(x, 1)]) {
                 std::array<double,3> x_pos = p.getX();
                 x_pos[1] = -x_pos[1]; // Mirroring on the bottom edge
                 cells[getCellIndex(x, 0)].emplace_back(x_pos, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 1);
-                num_particles++;
             }
         }
-        if (is_top_reflective)
+        if (top_bc == BoundaryCondition::Reflecting)
         {
             for (const Particle& p : cells[getCellIndex(x, num_cells[1] - 2)]) {
                 std::array<double,3> x_pos = p.getX();
                 x_pos[1] = 2 * domain_size[1] - x_pos[1]; // Mirroring on the top edge
                 cells[getCellIndex(x, num_cells[1] - 1)].emplace_back(x_pos, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 1);
-                num_particles++;
             }
+        }
+        // Periodic bottom -> top
+        if (bottom_bc == BoundaryCondition::Periodic) {
+            for (const Particle& p : cells[getCellIndex(x, 1)]) {
+                auto x_pos = p.getX();
+                x_pos[1] += domain_size[1];
+                cells[getCellIndex(x, num_cells[1] - 1)].emplace_back(x_pos, p.getV(), p.getM(), 0, 2);
+            }
+        }
+        // Periodic top -> bottom
+        if (top_bc == BoundaryCondition::Periodic) {
+            for (const Particle& p : cells[getCellIndex(x, num_cells[1] - 2)]) {
+                auto x_pos = p.getX();
+                x_pos[1] -= domain_size[1];
+                cells[getCellIndex(x, 0)].emplace_back(x_pos, p.getV(), p.getM(), 0, 2);
+            }
+        }
+    }
+    // diagonal periodic ghost particles (Corners)
+    const size_t max_x = num_cells[0] - 2;
+    const size_t max_y = num_cells[1] - 2;
+
+    // bottom left → top right
+    if (left_bc == BoundaryCondition::Periodic && bottom_bc == BoundaryCondition::Periodic) {
+        for (const Particle& p : cells[getCellIndex(1, 1)]) {
+            auto x_pos = p.getX();
+            x_pos[0] += domain_size[0];
+            x_pos[1] += domain_size[1];
+            cells[getCellIndex(max_x + 1, max_y + 1)].emplace_back(x_pos, p.getV(), p.getM(), 0, 2);
+        }
+    }
+
+    // bottom right -> top left
+    if (right_bc == BoundaryCondition::Periodic && bottom_bc == BoundaryCondition::Periodic) {
+        for (const Particle& p : cells[getCellIndex(max_x, 1)]) {
+            auto x_pos = p.getX();
+            x_pos[0] -= domain_size[0];
+            x_pos[1] += domain_size[1];
+            cells[getCellIndex(0, max_y + 1)].emplace_back(x_pos, p.getV(), p.getM(), 0, 2);
+        }
+    }
+
+    // top left -> bottom right
+    if (left_bc == BoundaryCondition::Periodic && top_bc == BoundaryCondition::Periodic) {
+        for (const Particle& p : cells[getCellIndex(1, max_y)]) {
+            auto x_pos = p.getX();
+            x_pos[0] += domain_size[0];
+            x_pos[1] -= domain_size[1];
+            cells[getCellIndex(max_x + 1, 0)].emplace_back(x_pos, p.getV(), p.getM(), 0, 2);
+        }
+    }
+
+    // top right -> bottom left
+    if (right_bc == BoundaryCondition::Periodic && top_bc == BoundaryCondition::Periodic) {
+        for (const Particle& p : cells[getCellIndex(max_x, max_y)]) {
+            auto x_pos = p.getX();
+            x_pos[0] -= domain_size[0];
+            x_pos[1] -= domain_size[1];
+            cells[getCellIndex(0, 0)].emplace_back(x_pos, p.getV(), p.getM(), 0, 2);
         }
     }
 }
@@ -158,27 +240,26 @@ void LinkedCellContainer::deleteHaloParticles()
 {
     // delete on the halo sides
     for (size_t y = 0; y < num_cells[1]; ++y) {
-        num_particles -= cells[getCellIndex(0, y)].size();
         cells[getCellIndex(0, y)].clear();
-        num_particles -= cells[getCellIndex(num_cells[0] - 1, y)].size();
         cells[getCellIndex(num_cells[0] - 1, y)].clear();
     }
     // delete in upper and lower halo edge
     for (size_t x = 1; x < num_cells[0] - 1; ++x) {
-        num_particles -= cells[getCellIndex(x, 0)].size();
         cells[getCellIndex(x, 0)].clear();
-        num_particles -= cells[getCellIndex(x, num_cells[1] - 1)].size();
         cells[getCellIndex(x, num_cells[1] - 1)].clear();
     }
 }
 /**
- * @brief applies given function to all normal particles
+ * @brief applies given function to all (normal) particles
+ * @param  only_normal if only normal particles or also halo particles should be included (default false)
  */
-void LinkedCellContainer::forEachParticle(const std::function<void(Particle&)>& f)
+void LinkedCellContainer::forEachParticle(const std::function<void(Particle&)>& f, bool only_normal)
 {
-    for (size_t y = 0; y < num_cells[1]; y++)
+    size_t y_start = 0; size_t x_start = 0; size_t x_end = num_cells[0]; size_t y_end = num_cells[1];
+    if (only_normal) {y_start = 1; x_start = 1; x_end = num_cells[0] - 1; y_end = num_cells[1] - 1;}
+    for (size_t y = y_start; y < y_end; y++)
     {
-        for (size_t x = 0; x < num_cells[0]; x++)
+        for (size_t x = x_start; x < x_end; x++)
         {
             auto& currentCell = cells[getCellIndex(x, y)];
             for (auto& p : currentCell){

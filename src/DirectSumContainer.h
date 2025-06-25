@@ -23,11 +23,11 @@ public:
     std::vector<Particle>::iterator begin();
     std::vector<Particle>::iterator end();
 
-    void updateContainer(bool is_left_reflective, bool is_right_reflective,
-    bool is_bottom_reflective, bool is_top_reflective) override;
+    void updateContainer(BoundaryCondition left_bc, BoundaryCondition right_bc,
+        BoundaryCondition bottom_bc, BoundaryCondition top_bc) override;
     void deleteHaloParticles() override;
 
-    void forEachParticle(const std::function<void(Particle&)>& f) override;
+    void forEachParticle(const std::function<void(Particle&)>& f, bool only_normal) override;
     void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) override;
 };
 
