@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<MolSimConfig xmlns="http://tum.de/molsim"
-              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-              xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
+<MolSimConfig
+        xmlns="http://tum.de/molsim"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
+
     <SimulationParameters>
-        <EndTime>5</EndTime>
+        <EndTime>5.0</EndTime>
         <DeltaT>0.0005</DeltaT>
+        <GravitationalConstant>0.0</GravitationalConstant>
+        <NoOutput>false</NoOutput>
+        <Thermostat>
+            <Tinit>1.0</Tinit>
+            <BrownianInit>false</BrownianInit>
+            <Nthermostat>0</Nthermostat>
+            <Target>1.0</Target>
+            <DeltaT>0.1</DeltaT>
+            <Gradual>false</Gradual>
+        </Thermostat>
     </SimulationParameters>
 
     <Cuboids>
@@ -21,6 +33,9 @@
             <Vy>-10.0</Vy>
             <Vz>0.0</Vz>
             <ThermalVel>0.1</ThermalVel>
+            <Sigma>5.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>0</Type>
         </Cuboid>
         <Cuboid>
             <X>7.0</X>
@@ -35,6 +50,9 @@
             <Vy>10.0</Vy>
             <Vz>0.0</Vz>
             <ThermalVel>0.1</ThermalVel>
+            <Sigma>5.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>1</Type>
         </Cuboid>
         <Cuboid>
             <X>3.0</X>
@@ -49,6 +67,9 @@
             <Vy>0.0</Vy>
             <Vz>0.0</Vz>
             <ThermalVel>0.1</ThermalVel>
+            <Sigma>5.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>2</Type>
         </Cuboid>
         <Cuboid>
             <X>9.0</X>
@@ -60,9 +81,12 @@
             <H>1.1225</H>
             <M>1.0</M>
             <Vx>-10.0</Vx>
-            <Vy>.0</Vy>
+            <Vy>0.0</Vy>
             <Vz>0.0</Vz>
             <ThermalVel>0.1</ThermalVel>
+            <Sigma>5.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>3</Type>
         </Cuboid>
     </Cuboids>
 
@@ -76,6 +100,9 @@
             <Vx>0.0</Vx>
             <Vy>-10.0</Vy>
             <ThermalVel>0.0</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>0</Type>
         </Disc>
     </Discs>
 

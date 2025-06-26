@@ -59,7 +59,7 @@ void LinkedCellContainer::addParticle(const Particle& p) {
  */
 void LinkedCellContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon) {
     const size_t index = getCellIndexForPosition(x);
-    cells[index].emplace_back(x, v, m, type, sigma, epsilon);
+    cells[index].emplace_back(x, v, m, sigma, epsilon, type);
     num_particles++;
 }
 /**

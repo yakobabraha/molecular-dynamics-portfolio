@@ -160,6 +160,7 @@ void calculateX() {
       p.getX()[i] += p.getV()[i] * delta_t +  delta_t * delta_t * 0.5 * p.getF()[i] / p.getM();
     }
     p.getOldF() = p.getF()  ;
+    p.getF() = {0};
   });
 }
 /**
