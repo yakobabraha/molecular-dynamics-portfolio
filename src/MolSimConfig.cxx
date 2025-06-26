@@ -2875,6 +2875,766 @@ namespace molsim
   }
 }
 
+#include <ostream>
+#include <xsd/cxx/tree/error-handler.hxx>
+#include <xsd/cxx/xml/dom/serialization-source.hxx>
+
+namespace molsim
+{
+  void
+  MolSimConfig (::std::ostream& o,
+                const ::molsim::MolSimConfigType& s,
+                const ::xml_schema::namespace_infomap& m,
+                const ::std::string& e,
+                ::xml_schema::flags f)
+  {
+    ::xsd::cxx::xml::auto_initializer i (
+      (f & ::xml_schema::flags::dont_initialize) == 0);
+
+    ::xml_schema::dom::auto_ptr< ::xercesc::DOMDocument > d (
+      ::molsim::MolSimConfig (s, m, f));
+
+    ::xsd::cxx::tree::error_handler< char > h;
+
+    ::xsd::cxx::xml::dom::ostream_format_target t (o);
+    if (!::xsd::cxx::xml::dom::serialize (t, *d, e, h, f))
+    {
+      h.throw_if_failed< ::xsd::cxx::tree::serialization< char > > ();
+    }
+  }
+
+  void
+  MolSimConfig (::std::ostream& o,
+                const ::molsim::MolSimConfigType& s,
+                ::xml_schema::error_handler& h,
+                const ::xml_schema::namespace_infomap& m,
+                const ::std::string& e,
+                ::xml_schema::flags f)
+  {
+    ::xsd::cxx::xml::auto_initializer i (
+      (f & ::xml_schema::flags::dont_initialize) == 0);
+
+    ::xml_schema::dom::auto_ptr< ::xercesc::DOMDocument > d (
+      ::molsim::MolSimConfig (s, m, f));
+    ::xsd::cxx::xml::dom::ostream_format_target t (o);
+    if (!::xsd::cxx::xml::dom::serialize (t, *d, e, h, f))
+    {
+      throw ::xsd::cxx::tree::serialization< char > ();
+    }
+  }
+
+  void
+  MolSimConfig (::std::ostream& o,
+                const ::molsim::MolSimConfigType& s,
+                ::xercesc::DOMErrorHandler& h,
+                const ::xml_schema::namespace_infomap& m,
+                const ::std::string& e,
+                ::xml_schema::flags f)
+  {
+    ::xml_schema::dom::auto_ptr< ::xercesc::DOMDocument > d (
+      ::molsim::MolSimConfig (s, m, f));
+    ::xsd::cxx::xml::dom::ostream_format_target t (o);
+    if (!::xsd::cxx::xml::dom::serialize (t, *d, e, h, f))
+    {
+      throw ::xsd::cxx::tree::serialization< char > ();
+    }
+  }
+
+  void
+  MolSimConfig (::xercesc::XMLFormatTarget& t,
+                const ::molsim::MolSimConfigType& s,
+                const ::xml_schema::namespace_infomap& m,
+                const ::std::string& e,
+                ::xml_schema::flags f)
+  {
+    ::xml_schema::dom::auto_ptr< ::xercesc::DOMDocument > d (
+      ::molsim::MolSimConfig (s, m, f));
+
+    ::xsd::cxx::tree::error_handler< char > h;
+
+    if (!::xsd::cxx::xml::dom::serialize (t, *d, e, h, f))
+    {
+      h.throw_if_failed< ::xsd::cxx::tree::serialization< char > > ();
+    }
+  }
+
+  void
+  MolSimConfig (::xercesc::XMLFormatTarget& t,
+                const ::molsim::MolSimConfigType& s,
+                ::xml_schema::error_handler& h,
+                const ::xml_schema::namespace_infomap& m,
+                const ::std::string& e,
+                ::xml_schema::flags f)
+  {
+    ::xml_schema::dom::auto_ptr< ::xercesc::DOMDocument > d (
+      ::molsim::MolSimConfig (s, m, f));
+    if (!::xsd::cxx::xml::dom::serialize (t, *d, e, h, f))
+    {
+      throw ::xsd::cxx::tree::serialization< char > ();
+    }
+  }
+
+  void
+  MolSimConfig (::xercesc::XMLFormatTarget& t,
+                const ::molsim::MolSimConfigType& s,
+                ::xercesc::DOMErrorHandler& h,
+                const ::xml_schema::namespace_infomap& m,
+                const ::std::string& e,
+                ::xml_schema::flags f)
+  {
+    ::xml_schema::dom::auto_ptr< ::xercesc::DOMDocument > d (
+      ::molsim::MolSimConfig (s, m, f));
+    if (!::xsd::cxx::xml::dom::serialize (t, *d, e, h, f))
+    {
+      throw ::xsd::cxx::tree::serialization< char > ();
+    }
+  }
+
+  void
+  MolSimConfig (::xercesc::DOMDocument& d,
+                const ::molsim::MolSimConfigType& s,
+                ::xml_schema::flags)
+  {
+    ::xercesc::DOMElement& e (*d.getDocumentElement ());
+    const ::xsd::cxx::xml::qualified_name< char > n (
+      ::xsd::cxx::xml::dom::name< char > (e));
+
+    if (n.name () == "MolSimConfig" &&
+        n.namespace_ () == "http://tum.de/molsim")
+    {
+      e << s;
+    }
+    else
+    {
+      throw ::xsd::cxx::tree::unexpected_element < char > (
+        n.name (),
+        n.namespace_ (),
+        "MolSimConfig",
+        "http://tum.de/molsim");
+    }
+  }
+
+  ::xml_schema::dom::auto_ptr< ::xercesc::DOMDocument >
+  MolSimConfig (const ::molsim::MolSimConfigType& s,
+                const ::xml_schema::namespace_infomap& m,
+                ::xml_schema::flags f)
+  {
+    ::xml_schema::dom::auto_ptr< ::xercesc::DOMDocument > d (
+      ::xsd::cxx::xml::dom::serialize< char > (
+        "MolSimConfig",
+        "http://tum.de/molsim",
+        m, f));
+
+    ::molsim::MolSimConfig (*d, s, f);
+    return d;
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const MolSimConfigType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // SimulationParameters
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "SimulationParameters",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.SimulationParameters ();
+    }
+
+    // Cuboids
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Cuboids",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.Cuboids ();
+    }
+
+    // Discs
+    //
+    if (i.Discs ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Discs",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.Discs ();
+    }
+
+    // DomainSize
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "DomainSize",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.DomainSize ();
+    }
+
+    // CutoffRadius
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "CutoffRadius",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.CutoffRadius ());
+    }
+
+    // BoundaryConditions
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "BoundaryConditions",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.BoundaryConditions ();
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const SimulationParametersType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // EndTime
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "EndTime",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.EndTime ());
+    }
+
+    // DeltaT
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "DeltaT",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.DeltaT ());
+    }
+
+    // NoOutput
+    //
+    if (i.NoOutput ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "NoOutput",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.NoOutput ();
+    }
+
+    // Thermostat
+    //
+    if (i.Thermostat ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Thermostat",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.Thermostat ();
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const ThermostatType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // Tinit
+    //
+    if (i.Tinit ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Tinit",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(*i.Tinit ());
+    }
+
+    // BrownianInit
+    //
+    if (i.BrownianInit ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "BrownianInit",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.BrownianInit ();
+    }
+
+    // Nthermostat
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Nthermostat",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.Nthermostat ();
+    }
+
+    // Target
+    //
+    if (i.Target ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Target",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(*i.Target ());
+    }
+
+    // DeltaT
+    //
+    if (i.DeltaT ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "DeltaT",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(*i.DeltaT ());
+    }
+
+    // Gradual
+    //
+    if (i.Gradual ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Gradual",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.Gradual ();
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const Vector3DType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // X
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "X",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.X ());
+    }
+
+    // Y
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Y",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Y ());
+    }
+
+    // Z
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Z",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Z ());
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const CuboidType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // X
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "X",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.X ());
+    }
+
+    // Y
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Y",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Y ());
+    }
+
+    // Z
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Z",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Z ());
+    }
+
+    // N1
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "N1",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.N1 ();
+    }
+
+    // N2
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "N2",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.N2 ();
+    }
+
+    // N3
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "N3",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.N3 ();
+    }
+
+    // H
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "H",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.H ());
+    }
+
+    // M
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "M",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.M ());
+    }
+
+    // Vx
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Vx",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Vx ());
+    }
+
+    // Vy
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Vy",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Vy ());
+    }
+
+    // Vz
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Vz",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Vz ());
+    }
+
+    // ThermalVel
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "ThermalVel",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.ThermalVel ());
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const CuboidListType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // Cuboid
+    //
+    for (CuboidListType::Cuboid_const_iterator
+         b (i.Cuboid ().begin ()), n (i.Cuboid ().end ());
+         b != n; ++b)
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Cuboid",
+          "http://tum.de/molsim",
+          e));
+
+      s << *b;
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const BoundaryConditionType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // Direction
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Direction",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.Direction ();
+    }
+
+    // Type
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Type",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.Type ();
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const BoundaryConditionListType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // BoundaryCondition
+    //
+    for (BoundaryConditionListType::BoundaryCondition_const_iterator
+         b (i.BoundaryCondition ().begin ()), n (i.BoundaryCondition ().end ());
+         b != n; ++b)
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "BoundaryCondition",
+          "http://tum.de/molsim",
+          e));
+
+      s << *b;
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const DiscType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // CenterX
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "CenterX",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.CenterX ());
+    }
+
+    // CenterY
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "CenterY",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.CenterY ());
+    }
+
+    // Radius
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Radius",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.Radius ();
+    }
+
+    // H
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "H",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.H ());
+    }
+
+    // M
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "M",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.M ());
+    }
+
+    // Vx
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Vx",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Vx ());
+    }
+
+    // Vy
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Vy",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Vy ());
+    }
+
+    // ThermalVel
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "ThermalVel",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.ThermalVel ());
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const DiscListType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // Disc
+    //
+    for (DiscListType::Disc_const_iterator
+         b (i.Disc ().begin ()), n (i.Disc ().end ());
+         b != n; ++b)
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Disc",
+          "http://tum.de/molsim",
+          e));
+
+      s << *b;
+    }
+  }
+}
+
 #include <xsd/cxx/post.hxx>
 
 // Begin epilogue.

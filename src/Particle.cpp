@@ -64,6 +64,10 @@ const std::array<double, 3>& Particle::getOldF() const { return old_f; }
 
 double &Particle::getM() { return m; }
 
+double Particle::getM() const {
+    return m;
+}
+
 int Particle::getType() const { return type; }
 
 double Particle::getSigma() {

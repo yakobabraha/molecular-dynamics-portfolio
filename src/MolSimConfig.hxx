@@ -50,10 +50,6 @@
 #include <xsd/cxx/config.hxx>
 
 
-#if (XSD_INT_VERSION != 4000000L)
-#error XSD runtime version mismatch
-#endif
-
 
 #include <xsd/cxx/pre.hxx>
 
@@ -80,6 +76,21 @@
 #include <xsd/cxx/tree/parsing/float.hxx>
 #include <xsd/cxx/tree/parsing/double.hxx>
 #include <xsd/cxx/tree/parsing/decimal.hxx>
+
+#include <xsd/cxx/xml/dom/serialization-header.hxx>
+#include <xsd/cxx/tree/serialization.hxx>
+#include <xsd/cxx/tree/serialization/byte.hxx>
+#include <xsd/cxx/tree/serialization/unsigned-byte.hxx>
+#include <xsd/cxx/tree/serialization/short.hxx>
+#include <xsd/cxx/tree/serialization/unsigned-short.hxx>
+#include <xsd/cxx/tree/serialization/int.hxx>
+#include <xsd/cxx/tree/serialization/unsigned-int.hxx>
+#include <xsd/cxx/tree/serialization/long.hxx>
+#include <xsd/cxx/tree/serialization/unsigned-long.hxx>
+#include <xsd/cxx/tree/serialization/boolean.hxx>
+#include <xsd/cxx/tree/serialization/float.hxx>
+#include <xsd/cxx/tree/serialization/double.hxx>
+#include <xsd/cxx/tree/serialization/decimal.hxx>
 
 namespace xml_schema
 {
@@ -177,6 +188,16 @@ namespace xml_schema
   typedef ::xsd::cxx::tree::entities< char, simple_type, entity > entities;
 
   typedef ::xsd::cxx::tree::content_order content_order;
+  // Namespace information and list stream. Used in
+  // serialization functions.
+  //
+  typedef ::xsd::cxx::xml::dom::namespace_info< char > namespace_info;
+  typedef ::xsd::cxx::xml::dom::namespace_infomap< char > namespace_infomap;
+  typedef ::xsd::cxx::tree::list_stream< char > list_stream;
+  typedef ::xsd::cxx::tree::as_double< double_ > as_double;
+  typedef ::xsd::cxx::tree::as_decimal< decimal > as_decimal;
+  typedef ::xsd::cxx::tree::facet facet;
+
   // Flags and properties.
   //
   typedef ::xsd::cxx::tree::flags flags;
@@ -200,6 +221,7 @@ namespace xml_schema
   typedef ::xsd::cxx::tree::unexpected_enumerator< char > unexpected_enumerator;
   typedef ::xsd::cxx::tree::expected_text_content< char > expected_text_content;
   typedef ::xsd::cxx::tree::no_prefix_mapping< char > no_prefix_mapping;
+  typedef ::xsd::cxx::tree::serialization< char > serialization;
 
   // Error handler callback interface.
   //
@@ -1462,6 +1484,115 @@ namespace molsim
   MolSimConfig (::xml_schema::dom::auto_ptr< ::xercesc::DOMDocument > d,
                 ::xml_schema::flags f = 0,
                 const ::xml_schema::properties& p = ::xml_schema::properties ());
+}
+
+#include <iosfwd>
+
+#include <xercesc/dom/DOMDocument.hpp>
+#include <xercesc/dom/DOMErrorHandler.hpp>
+#include <xercesc/framework/XMLFormatter.hpp>
+
+#include <xsd/cxx/xml/dom/auto-ptr.hxx>
+
+namespace molsim
+{
+  // Serialize to std::ostream.
+  //
+
+  void
+  MolSimConfig (::std::ostream& os,
+                const ::molsim::MolSimConfigType& x, 
+                const ::xml_schema::namespace_infomap& m = ::xml_schema::namespace_infomap (),
+                const ::std::string& e = "UTF-8",
+                ::xml_schema::flags f = 0);
+
+  void
+  MolSimConfig (::std::ostream& os,
+                const ::molsim::MolSimConfigType& x, 
+                ::xml_schema::error_handler& eh,
+                const ::xml_schema::namespace_infomap& m = ::xml_schema::namespace_infomap (),
+                const ::std::string& e = "UTF-8",
+                ::xml_schema::flags f = 0);
+
+  void
+  MolSimConfig (::std::ostream& os,
+                const ::molsim::MolSimConfigType& x, 
+                ::xercesc::DOMErrorHandler& eh,
+                const ::xml_schema::namespace_infomap& m = ::xml_schema::namespace_infomap (),
+                const ::std::string& e = "UTF-8",
+                ::xml_schema::flags f = 0);
+
+  // Serialize to xercesc::XMLFormatTarget.
+  //
+
+  void
+  MolSimConfig (::xercesc::XMLFormatTarget& ft,
+                const ::molsim::MolSimConfigType& x, 
+                const ::xml_schema::namespace_infomap& m = ::xml_schema::namespace_infomap (),
+                const ::std::string& e = "UTF-8",
+                ::xml_schema::flags f = 0);
+
+  void
+  MolSimConfig (::xercesc::XMLFormatTarget& ft,
+                const ::molsim::MolSimConfigType& x, 
+                ::xml_schema::error_handler& eh,
+                const ::xml_schema::namespace_infomap& m = ::xml_schema::namespace_infomap (),
+                const ::std::string& e = "UTF-8",
+                ::xml_schema::flags f = 0);
+
+  void
+  MolSimConfig (::xercesc::XMLFormatTarget& ft,
+                const ::molsim::MolSimConfigType& x, 
+                ::xercesc::DOMErrorHandler& eh,
+                const ::xml_schema::namespace_infomap& m = ::xml_schema::namespace_infomap (),
+                const ::std::string& e = "UTF-8",
+                ::xml_schema::flags f = 0);
+
+  // Serialize to an existing xercesc::DOMDocument.
+  //
+
+  void
+  MolSimConfig (::xercesc::DOMDocument& d,
+                const ::molsim::MolSimConfigType& x,
+                ::xml_schema::flags f = 0);
+
+  // Serialize to a new xercesc::DOMDocument.
+  //
+
+  ::xml_schema::dom::auto_ptr< ::xercesc::DOMDocument >
+  MolSimConfig (const ::molsim::MolSimConfigType& x, 
+                const ::xml_schema::namespace_infomap& m = ::xml_schema::namespace_infomap (),
+                ::xml_schema::flags f = 0);
+
+  void
+  operator<< (::xercesc::DOMElement&, const MolSimConfigType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const SimulationParametersType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const ThermostatType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const Vector3DType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const CuboidType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const CuboidListType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const BoundaryConditionType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const BoundaryConditionListType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const DiscType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const DiscListType&);
 }
 
 #include <xsd/cxx/post.hxx>

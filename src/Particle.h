@@ -88,6 +88,8 @@ public:
 
   double &getM();
 
+  double getM() const;
+
   int getType() const;
 
   bool operator==(Particle &other);
