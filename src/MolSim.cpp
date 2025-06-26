@@ -12,6 +12,7 @@
 
 #include "LinkedCellContainer.h"
 #include "BoundaryCondition.h"
+#include "CheckpointWriter.h"
 
 /**** forward declaration of the calculation functions ****/
 
@@ -130,6 +131,12 @@ int main(int argc, char *argsv[]) {
         if (output_enabled && iteration % 10 == 0) {
             std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
             writer->writeOutput(*container, iteration);
+        }
+        if (iteration % 1000 == 0)
+        {
+            std::string filename = "Checkpoint_" + std::to_string(iteration) + ".xml";
+            CheckpointWriter::writeCheckpointXML(*container, current_time,
+                end_time, delta_t, filename);
         }
 
         SPDLOG_TRACE("Iteration {} finished.", iteration);
