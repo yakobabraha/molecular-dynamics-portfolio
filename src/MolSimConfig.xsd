@@ -24,6 +24,7 @@
         <xs:sequence>
             <xs:element name="EndTime" type="xs:double"/>
             <xs:element name="DeltaT" type="xs:double"/>
+            <xs:element name="GravitationalConstant" type="xs:double" minOccurs="0" default="0"/>
             <xs:element name="NoOutput" type="xs:boolean" minOccurs="0"/>
             <xs:element name="Thermostat" type="ThermostatType" minOccurs="0"/>
         </xs:sequence>
@@ -65,6 +66,9 @@
             <xs:element name="Vy" type="xs:double"/>
             <xs:element name="Vz" type="xs:double"/>
             <xs:element name="ThermalVel" type="xs:double"/>
+            <xs:element name="Sigma" type="xs:double"/>
+            <xs:element name="Epsilon" type="xs:double"/>
+            <xs:element name="Type" type="xs:int"/>
         </xs:sequence>
     </xs:complexType>
 
@@ -100,6 +104,9 @@
             <xs:element name="Vx" type="xs:double"/>
             <xs:element name="Vy" type="xs:double"/>
             <xs:element name="ThermalVel" type="xs:double"/>
+            <xs:element name="Sigma" type="xs:double"/>
+            <xs:element name="Epsilon" type="xs:double"/>
+            <xs:element name="Type" type="xs:int"/>
         </xs:sequence>
     </xs:complexType>
 

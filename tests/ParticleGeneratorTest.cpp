@@ -24,7 +24,7 @@ std::array<double, 3> origin = {0.0, 0.0, 0.0};
 std::array<int, 3> dims = {3, 2, 2};  // 3×2×2 = 12
 std::array<double, 3> vel = {1.0, 0.0, 0.0};
 
-CuboidGenerator::generateCuboid(container, origin, dims, 1.0, 1.0, vel, 0.0);
+CuboidGenerator::generateCuboid(container, origin, dims, 1.0, 1.0, vel, 0.0, 5, 0.7, 0);
 EXPECT_EQ(container.getParticles().size(), 12);
 }
 
@@ -40,7 +40,7 @@ std::array<int, 3> dims = {2, 1, 1};  // 2 particles in x
 std::array<double, 3> vel = {0.0, 0.0, 0.0};
 double h = 1.5;
 
-CuboidGenerator::generateCuboid(container, origin, dims, h, 1.0, vel, 0.0);
+CuboidGenerator::generateCuboid(container, origin, dims, h, 1.0, vel, 0.0, 5, 0.7, 0);
 
 auto& particles = container.getParticles();
 ASSERT_EQ(particles.size(), 2);
@@ -60,7 +60,7 @@ std::array<double, 3> origin = {0.0, 0.0, 0.0};
 std::array<int, 3> dims = {1, 1, 1};  // Single particle
 std::array<double, 3> baseVelocity = {1.0, 1.0, 1.0};
 
-CuboidGenerator::generateCuboid(container, origin, dims, 1.0, 1.0, baseVelocity, 0.5);
+CuboidGenerator::generateCuboid(container, origin, dims, 1.0, 1.0, baseVelocity, 0.5, 5, 0.7, 0);
 auto& p = container.getParticles()[0];
 
 // Check at least one component is different

@@ -5,10 +5,26 @@
 void VelocityScalingThermostat::brownianKick(ParticleContainer& c) const {
     if (!cfg_.brownianInit) return;
     constexpr std::size_t dim = 3;
+
+    // 1) Draw Maxwell–Boltzmann velocities
     c.forEachParticle([&](Particle& p) {
-        const double sigma = std::sqrt(cfg_.T_init / p.getM());
-        const auto v = maxwellBoltzmannDistributedVelocity(sigma, dim);
-        for (std::size_t d = 0; d < dim; ++d) p.getV()[d] = v[d];
+        const double σ = std::sqrt(cfg_.T_init / p.getM());
+        const auto v = maxwellBoltzmannDistributedVelocity(σ, dim);
+        for (std::size_t d = 0; d < dim; ++d) {
+            p.getV()[d] = v[d];
+        }
+    });
+
+    // 2) Compute the actual temperature from these velocities
+    double T_cur = currentTemperature(c);
+    if (T_cur <= 0.0) return;
+
+    // 3) Rescale every velocity so that the resulting temperature == T_init
+    const double β = std::sqrt(cfg_.T_init / T_cur);
+    c.forEachParticle([&](Particle& p) {
+        for (std::size_t d = 0; d < dim; ++d) {
+            p.getV()[d] *= β;
+        }
     });
 }
 

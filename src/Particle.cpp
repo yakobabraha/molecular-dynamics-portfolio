@@ -31,15 +31,15 @@ Particle::Particle(const Particle &other) {
 
 // Todo: maybe use initializater list instead of copy?
 Particle::Particle(std::array<double, 3> x_arg, std::array<double, 3> v_arg,
-                   double m_arg, int type_arg) {
+                   double m_arg, double sigma_in, double epsilon_in, int type_arg) {
   x = x_arg;
   v = v_arg;
   m = m_arg;
   type = type_arg;
   f = {0., 0., 0.};
   old_f = {0., 0., 0.};
-  sigma = 0.03;
-  epsilon = 5.34;
+  sigma = sigma_in;
+  epsilon = epsilon_in;
   SPDLOG_TRACE("Particle generated!");
 }
 
@@ -70,11 +70,11 @@ double Particle::getM() const {
 
 int Particle::getType() const { return type; }
 
-double Particle::getSigma() {
-  return sigma;
+double Particle::getSigma() const {
+    return sigma;
 }
 
-double Particle::getEpsilon() {
+double Particle::getEpsilon() const {
   return epsilon;
 }
 

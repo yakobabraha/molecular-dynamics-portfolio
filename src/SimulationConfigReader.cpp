@@ -84,6 +84,9 @@ std::vector<Cuboid> SimulationConfigReader::getCuboids() const {
         c.vy         = ct.Vy();
         c.vz         = ct.Vz();
         c.thermalVel = ct.ThermalVel();
+        c.sigma      = ct.Sigma();
+        c.epsilon    = ct.Epsilon();
+        c.type = ct.Type();
         out.push_back(c);
     }
     return out;
@@ -104,6 +107,9 @@ std::vector<Disc> SimulationConfigReader::getDiscs() const {
         disc.vx      = d.Vx();
         disc.vy      = d.Vy();
         disc.thermalVel = d.ThermalVel();
+        disc.sigma = d.Sigma();
+        disc.epsilon = d.Epsilon();
+        disc.type = d.Type();
         out.push_back(disc);
     }
     return out;
@@ -139,4 +145,13 @@ ThermostatConfig SimulationConfigReader::getThermostatConfig() const
     cfg.n_step = static_cast<int>(th.Nthermostat()); // <Nthermostat>
 
     return cfg;
+}
+
+double SimulationConfigReader::getGravitationalConstant() const {
+    const auto& sp = _root->SimulationParameters();
+    // If element was explicitly present, use it; otherwise default(0) kicks in
+    if (sp.GravitationalConstant().present())
+        return sp.GravitationalConstant().get();
+    // Not present → default="0" from the schema
+    return 0.0;
 }

@@ -12,7 +12,10 @@ public:
                              double h,
                              double mass,
                              std::array<double, 2> velocity,
-                             double thermalVelocity);
+                             double thermalVelocity,
+                             double sigma,
+                             double epsilon,
+                             int type);
 };
 
 #endif // DISC_GENERATOR_HPP

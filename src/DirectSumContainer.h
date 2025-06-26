@@ -13,7 +13,7 @@ public:
     ~DirectSumContainer() override = default;
 
     void addParticle(const Particle& p) override;
-    void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type) override;
+    void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon) override;
 
     size_t getParticleNum() const override;
 

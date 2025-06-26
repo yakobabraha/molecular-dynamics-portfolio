@@ -1,4 +1,3 @@
-#include "CuboidFileReader.h"
 #include "ParticleContainer.h"
 #include "VTKOutputWriter.h"
 #include "LennardJonesForceCalculator.h"
@@ -11,7 +10,6 @@
 #include <iostream>
 #include <chrono>
 
-#include "DirectSumContainer.h"
 #include "LinkedCellContainer.h"
 
 
@@ -65,7 +63,7 @@ int main(int argc, char *argsv[]) {
 
     // Simulation parameters from XML
     std::array<double, 3> domain_size;
-    double cutoff_radius;
+    double cutoff_radius, gravitational_constant;
     std::map<std::string, std::string> boundary_conditions;
 
     ThermostatConfig thermostatConfig;                       // bleibt gültig
@@ -84,7 +82,8 @@ int main(int argc, char *argsv[]) {
             end_time, delta_t,
             domain_size, cutoff_radius,
             boundary_conditions,
-            thermostatConfig
+            thermostatConfig,
+            gravitational_constant
         );
 
 
@@ -114,14 +113,18 @@ int main(int argc, char *argsv[]) {
 
     while (current_time < end_time) {
         calculateX();
+
         container->updateContainer(is_left_reflective, is_right_reflective,
                                    is_bottom_reflective, is_top_reflective);
-        GravitationalForceCalculator::applyUniformGravity(*container, {0.0, -9.81, 0.0});
-        std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>(5, 1);
+
+        //calculate and apply forces
+        GravitationalForceCalculator::applyUniformGravity(*container, {0.0, gravitational_constant, 0.0});
+        std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
         force->computeForces(*container);
 
         container->deleteHaloParticles();
 
+        //calculate and apply velocities
         calculateV();
         thermostat(*container, iteration);
 

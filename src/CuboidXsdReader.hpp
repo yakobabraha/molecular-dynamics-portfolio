@@ -21,7 +21,8 @@ public:
             std::array<double,3>& outDomainSize,
             double& outCutoffRadius,
             std::map<std::string,std::string>& outBoundaryConditions,
-            ThermostatConfig& outThermostat        //  ← neu
+            ThermostatConfig& outThermostat,
+            double& out_gravitational_constant
     );
 
     static void readParticlesFromXml(

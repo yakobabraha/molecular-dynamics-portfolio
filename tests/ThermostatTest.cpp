@@ -18,7 +18,7 @@ static void fillContainer(PC& c, int N, double mass, const std::array<double,3>&
 {
     for (int i = 0; i < N; ++i)
     {
-        Particle p({0, 0, 0}, v, mass);
+        Particle p({0, 0, 0}, v, mass, 5, 0.5, 0);
         c.addParticle(p);
     }
 }

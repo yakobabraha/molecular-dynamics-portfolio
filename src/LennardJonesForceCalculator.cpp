@@ -5,8 +5,8 @@
 #include "LennardJonesForceCalculator.h"
 #include <cmath>
 
-LennardJonesForceCalculator::LennardJonesForceCalculator(double epsilon, double sigma)
-        : epsilon(epsilon), sigma(sigma) {}
+LennardJonesForceCalculator::LennardJonesForceCalculator() = default;
+
 
 void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
     // Reset all forces to zero

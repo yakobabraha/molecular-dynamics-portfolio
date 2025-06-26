@@ -229,6 +229,36 @@ namespace molsim
     this->DeltaT_.set (x);
   }
 
+  const SimulationParametersType::GravitationalConstant_optional& SimulationParametersType::
+  GravitationalConstant () const
+  {
+    return this->GravitationalConstant_;
+  }
+
+  SimulationParametersType::GravitationalConstant_optional& SimulationParametersType::
+  GravitationalConstant ()
+  {
+    return this->GravitationalConstant_;
+  }
+
+  void SimulationParametersType::
+  GravitationalConstant (const GravitationalConstant_type& x)
+  {
+    this->GravitationalConstant_.set (x);
+  }
+
+  void SimulationParametersType::
+  GravitationalConstant (const GravitationalConstant_optional& x)
+  {
+    this->GravitationalConstant_ = x;
+  }
+
+  SimulationParametersType::GravitationalConstant_type SimulationParametersType::
+  GravitationalConstant_default_value ()
+  {
+    return GravitationalConstant_type (0.0);
+  }
+
   const SimulationParametersType::NoOutput_optional& SimulationParametersType::
   NoOutput () const
   {
@@ -703,6 +733,60 @@ namespace molsim
     this->ThermalVel_.set (x);
   }
 
+  const CuboidType::Sigma_type& CuboidType::
+  Sigma () const
+  {
+    return this->Sigma_.get ();
+  }
+
+  CuboidType::Sigma_type& CuboidType::
+  Sigma ()
+  {
+    return this->Sigma_.get ();
+  }
+
+  void CuboidType::
+  Sigma (const Sigma_type& x)
+  {
+    this->Sigma_.set (x);
+  }
+
+  const CuboidType::Epsilon_type& CuboidType::
+  Epsilon () const
+  {
+    return this->Epsilon_.get ();
+  }
+
+  CuboidType::Epsilon_type& CuboidType::
+  Epsilon ()
+  {
+    return this->Epsilon_.get ();
+  }
+
+  void CuboidType::
+  Epsilon (const Epsilon_type& x)
+  {
+    this->Epsilon_.set (x);
+  }
+
+  const CuboidType::Type_type& CuboidType::
+  Type () const
+  {
+    return this->Type_.get ();
+  }
+
+  CuboidType::Type_type& CuboidType::
+  Type ()
+  {
+    return this->Type_.get ();
+  }
+
+  void CuboidType::
+  Type (const Type_type& x)
+  {
+    this->Type_.set (x);
+  }
+
 
   // CuboidListType
   // 
@@ -945,6 +1029,60 @@ namespace molsim
   ThermalVel (const ThermalVel_type& x)
   {
     this->ThermalVel_.set (x);
+  }
+
+  const DiscType::Sigma_type& DiscType::
+  Sigma () const
+  {
+    return this->Sigma_.get ();
+  }
+
+  DiscType::Sigma_type& DiscType::
+  Sigma ()
+  {
+    return this->Sigma_.get ();
+  }
+
+  void DiscType::
+  Sigma (const Sigma_type& x)
+  {
+    this->Sigma_.set (x);
+  }
+
+  const DiscType::Epsilon_type& DiscType::
+  Epsilon () const
+  {
+    return this->Epsilon_.get ();
+  }
+
+  DiscType::Epsilon_type& DiscType::
+  Epsilon ()
+  {
+    return this->Epsilon_.get ();
+  }
+
+  void DiscType::
+  Epsilon (const Epsilon_type& x)
+  {
+    this->Epsilon_.set (x);
+  }
+
+  const DiscType::Type_type& DiscType::
+  Type () const
+  {
+    return this->Type_.get ();
+  }
+
+  DiscType::Type_type& DiscType::
+  Type ()
+  {
+    return this->Type_.get ();
+  }
+
+  void DiscType::
+  Type (const Type_type& x)
+  {
+    this->Type_.set (x);
   }
 
 
@@ -1210,6 +1348,7 @@ namespace molsim
   : ::xml_schema::type (),
     EndTime_ (EndTime, this),
     DeltaT_ (DeltaT, this),
+    GravitationalConstant_ (this),
     NoOutput_ (this),
     Thermostat_ (this)
   {
@@ -1222,6 +1361,7 @@ namespace molsim
   : ::xml_schema::type (x, f, c),
     EndTime_ (x.EndTime_, f, this),
     DeltaT_ (x.DeltaT_, f, this),
+    GravitationalConstant_ (x.GravitationalConstant_, f, this),
     NoOutput_ (x.NoOutput_, f, this),
     Thermostat_ (x.Thermostat_, f, this)
   {
@@ -1234,6 +1374,7 @@ namespace molsim
   : ::xml_schema::type (e, f | ::xml_schema::flags::base, c),
     EndTime_ (this),
     DeltaT_ (this),
+    GravitationalConstant_ (this),
     NoOutput_ (this),
     Thermostat_ (this)
   {
@@ -1272,6 +1413,17 @@ namespace molsim
         if (!DeltaT_.present ())
         {
           this->DeltaT_.set (DeltaT_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // GravitationalConstant
+      //
+      if (n.name () == "GravitationalConstant" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!this->GravitationalConstant_)
+        {
+          this->GravitationalConstant_.set (GravitationalConstant_traits::create (i, f, this));
           continue;
         }
       }
@@ -1334,6 +1486,7 @@ namespace molsim
       static_cast< ::xml_schema::type& > (*this) = x;
       this->EndTime_ = x.EndTime_;
       this->DeltaT_ = x.DeltaT_;
+      this->GravitationalConstant_ = x.GravitationalConstant_;
       this->NoOutput_ = x.NoOutput_;
       this->Thermostat_ = x.Thermostat_;
     }
@@ -1660,7 +1813,10 @@ namespace molsim
               const Vx_type& Vx,
               const Vy_type& Vy,
               const Vz_type& Vz,
-              const ThermalVel_type& ThermalVel)
+              const ThermalVel_type& ThermalVel,
+              const Sigma_type& Sigma,
+              const Epsilon_type& Epsilon,
+              const Type_type& Type)
   : ::xml_schema::type (),
     X_ (X, this),
     Y_ (Y, this),
@@ -1673,7 +1829,10 @@ namespace molsim
     Vx_ (Vx, this),
     Vy_ (Vy, this),
     Vz_ (Vz, this),
-    ThermalVel_ (ThermalVel, this)
+    ThermalVel_ (ThermalVel, this),
+    Sigma_ (Sigma, this),
+    Epsilon_ (Epsilon, this),
+    Type_ (Type, this)
   {
   }
 
@@ -1693,7 +1852,10 @@ namespace molsim
     Vx_ (x.Vx_, f, this),
     Vy_ (x.Vy_, f, this),
     Vz_ (x.Vz_, f, this),
-    ThermalVel_ (x.ThermalVel_, f, this)
+    ThermalVel_ (x.ThermalVel_, f, this),
+    Sigma_ (x.Sigma_, f, this),
+    Epsilon_ (x.Epsilon_, f, this),
+    Type_ (x.Type_, f, this)
   {
   }
 
@@ -1713,7 +1875,10 @@ namespace molsim
     Vx_ (this),
     Vy_ (this),
     Vz_ (this),
-    ThermalVel_ (this)
+    ThermalVel_ (this),
+    Sigma_ (this),
+    Epsilon_ (this),
+    Type_ (this)
   {
     if ((f & ::xml_schema::flags::base) == 0)
     {
@@ -1864,6 +2029,39 @@ namespace molsim
         }
       }
 
+      // Sigma
+      //
+      if (n.name () == "Sigma" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Sigma_.present ())
+        {
+          this->Sigma_.set (Sigma_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Epsilon
+      //
+      if (n.name () == "Epsilon" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Epsilon_.present ())
+        {
+          this->Epsilon_.set (Epsilon_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Type
+      //
+      if (n.name () == "Type" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Type_.present ())
+        {
+          this->Type_.set (Type_traits::create (i, f, this));
+          continue;
+        }
+      }
+
       break;
     }
 
@@ -1950,6 +2148,27 @@ namespace molsim
         "ThermalVel",
         "http://tum.de/molsim");
     }
+
+    if (!Sigma_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Sigma",
+        "http://tum.de/molsim");
+    }
+
+    if (!Epsilon_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Epsilon",
+        "http://tum.de/molsim");
+    }
+
+    if (!Type_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Type",
+        "http://tum.de/molsim");
+    }
   }
 
   CuboidType* CuboidType::
@@ -1977,6 +2196,9 @@ namespace molsim
       this->Vy_ = x.Vy_;
       this->Vz_ = x.Vz_;
       this->ThermalVel_ = x.ThermalVel_;
+      this->Sigma_ = x.Sigma_;
+      this->Epsilon_ = x.Epsilon_;
+      this->Type_ = x.Type_;
     }
 
     return *this;
@@ -2280,7 +2502,10 @@ namespace molsim
             const M_type& M,
             const Vx_type& Vx,
             const Vy_type& Vy,
-            const ThermalVel_type& ThermalVel)
+            const ThermalVel_type& ThermalVel,
+            const Sigma_type& Sigma,
+            const Epsilon_type& Epsilon,
+            const Type_type& Type)
   : ::xml_schema::type (),
     CenterX_ (CenterX, this),
     CenterY_ (CenterY, this),
@@ -2289,7 +2514,10 @@ namespace molsim
     M_ (M, this),
     Vx_ (Vx, this),
     Vy_ (Vy, this),
-    ThermalVel_ (ThermalVel, this)
+    ThermalVel_ (ThermalVel, this),
+    Sigma_ (Sigma, this),
+    Epsilon_ (Epsilon, this),
+    Type_ (Type, this)
   {
   }
 
@@ -2305,7 +2533,10 @@ namespace molsim
     M_ (x.M_, f, this),
     Vx_ (x.Vx_, f, this),
     Vy_ (x.Vy_, f, this),
-    ThermalVel_ (x.ThermalVel_, f, this)
+    ThermalVel_ (x.ThermalVel_, f, this),
+    Sigma_ (x.Sigma_, f, this),
+    Epsilon_ (x.Epsilon_, f, this),
+    Type_ (x.Type_, f, this)
   {
   }
 
@@ -2321,7 +2552,10 @@ namespace molsim
     M_ (this),
     Vx_ (this),
     Vy_ (this),
-    ThermalVel_ (this)
+    ThermalVel_ (this),
+    Sigma_ (this),
+    Epsilon_ (this),
+    Type_ (this)
   {
     if ((f & ::xml_schema::flags::base) == 0)
     {
@@ -2428,6 +2662,39 @@ namespace molsim
         }
       }
 
+      // Sigma
+      //
+      if (n.name () == "Sigma" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Sigma_.present ())
+        {
+          this->Sigma_.set (Sigma_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Epsilon
+      //
+      if (n.name () == "Epsilon" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Epsilon_.present ())
+        {
+          this->Epsilon_.set (Epsilon_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Type
+      //
+      if (n.name () == "Type" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Type_.present ())
+        {
+          this->Type_.set (Type_traits::create (i, f, this));
+          continue;
+        }
+      }
+
       break;
     }
 
@@ -2486,6 +2753,27 @@ namespace molsim
         "ThermalVel",
         "http://tum.de/molsim");
     }
+
+    if (!Sigma_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Sigma",
+        "http://tum.de/molsim");
+    }
+
+    if (!Epsilon_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Epsilon",
+        "http://tum.de/molsim");
+    }
+
+    if (!Type_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Type",
+        "http://tum.de/molsim");
+    }
   }
 
   DiscType* DiscType::
@@ -2509,6 +2797,9 @@ namespace molsim
       this->Vx_ = x.Vx_;
       this->Vy_ = x.Vy_;
       this->ThermalVel_ = x.ThermalVel_;
+      this->Sigma_ = x.Sigma_;
+      this->Epsilon_ = x.Epsilon_;
+      this->Type_ = x.Type_;
     }
 
     return *this;
@@ -3137,6 +3428,19 @@ namespace molsim
       s << ::xml_schema::as_double(i.DeltaT ());
     }
 
+    // GravitationalConstant
+    //
+    if (i.GravitationalConstant ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "GravitationalConstant",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(*i.GravitationalConstant ());
+    }
+
     // NoOutput
     //
     if (i.NoOutput ())
@@ -3437,6 +3741,42 @@ namespace molsim
 
       s << ::xml_schema::as_double(i.ThermalVel ());
     }
+
+    // Sigma
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Sigma",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Sigma ());
+    }
+
+    // Epsilon
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Epsilon",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Epsilon ());
+    }
+
+    // Type
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Type",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.Type ();
+    }
   }
 
   void
@@ -3610,6 +3950,42 @@ namespace molsim
           e));
 
       s << ::xml_schema::as_double(i.ThermalVel ());
+    }
+
+    // Sigma
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Sigma",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Sigma ());
+    }
+
+    // Epsilon
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Epsilon",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Epsilon ());
+    }
+
+    // Type
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Type",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.Type ();
     }
   }
 

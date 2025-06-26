@@ -29,7 +29,7 @@ public:
      * @param epsilon Depth of the potential well.
      * @param sigma Distance at which the potential is zero.
      */
-    LennardJonesForceCalculator(double epsilon, double sigma);
+    LennardJonesForceCalculator();
     /**
      * @brief Compute pairwise Lennard-Jones forces on all particles in the container.
      *

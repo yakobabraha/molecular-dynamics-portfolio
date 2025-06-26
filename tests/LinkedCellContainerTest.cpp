@@ -4,9 +4,9 @@
 TEST(LinkedCellContainerTest, RemovesParticlesOutsideDomain) {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({10.9, 5.0, 0.0}, {0., 0., 0.}, 1., 0);  // Outside right
-    container.emplaceParticle({-0.9, 5.0, 0.0}, {0., 0., 0.}, 1., 0);  // Outside left
-    container.emplaceParticle({5.0, 5.0, 0.0}, {0., 0., 0.}, 1., 0);   // Inside
+    container.emplaceParticle({10.9, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0);  // Outside right
+    container.emplaceParticle({-0.9, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0);  // Outside left
+    container.emplaceParticle({5.0, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0);   // Inside
 
     container.updateContainer(false, false, false, false);  // all outflow
 
@@ -16,9 +16,9 @@ TEST(LinkedCellContainerTest, RemovesParticlesOutsideDomain) {
 TEST(LinkedCellContainerTest, CreatesGhostParticlesXBoundaries) {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({0.5, 5.0, 0.0}, {0., 0., 0.}, 1., 0);   // Near left wall
-    container.emplaceParticle({9.5, 5.0, 0.0}, {0., 0., 0.}, 1., 0);   // Near right wall
-    container.emplaceParticle({3.0, 5.0, 0.0}, {0., 0., 0.}, 1., 0);   // Not near wall
+    container.emplaceParticle({0.5, 5.0, 0.0}, {0., 0., 0.}, 1., 0, 5, 1);   // Near left wall
+    container.emplaceParticle({9.5, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0);   // Near right wall
+    container.emplaceParticle({3.0, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0);   // Not near wall
 
     container.updateContainer(true, true, false, false);
 
@@ -28,9 +28,9 @@ TEST(LinkedCellContainerTest, CreatesGhostParticlesXBoundaries) {
 TEST(LinkedCellContainerTest, CreatesGhostParticlesYBoundaries) {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({5.0, 0.5, 0.0}, {0., 0., 0.}, 1., 0);   // Near bottom wall
-    container.emplaceParticle({5.0, 9.5, 0.0}, {0., 0., 0.}, 1., 0);   // Near top wall
-    container.emplaceParticle({3.0, 5.0, 0.0}, {0., 0., 0.}, 1., 0);   // Not near a wall
+    container.emplaceParticle({5.0, 0.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0);   // Near bottom wall
+    container.emplaceParticle({5.0, 9.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0);   // Near top wall
+    container.emplaceParticle({3.0, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0);   // Not near a wall
 
     container.updateContainer(false, false, true, true);
 
@@ -40,8 +40,8 @@ TEST(LinkedCellContainerTest, CreatesGhostParticlesYBoundaries) {
 TEST(LinkedCellContainerTest, MixedBoundaryConditions) {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({0.5, 0.5, 0.0}, {0., 0., 0.}, 1., 0);  // Lower-left corner
-    container.emplaceParticle({10.9, 9.5, 0.0}, {0., 0., 0.}, 1., 0); // outside of side not reflective
+    container.emplaceParticle({0.5, 0.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0);  // Lower-left corner
+    container.emplaceParticle({10.9, 9.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0); // outside of side not reflective
 
     container.updateContainer(true, false, false, true);  // left & top reflective
 

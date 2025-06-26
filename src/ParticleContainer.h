@@ -10,7 +10,7 @@ public:
     virtual ~ParticleContainer() = default;
 
     virtual void addParticle(const Particle& p) = 0;
-    virtual void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type) = 0;
+    virtual void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon) = 0;
 
     [[nodiscard]]
     virtual size_t getParticleNum() const = 0;

@@ -3,7 +3,6 @@ enable_testing()
 add_executable(ParticleContainerTest
         ParticleContainerTest.cpp
         LennardJonesForceCalculatorTest.cpp
-        CuboidFileReaderTest.cpp
         ParticleGeneratorTest.cpp
         LinkedCellContainerTest.cpp
         ThermostatTest.cpp
@@ -11,7 +10,6 @@ add_executable(ParticleContainerTest
         ${CMAKE_SOURCE_DIR}/src/Particle.cpp
         ${CMAKE_SOURCE_DIR}/src/DirectSumContainer.cpp
         ${CMAKE_SOURCE_DIR}/src/LennardJonesForceCalculator.cpp
-        ${CMAKE_SOURCE_DIR}/src/CuboidFileReader.cpp
         ${CMAKE_SOURCE_DIR}/src/LinkedCellContainer.cpp
         ${CMAKE_SOURCE_DIR}/src/CuboidGenerator.cpp
         ${CMAKE_SOURCE_DIR}/src/Thermostat.cpp

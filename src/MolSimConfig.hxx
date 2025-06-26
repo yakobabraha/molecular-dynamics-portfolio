@@ -461,6 +461,27 @@ namespace molsim
     void
     DeltaT (const DeltaT_type& x);
 
+    // GravitationalConstant
+    //
+    typedef ::xml_schema::double_ GravitationalConstant_type;
+    typedef ::xsd::cxx::tree::optional< GravitationalConstant_type > GravitationalConstant_optional;
+    typedef ::xsd::cxx::tree::traits< GravitationalConstant_type, char, ::xsd::cxx::tree::schema_type::double_ > GravitationalConstant_traits;
+
+    const GravitationalConstant_optional&
+    GravitationalConstant () const;
+
+    GravitationalConstant_optional&
+    GravitationalConstant ();
+
+    void
+    GravitationalConstant (const GravitationalConstant_type& x);
+
+    void
+    GravitationalConstant (const GravitationalConstant_optional& x);
+
+    static GravitationalConstant_type
+    GravitationalConstant_default_value ();
+
     // NoOutput
     //
     typedef ::xml_schema::boolean NoOutput_type;
@@ -533,6 +554,7 @@ namespace molsim
     protected:
     ::xsd::cxx::tree::one< EndTime_type > EndTime_;
     ::xsd::cxx::tree::one< DeltaT_type > DeltaT_;
+    GravitationalConstant_optional GravitationalConstant_;
     NoOutput_optional NoOutput_;
     Thermostat_optional Thermostat_;
   };
@@ -935,6 +957,48 @@ namespace molsim
     void
     ThermalVel (const ThermalVel_type& x);
 
+    // Sigma
+    //
+    typedef ::xml_schema::double_ Sigma_type;
+    typedef ::xsd::cxx::tree::traits< Sigma_type, char, ::xsd::cxx::tree::schema_type::double_ > Sigma_traits;
+
+    const Sigma_type&
+    Sigma () const;
+
+    Sigma_type&
+    Sigma ();
+
+    void
+    Sigma (const Sigma_type& x);
+
+    // Epsilon
+    //
+    typedef ::xml_schema::double_ Epsilon_type;
+    typedef ::xsd::cxx::tree::traits< Epsilon_type, char, ::xsd::cxx::tree::schema_type::double_ > Epsilon_traits;
+
+    const Epsilon_type&
+    Epsilon () const;
+
+    Epsilon_type&
+    Epsilon ();
+
+    void
+    Epsilon (const Epsilon_type& x);
+
+    // Type
+    //
+    typedef ::xml_schema::int_ Type_type;
+    typedef ::xsd::cxx::tree::traits< Type_type, char > Type_traits;
+
+    const Type_type&
+    Type () const;
+
+    Type_type&
+    Type ();
+
+    void
+    Type (const Type_type& x);
+
     // Constructors.
     //
     CuboidType (const X_type&,
@@ -948,7 +1012,10 @@ namespace molsim
                 const Vx_type&,
                 const Vy_type&,
                 const Vz_type&,
-                const ThermalVel_type&);
+                const ThermalVel_type&,
+                const Sigma_type&,
+                const Epsilon_type&,
+                const Type_type&);
 
     CuboidType (const ::xercesc::DOMElement& e,
                 ::xml_schema::flags f = 0,
@@ -988,6 +1055,9 @@ namespace molsim
     ::xsd::cxx::tree::one< Vy_type > Vy_;
     ::xsd::cxx::tree::one< Vz_type > Vz_;
     ::xsd::cxx::tree::one< ThermalVel_type > ThermalVel_;
+    ::xsd::cxx::tree::one< Sigma_type > Sigma_;
+    ::xsd::cxx::tree::one< Epsilon_type > Epsilon_;
+    ::xsd::cxx::tree::one< Type_type > Type_;
   };
 
   class CuboidListType: public ::xml_schema::type
@@ -1283,6 +1353,48 @@ namespace molsim
     void
     ThermalVel (const ThermalVel_type& x);
 
+    // Sigma
+    //
+    typedef ::xml_schema::double_ Sigma_type;
+    typedef ::xsd::cxx::tree::traits< Sigma_type, char, ::xsd::cxx::tree::schema_type::double_ > Sigma_traits;
+
+    const Sigma_type&
+    Sigma () const;
+
+    Sigma_type&
+    Sigma ();
+
+    void
+    Sigma (const Sigma_type& x);
+
+    // Epsilon
+    //
+    typedef ::xml_schema::double_ Epsilon_type;
+    typedef ::xsd::cxx::tree::traits< Epsilon_type, char, ::xsd::cxx::tree::schema_type::double_ > Epsilon_traits;
+
+    const Epsilon_type&
+    Epsilon () const;
+
+    Epsilon_type&
+    Epsilon ();
+
+    void
+    Epsilon (const Epsilon_type& x);
+
+    // Type
+    //
+    typedef ::xml_schema::int_ Type_type;
+    typedef ::xsd::cxx::tree::traits< Type_type, char > Type_traits;
+
+    const Type_type&
+    Type () const;
+
+    Type_type&
+    Type ();
+
+    void
+    Type (const Type_type& x);
+
     // Constructors.
     //
     DiscType (const CenterX_type&,
@@ -1292,7 +1404,10 @@ namespace molsim
               const M_type&,
               const Vx_type&,
               const Vy_type&,
-              const ThermalVel_type&);
+              const ThermalVel_type&,
+              const Sigma_type&,
+              const Epsilon_type&,
+              const Type_type&);
 
     DiscType (const ::xercesc::DOMElement& e,
               ::xml_schema::flags f = 0,
@@ -1328,6 +1443,9 @@ namespace molsim
     ::xsd::cxx::tree::one< Vx_type > Vx_;
     ::xsd::cxx::tree::one< Vy_type > Vy_;
     ::xsd::cxx::tree::one< ThermalVel_type > ThermalVel_;
+    ::xsd::cxx::tree::one< Sigma_type > Sigma_;
+    ::xsd::cxx::tree::one< Epsilon_type > Epsilon_;
+    ::xsd::cxx::tree::one< Type_type > Type_;
   };
 
   class DiscListType: public ::xml_schema::type

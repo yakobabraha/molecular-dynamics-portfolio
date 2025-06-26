@@ -14,6 +14,9 @@ struct Cuboid {
     double h, m;
     double vx, vy, vz;
     double thermalVel;
+    double sigma;
+    double epsilon;
+    int type;
 };
 
 struct Disc {
@@ -25,6 +28,9 @@ struct Disc {
     double vx;
     double vy;
     double thermalVel;
+    double sigma;
+    double epsilon;
+    int type;
 };
 
 
@@ -52,6 +58,9 @@ public:
     std::vector<Disc> getDiscs() const;
 
     ThermostatConfig getThermostatConfig() const;
+
+    /// Returns the gravitational constant G as read from the XML (0 if omitted)
+    double getGravitationalConstant() const;
 
 private:
     // Underlying root pointer (auto_ptr or unique_ptr depending on XSD version)
