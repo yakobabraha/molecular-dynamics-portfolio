@@ -102,11 +102,11 @@
     <BoundaryConditions>
         <BoundaryCondition>
             <Direction>left</Direction>
-            <Type>reflecting</Type>
+            <Type>periodic</Type>
         </BoundaryCondition>
         <BoundaryCondition>
             <Direction>right</Direction>
-            <Type>reflecting</Type>
+            <Type>periodic</Type>
         </BoundaryCondition>
         <BoundaryCondition>
             <Direction>bottom</Direction>

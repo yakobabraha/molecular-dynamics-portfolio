@@ -36,7 +36,7 @@ void DiscGenerator::generateDisc(ParticleContainer& container,
                     0.0
             };
 
-                container.emplaceParticle(pos, vel, mass, type, sigma, epsilon);
+                container.emplaceParticle(pos, vel, mass, type, sigma, epsilon, 0);
             }
         }
     }

@@ -128,7 +128,7 @@ int main(int argc, char *argsv[]) {
         thermostat(*container, iteration);
 
         iteration++;
-        if (output_enabled && iteration % 10 == 0) {
+        if (output_enabled && iteration % 30 == 0) {
             std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
             writer->writeOutput(*container, iteration);
         }

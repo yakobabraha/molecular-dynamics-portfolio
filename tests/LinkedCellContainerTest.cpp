@@ -72,8 +72,8 @@ TEST(LinkedCellContainerTest, MixedBoundaryConditions) {
 TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInX) {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({0.5, 5.0, 0.0}, {1., 0., 0.}, 1., 0, 0);   // Near left wall
-    container.emplaceParticle({9.5, 5.0, 0.0}, {-1., 0., 0.}, 1., 0, 0); // Near right wall
+    container.emplaceParticle({0.5, 5.0, 0.0}, {1., 0., 0.}, 1., 0, 5, 1, 0);   // Near left wall
+    container.emplaceParticle({9.5, 5.0, 0.0}, {-1., 0., 0.}, 1., 0, 5, 1, 0); // Near right wall
 
     container.updateContainer(BoundaryCondition::Periodic, BoundaryCondition::Periodic,
                               BoundaryCondition::Outflow, BoundaryCondition::Outflow);
@@ -87,8 +87,8 @@ TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInX) {
 TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInY) {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({5.0, 0.5, 0.0}, {0., 1., 0.}, 1., 0, 0);   // Near bottom
-    container.emplaceParticle({5.0, 9.5, 0.0}, {0., -1., 0.}, 1., 0, 0); // Near top
+    container.emplaceParticle({5.0, 0.5, 0.0}, {0., 1., 0.}, 1., 0, 5, 1, 0);   // Near bottom
+    container.emplaceParticle({5.0, 9.5, 0.0}, {0., -1., 0.}, 1., 0, 5, 1, 0); // Near top
 
     container.updateContainer(BoundaryCondition::Outflow, BoundaryCondition::Outflow,
                               BoundaryCondition::Periodic, BoundaryCondition::Periodic);
@@ -104,7 +104,7 @@ TEST(LinkedCellContainerTest, CreatesGhostParticlesDiagonalPeriodic)
 {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({0.5, 0.5, 0.0}, {0., 0., 0.}, 1., 0, 0);
+    container.emplaceParticle({0.5, 0.5, 0.0}, {0., 0., 0.}, 1., 0, 5, 1, 0);
 
 
     container.updateContainer(BoundaryCondition::Periodic, BoundaryCondition::Periodic,
@@ -124,12 +124,12 @@ TEST(LinkedCellContainerTest, DiagonalPeriodicForce) {
     double sigma = 1.0;
 
     LinkedCellContainer container(domainSize, cutoff);
-    LennardJonesForceCalculator forceCalculator(epsilon, sigma);
+    LennardJonesForceCalculator forceCalculator;
 
     // particle in bottom-left corner
-    Particle p1({0.1, 0.1}, {0.0, 0.0}, 1.0, 0);
+    Particle p1({0.1, 0.1}, {0.0, 0.0}, 1.0, sigma, epsilon, 0, 0);
     // particle in top-right corner, diagonally across
-    Particle p2({9.9, 9.9}, {0.0, 0.0}, 1.0, 0);
+    Particle p2({9.9, 9.9}, {0.0, 0.0}, 1.0, sigma, epsilon, 0, 0);
 
     container.addParticle(p1);
     container.addParticle(p2);

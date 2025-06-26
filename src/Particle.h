@@ -57,7 +57,7 @@ private:
   int state;
 
 public:
-  explicit Particle(int type = 0);
+  explicit Particle(int type = 0, int state = 0);
 
   Particle(const Particle &other);
 

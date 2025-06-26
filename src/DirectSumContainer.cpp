@@ -61,7 +61,7 @@ void DirectSumContainer::deleteHaloParticles(){}
 /**
  * @brief applies given function to all particles
 */
-void DirectSumContainer::forEachParticle(const std::function<void(Particle&)>& f, bool only_normal = false)
+void DirectSumContainer::forEachParticle(const std::function<void(Particle&)>& f, bool only_normal)
 {
     for(Particle& p : particles)
     {

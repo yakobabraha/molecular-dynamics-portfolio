@@ -27,7 +27,7 @@ public:
         BoundaryCondition bottom_bc, BoundaryCondition top_bc) override;
     void deleteHaloParticles() override;
 
-    void forEachParticle(const std::function<void(Particle&)>& f, bool only_normal) override;
+    void forEachParticle(const std::function<void(Particle&)>& f, bool only_normal = false) override;
     void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) override;
 };
 
