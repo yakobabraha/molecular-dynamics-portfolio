@@ -68,7 +68,9 @@ std::map<std::string, std::string> SimulationConfigReader::getBoundaryConditions
 
 std::vector<Cuboid> SimulationConfigReader::getCuboids() const {
     std::vector<Cuboid> out;
-    const molsim::CuboidListType& list = _root->Cuboids();
+    if (!_root->Cuboids().present()) return out;
+
+    const molsim::CuboidListType& list = _root->Cuboids().get();
 
     for (const molsim::CuboidType& ct : list.Cuboid()) {
         Cuboid c;
@@ -115,6 +117,39 @@ std::vector<Disc> SimulationConfigReader::getDiscs() const {
     return out;
 }
 
+std::vector<Particle> SimulationConfigReader::getParticles() const {
+    std::vector<Particle> out;
+    // Particles() is an optional<ParticleListType>
+    if (! _root->Particles().present())
+        return out;
+
+    const auto& list = _root->Particles().get();
+    for (const auto& pxml : list.Particle()) {
+        // build a Particle from the XML fields
+        std::array<double,3> pos  = { pxml.X(),  pxml.Y(),  pxml.Z() };
+        std::array<double,3> vel  = { pxml.Vx(), pxml.Vy(), pxml.Vz() };
+        double mass = pxml.Mass();
+        int type = static_cast<int>(pxml.Type());
+        int state = pxml.State();
+        double sigma = pxml.Sigma();
+        double epsilon = pxml.Epsilon();
+        Particle p(pos, vel, mass, sigma, epsilon, type, state);
+
+        // restore forces
+        p.getF()[0]    = pxml.Fx();
+        p.getF()[1]    = pxml.Fy();
+        p.getF()[2]    = pxml.Fz();
+        p.getOldF()[0] = pxml.OldFx();
+        p.getOldF()[1] = pxml.OldFy();
+        p.getOldF()[2] = pxml.OldFz();
+
+
+        out.push_back(std::move(p));
+    }
+    return out;
+}
+
+
 ThermostatConfig SimulationConfigReader::getThermostatConfig() const
 {
     ThermostatConfig cfg;                     // Default-Werte (alle 0/NaN)
@@ -153,5 +188,14 @@ double SimulationConfigReader::getGravitationalConstant() const {
     if (sp.GravitationalConstant().present())
         return sp.GravitationalConstant().get();
     // Not present → default="0" from the schema
+    return 0.0;
+}
+
+double SimulationConfigReader::getStartTime() const {
+    const auto& sp = _root->SimulationParameters();
+    if (sp.StartTime().present()) {
+        return sp.StartTime().get();
+    }
+    // default="0" in XSD also means if omitted, semantic zero:
     return 0.0;
 }

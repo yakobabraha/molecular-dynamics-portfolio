@@ -22,7 +22,8 @@ public:
             double& outCutoffRadius,
             std::map<std::string,std::string>& outBoundaryConditions,
             ThermostatConfig& outThermostat,
-            double& out_gravitational_constant
+            double& out_gravitational_constant,
+            double start_time
     );
 
     static void readParticlesFromXml(

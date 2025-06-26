@@ -39,7 +39,6 @@ void setupLogger();
 
 
 
-constexpr double start_time = 0;
 double end_time;
 double delta_t;
 
@@ -64,7 +63,7 @@ int main(int argc, char *argsv[]) {
 
     // Simulation parameters from XML
     std::array<double, 3> domain_size;
-    double cutoff_radius, gravitational_constant;
+    double cutoff_radius, gravitational_constant, current_time;
     std::map<std::string, std::string> boundary_conditions;
 
     ThermostatConfig thermostatConfig;                       // bleibt gültig
@@ -84,7 +83,8 @@ int main(int argc, char *argsv[]) {
             domain_size, cutoff_radius,
             boundary_conditions,
             thermostatConfig,
-            gravitational_constant
+            gravitational_constant,
+            current_time
         );
 
 
@@ -107,7 +107,6 @@ int main(int argc, char *argsv[]) {
     BoundaryCondition bottom_bc   = stringToBoundaryCondition(boundary_conditions["bottom"]);
     BoundaryCondition top_bc   = stringToBoundaryCondition(boundary_conditions["top"]);
 
-    double current_time = 0.0;
     int iteration = 0;
 
     auto sim_start = std::chrono::high_resolution_clock::now();

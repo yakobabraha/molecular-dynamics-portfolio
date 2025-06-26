@@ -69,22 +69,58 @@ namespace molsim
     this->SimulationParameters_.set (x);
   }
 
-  const MolSimConfigType::Cuboids_type& MolSimConfigType::
-  Cuboids () const
+  const MolSimConfigType::Particles_optional& MolSimConfigType::
+  Particles () const
   {
-    return this->Cuboids_.get ();
+    return this->Particles_;
   }
 
-  MolSimConfigType::Cuboids_type& MolSimConfigType::
+  MolSimConfigType::Particles_optional& MolSimConfigType::
+  Particles ()
+  {
+    return this->Particles_;
+  }
+
+  void MolSimConfigType::
+  Particles (const Particles_type& x)
+  {
+    this->Particles_.set (x);
+  }
+
+  void MolSimConfigType::
+  Particles (const Particles_optional& x)
+  {
+    this->Particles_ = x;
+  }
+
+  void MolSimConfigType::
+  Particles (::std::auto_ptr< Particles_type > x)
+  {
+    this->Particles_.set (x);
+  }
+
+  const MolSimConfigType::Cuboids_optional& MolSimConfigType::
+  Cuboids () const
+  {
+    return this->Cuboids_;
+  }
+
+  MolSimConfigType::Cuboids_optional& MolSimConfigType::
   Cuboids ()
   {
-    return this->Cuboids_.get ();
+    return this->Cuboids_;
   }
 
   void MolSimConfigType::
   Cuboids (const Cuboids_type& x)
   {
     this->Cuboids_.set (x);
+  }
+
+  void MolSimConfigType::
+  Cuboids (const Cuboids_optional& x)
+  {
+    this->Cuboids_ = x;
   }
 
   void MolSimConfigType::
@@ -192,6 +228,36 @@ namespace molsim
 
   // SimulationParametersType
   // 
+
+  const SimulationParametersType::StartTime_optional& SimulationParametersType::
+  StartTime () const
+  {
+    return this->StartTime_;
+  }
+
+  SimulationParametersType::StartTime_optional& SimulationParametersType::
+  StartTime ()
+  {
+    return this->StartTime_;
+  }
+
+  void SimulationParametersType::
+  StartTime (const StartTime_type& x)
+  {
+    this->StartTime_.set (x);
+  }
+
+  void SimulationParametersType::
+  StartTime (const StartTime_optional& x)
+  {
+    this->StartTime_ = x;
+  }
+
+  SimulationParametersType::StartTime_type SimulationParametersType::
+  StartTime_default_value ()
+  {
+    return StartTime_type (0.0);
+  }
 
   const SimulationParametersType::EndTime_type& SimulationParametersType::
   EndTime () const
@@ -1106,6 +1172,338 @@ namespace molsim
   {
     this->Disc_ = s;
   }
+
+
+  // ParticleType
+  // 
+
+  const ParticleType::Type_type& ParticleType::
+  Type () const
+  {
+    return this->Type_.get ();
+  }
+
+  ParticleType::Type_type& ParticleType::
+  Type ()
+  {
+    return this->Type_.get ();
+  }
+
+  void ParticleType::
+  Type (const Type_type& x)
+  {
+    this->Type_.set (x);
+  }
+
+  const ParticleType::Mass_type& ParticleType::
+  Mass () const
+  {
+    return this->Mass_.get ();
+  }
+
+  ParticleType::Mass_type& ParticleType::
+  Mass ()
+  {
+    return this->Mass_.get ();
+  }
+
+  void ParticleType::
+  Mass (const Mass_type& x)
+  {
+    this->Mass_.set (x);
+  }
+
+  const ParticleType::X_type& ParticleType::
+  X () const
+  {
+    return this->X_.get ();
+  }
+
+  ParticleType::X_type& ParticleType::
+  X ()
+  {
+    return this->X_.get ();
+  }
+
+  void ParticleType::
+  X (const X_type& x)
+  {
+    this->X_.set (x);
+  }
+
+  const ParticleType::Y_type& ParticleType::
+  Y () const
+  {
+    return this->Y_.get ();
+  }
+
+  ParticleType::Y_type& ParticleType::
+  Y ()
+  {
+    return this->Y_.get ();
+  }
+
+  void ParticleType::
+  Y (const Y_type& x)
+  {
+    this->Y_.set (x);
+  }
+
+  const ParticleType::Z_type& ParticleType::
+  Z () const
+  {
+    return this->Z_.get ();
+  }
+
+  ParticleType::Z_type& ParticleType::
+  Z ()
+  {
+    return this->Z_.get ();
+  }
+
+  void ParticleType::
+  Z (const Z_type& x)
+  {
+    this->Z_.set (x);
+  }
+
+  const ParticleType::Vx_type& ParticleType::
+  Vx () const
+  {
+    return this->Vx_.get ();
+  }
+
+  ParticleType::Vx_type& ParticleType::
+  Vx ()
+  {
+    return this->Vx_.get ();
+  }
+
+  void ParticleType::
+  Vx (const Vx_type& x)
+  {
+    this->Vx_.set (x);
+  }
+
+  const ParticleType::Vy_type& ParticleType::
+  Vy () const
+  {
+    return this->Vy_.get ();
+  }
+
+  ParticleType::Vy_type& ParticleType::
+  Vy ()
+  {
+    return this->Vy_.get ();
+  }
+
+  void ParticleType::
+  Vy (const Vy_type& x)
+  {
+    this->Vy_.set (x);
+  }
+
+  const ParticleType::Vz_type& ParticleType::
+  Vz () const
+  {
+    return this->Vz_.get ();
+  }
+
+  ParticleType::Vz_type& ParticleType::
+  Vz ()
+  {
+    return this->Vz_.get ();
+  }
+
+  void ParticleType::
+  Vz (const Vz_type& x)
+  {
+    this->Vz_.set (x);
+  }
+
+  const ParticleType::Fx_type& ParticleType::
+  Fx () const
+  {
+    return this->Fx_.get ();
+  }
+
+  ParticleType::Fx_type& ParticleType::
+  Fx ()
+  {
+    return this->Fx_.get ();
+  }
+
+  void ParticleType::
+  Fx (const Fx_type& x)
+  {
+    this->Fx_.set (x);
+  }
+
+  const ParticleType::Fy_type& ParticleType::
+  Fy () const
+  {
+    return this->Fy_.get ();
+  }
+
+  ParticleType::Fy_type& ParticleType::
+  Fy ()
+  {
+    return this->Fy_.get ();
+  }
+
+  void ParticleType::
+  Fy (const Fy_type& x)
+  {
+    this->Fy_.set (x);
+  }
+
+  const ParticleType::Fz_type& ParticleType::
+  Fz () const
+  {
+    return this->Fz_.get ();
+  }
+
+  ParticleType::Fz_type& ParticleType::
+  Fz ()
+  {
+    return this->Fz_.get ();
+  }
+
+  void ParticleType::
+  Fz (const Fz_type& x)
+  {
+    this->Fz_.set (x);
+  }
+
+  const ParticleType::OldFx_type& ParticleType::
+  OldFx () const
+  {
+    return this->OldFx_.get ();
+  }
+
+  ParticleType::OldFx_type& ParticleType::
+  OldFx ()
+  {
+    return this->OldFx_.get ();
+  }
+
+  void ParticleType::
+  OldFx (const OldFx_type& x)
+  {
+    this->OldFx_.set (x);
+  }
+
+  const ParticleType::OldFy_type& ParticleType::
+  OldFy () const
+  {
+    return this->OldFy_.get ();
+  }
+
+  ParticleType::OldFy_type& ParticleType::
+  OldFy ()
+  {
+    return this->OldFy_.get ();
+  }
+
+  void ParticleType::
+  OldFy (const OldFy_type& x)
+  {
+    this->OldFy_.set (x);
+  }
+
+  const ParticleType::OldFz_type& ParticleType::
+  OldFz () const
+  {
+    return this->OldFz_.get ();
+  }
+
+  ParticleType::OldFz_type& ParticleType::
+  OldFz ()
+  {
+    return this->OldFz_.get ();
+  }
+
+  void ParticleType::
+  OldFz (const OldFz_type& x)
+  {
+    this->OldFz_.set (x);
+  }
+
+  const ParticleType::State_type& ParticleType::
+  State () const
+  {
+    return this->State_.get ();
+  }
+
+  ParticleType::State_type& ParticleType::
+  State ()
+  {
+    return this->State_.get ();
+  }
+
+  void ParticleType::
+  State (const State_type& x)
+  {
+    this->State_.set (x);
+  }
+
+  const ParticleType::Sigma_type& ParticleType::
+  Sigma () const
+  {
+    return this->Sigma_.get ();
+  }
+
+  ParticleType::Sigma_type& ParticleType::
+  Sigma ()
+  {
+    return this->Sigma_.get ();
+  }
+
+  void ParticleType::
+  Sigma (const Sigma_type& x)
+  {
+    this->Sigma_.set (x);
+  }
+
+  const ParticleType::Epsilon_type& ParticleType::
+  Epsilon () const
+  {
+    return this->Epsilon_.get ();
+  }
+
+  ParticleType::Epsilon_type& ParticleType::
+  Epsilon ()
+  {
+    return this->Epsilon_.get ();
+  }
+
+  void ParticleType::
+  Epsilon (const Epsilon_type& x)
+  {
+    this->Epsilon_.set (x);
+  }
+
+
+  // ParticleListType
+  // 
+
+  const ParticleListType::Particle_sequence& ParticleListType::
+  Particle () const
+  {
+    return this->Particle_;
+  }
+
+  ParticleListType::Particle_sequence& ParticleListType::
+  Particle ()
+  {
+    return this->Particle_;
+  }
+
+  void ParticleListType::
+  Particle (const Particle_sequence& s)
+  {
+    this->Particle_ = s;
+  }
 }
 
 #include <xsd/cxx/xml/dom/parsing-source.hxx>
@@ -1117,13 +1515,13 @@ namespace molsim
 
   MolSimConfigType::
   MolSimConfigType (const SimulationParameters_type& SimulationParameters,
-                    const Cuboids_type& Cuboids,
                     const DomainSize_type& DomainSize,
                     const CutoffRadius_type& CutoffRadius,
                     const BoundaryConditions_type& BoundaryConditions)
   : ::xml_schema::type (),
     SimulationParameters_ (SimulationParameters, this),
-    Cuboids_ (Cuboids, this),
+    Particles_ (this),
+    Cuboids_ (this),
     Discs_ (this),
     DomainSize_ (DomainSize, this),
     CutoffRadius_ (CutoffRadius, this),
@@ -1133,13 +1531,13 @@ namespace molsim
 
   MolSimConfigType::
   MolSimConfigType (::std::auto_ptr< SimulationParameters_type > SimulationParameters,
-                    ::std::auto_ptr< Cuboids_type > Cuboids,
                     ::std::auto_ptr< DomainSize_type > DomainSize,
                     const CutoffRadius_type& CutoffRadius,
                     ::std::auto_ptr< BoundaryConditions_type > BoundaryConditions)
   : ::xml_schema::type (),
     SimulationParameters_ (SimulationParameters, this),
-    Cuboids_ (Cuboids, this),
+    Particles_ (this),
+    Cuboids_ (this),
     Discs_ (this),
     DomainSize_ (DomainSize, this),
     CutoffRadius_ (CutoffRadius, this),
@@ -1153,6 +1551,7 @@ namespace molsim
                     ::xml_schema::container* c)
   : ::xml_schema::type (x, f, c),
     SimulationParameters_ (x.SimulationParameters_, f, this),
+    Particles_ (x.Particles_, f, this),
     Cuboids_ (x.Cuboids_, f, this),
     Discs_ (x.Discs_, f, this),
     DomainSize_ (x.DomainSize_, f, this),
@@ -1167,6 +1566,7 @@ namespace molsim
                     ::xml_schema::container* c)
   : ::xml_schema::type (e, f | ::xml_schema::flags::base, c),
     SimulationParameters_ (this),
+    Particles_ (this),
     Cuboids_ (this),
     Discs_ (this),
     DomainSize_ (this),
@@ -1204,6 +1604,20 @@ namespace molsim
         }
       }
 
+      // Particles
+      //
+      if (n.name () == "Particles" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        ::std::auto_ptr< Particles_type > r (
+          Particles_traits::create (i, f, this));
+
+        if (!this->Particles_)
+        {
+          this->Particles_.set (r);
+          continue;
+        }
+      }
+
       // Cuboids
       //
       if (n.name () == "Cuboids" && n.namespace_ () == "http://tum.de/molsim")
@@ -1211,7 +1625,7 @@ namespace molsim
         ::std::auto_ptr< Cuboids_type > r (
           Cuboids_traits::create (i, f, this));
 
-        if (!Cuboids_.present ())
+        if (!this->Cuboids_)
         {
           this->Cuboids_.set (r);
           continue;
@@ -1281,13 +1695,6 @@ namespace molsim
         "http://tum.de/molsim");
     }
 
-    if (!Cuboids_.present ())
-    {
-      throw ::xsd::cxx::tree::expected_element< char > (
-        "Cuboids",
-        "http://tum.de/molsim");
-    }
-
     if (!DomainSize_.present ())
     {
       throw ::xsd::cxx::tree::expected_element< char > (
@@ -1324,6 +1731,7 @@ namespace molsim
     {
       static_cast< ::xml_schema::type& > (*this) = x;
       this->SimulationParameters_ = x.SimulationParameters_;
+      this->Particles_ = x.Particles_;
       this->Cuboids_ = x.Cuboids_;
       this->Discs_ = x.Discs_;
       this->DomainSize_ = x.DomainSize_;
@@ -1346,6 +1754,7 @@ namespace molsim
   SimulationParametersType (const EndTime_type& EndTime,
                             const DeltaT_type& DeltaT)
   : ::xml_schema::type (),
+    StartTime_ (this),
     EndTime_ (EndTime, this),
     DeltaT_ (DeltaT, this),
     GravitationalConstant_ (this),
@@ -1359,6 +1768,7 @@ namespace molsim
                             ::xml_schema::flags f,
                             ::xml_schema::container* c)
   : ::xml_schema::type (x, f, c),
+    StartTime_ (x.StartTime_, f, this),
     EndTime_ (x.EndTime_, f, this),
     DeltaT_ (x.DeltaT_, f, this),
     GravitationalConstant_ (x.GravitationalConstant_, f, this),
@@ -1372,6 +1782,7 @@ namespace molsim
                             ::xml_schema::flags f,
                             ::xml_schema::container* c)
   : ::xml_schema::type (e, f | ::xml_schema::flags::base, c),
+    StartTime_ (this),
     EndTime_ (this),
     DeltaT_ (this),
     GravitationalConstant_ (this),
@@ -1394,6 +1805,17 @@ namespace molsim
       const ::xercesc::DOMElement& i (p.cur_element ());
       const ::xsd::cxx::xml::qualified_name< char > n (
         ::xsd::cxx::xml::dom::name< char > (i));
+
+      // StartTime
+      //
+      if (n.name () == "StartTime" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!this->StartTime_)
+        {
+          this->StartTime_.set (StartTime_traits::create (i, f, this));
+          continue;
+        }
+      }
 
       // EndTime
       //
@@ -1484,6 +1906,7 @@ namespace molsim
     if (this != &x)
     {
       static_cast< ::xml_schema::type& > (*this) = x;
+      this->StartTime_ = x.StartTime_;
       this->EndTime_ = x.EndTime_;
       this->DeltaT_ = x.DeltaT_;
       this->GravitationalConstant_ = x.GravitationalConstant_;
@@ -2891,6 +3314,545 @@ namespace molsim
   ~DiscListType ()
   {
   }
+
+  // ParticleType
+  //
+
+  ParticleType::
+  ParticleType (const Type_type& Type,
+                const Mass_type& Mass,
+                const X_type& X,
+                const Y_type& Y,
+                const Z_type& Z,
+                const Vx_type& Vx,
+                const Vy_type& Vy,
+                const Vz_type& Vz,
+                const Fx_type& Fx,
+                const Fy_type& Fy,
+                const Fz_type& Fz,
+                const OldFx_type& OldFx,
+                const OldFy_type& OldFy,
+                const OldFz_type& OldFz,
+                const State_type& State,
+                const Sigma_type& Sigma,
+                const Epsilon_type& Epsilon)
+  : ::xml_schema::type (),
+    Type_ (Type, this),
+    Mass_ (Mass, this),
+    X_ (X, this),
+    Y_ (Y, this),
+    Z_ (Z, this),
+    Vx_ (Vx, this),
+    Vy_ (Vy, this),
+    Vz_ (Vz, this),
+    Fx_ (Fx, this),
+    Fy_ (Fy, this),
+    Fz_ (Fz, this),
+    OldFx_ (OldFx, this),
+    OldFy_ (OldFy, this),
+    OldFz_ (OldFz, this),
+    State_ (State, this),
+    Sigma_ (Sigma, this),
+    Epsilon_ (Epsilon, this)
+  {
+  }
+
+  ParticleType::
+  ParticleType (const ParticleType& x,
+                ::xml_schema::flags f,
+                ::xml_schema::container* c)
+  : ::xml_schema::type (x, f, c),
+    Type_ (x.Type_, f, this),
+    Mass_ (x.Mass_, f, this),
+    X_ (x.X_, f, this),
+    Y_ (x.Y_, f, this),
+    Z_ (x.Z_, f, this),
+    Vx_ (x.Vx_, f, this),
+    Vy_ (x.Vy_, f, this),
+    Vz_ (x.Vz_, f, this),
+    Fx_ (x.Fx_, f, this),
+    Fy_ (x.Fy_, f, this),
+    Fz_ (x.Fz_, f, this),
+    OldFx_ (x.OldFx_, f, this),
+    OldFy_ (x.OldFy_, f, this),
+    OldFz_ (x.OldFz_, f, this),
+    State_ (x.State_, f, this),
+    Sigma_ (x.Sigma_, f, this),
+    Epsilon_ (x.Epsilon_, f, this)
+  {
+  }
+
+  ParticleType::
+  ParticleType (const ::xercesc::DOMElement& e,
+                ::xml_schema::flags f,
+                ::xml_schema::container* c)
+  : ::xml_schema::type (e, f | ::xml_schema::flags::base, c),
+    Type_ (this),
+    Mass_ (this),
+    X_ (this),
+    Y_ (this),
+    Z_ (this),
+    Vx_ (this),
+    Vy_ (this),
+    Vz_ (this),
+    Fx_ (this),
+    Fy_ (this),
+    Fz_ (this),
+    OldFx_ (this),
+    OldFy_ (this),
+    OldFz_ (this),
+    State_ (this),
+    Sigma_ (this),
+    Epsilon_ (this)
+  {
+    if ((f & ::xml_schema::flags::base) == 0)
+    {
+      ::xsd::cxx::xml::dom::parser< char > p (e, true, false, false);
+      this->parse (p, f);
+    }
+  }
+
+  void ParticleType::
+  parse (::xsd::cxx::xml::dom::parser< char >& p,
+         ::xml_schema::flags f)
+  {
+    for (; p.more_content (); p.next_content (false))
+    {
+      const ::xercesc::DOMElement& i (p.cur_element ());
+      const ::xsd::cxx::xml::qualified_name< char > n (
+        ::xsd::cxx::xml::dom::name< char > (i));
+
+      // Type
+      //
+      if (n.name () == "Type" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Type_.present ())
+        {
+          this->Type_.set (Type_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Mass
+      //
+      if (n.name () == "Mass" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Mass_.present ())
+        {
+          this->Mass_.set (Mass_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // X
+      //
+      if (n.name () == "X" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!X_.present ())
+        {
+          this->X_.set (X_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Y
+      //
+      if (n.name () == "Y" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Y_.present ())
+        {
+          this->Y_.set (Y_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Z
+      //
+      if (n.name () == "Z" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Z_.present ())
+        {
+          this->Z_.set (Z_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Vx
+      //
+      if (n.name () == "Vx" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Vx_.present ())
+        {
+          this->Vx_.set (Vx_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Vy
+      //
+      if (n.name () == "Vy" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Vy_.present ())
+        {
+          this->Vy_.set (Vy_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Vz
+      //
+      if (n.name () == "Vz" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Vz_.present ())
+        {
+          this->Vz_.set (Vz_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Fx
+      //
+      if (n.name () == "Fx" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Fx_.present ())
+        {
+          this->Fx_.set (Fx_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Fy
+      //
+      if (n.name () == "Fy" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Fy_.present ())
+        {
+          this->Fy_.set (Fy_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Fz
+      //
+      if (n.name () == "Fz" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Fz_.present ())
+        {
+          this->Fz_.set (Fz_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // OldFx
+      //
+      if (n.name () == "OldFx" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!OldFx_.present ())
+        {
+          this->OldFx_.set (OldFx_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // OldFy
+      //
+      if (n.name () == "OldFy" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!OldFy_.present ())
+        {
+          this->OldFy_.set (OldFy_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // OldFz
+      //
+      if (n.name () == "OldFz" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!OldFz_.present ())
+        {
+          this->OldFz_.set (OldFz_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // State
+      //
+      if (n.name () == "State" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!State_.present ())
+        {
+          this->State_.set (State_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Sigma
+      //
+      if (n.name () == "Sigma" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Sigma_.present ())
+        {
+          this->Sigma_.set (Sigma_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // Epsilon
+      //
+      if (n.name () == "Epsilon" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!Epsilon_.present ())
+        {
+          this->Epsilon_.set (Epsilon_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      break;
+    }
+
+    if (!Type_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Type",
+        "http://tum.de/molsim");
+    }
+
+    if (!Mass_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Mass",
+        "http://tum.de/molsim");
+    }
+
+    if (!X_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "X",
+        "http://tum.de/molsim");
+    }
+
+    if (!Y_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Y",
+        "http://tum.de/molsim");
+    }
+
+    if (!Z_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Z",
+        "http://tum.de/molsim");
+    }
+
+    if (!Vx_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Vx",
+        "http://tum.de/molsim");
+    }
+
+    if (!Vy_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Vy",
+        "http://tum.de/molsim");
+    }
+
+    if (!Vz_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Vz",
+        "http://tum.de/molsim");
+    }
+
+    if (!Fx_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Fx",
+        "http://tum.de/molsim");
+    }
+
+    if (!Fy_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Fy",
+        "http://tum.de/molsim");
+    }
+
+    if (!Fz_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Fz",
+        "http://tum.de/molsim");
+    }
+
+    if (!OldFx_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "OldFx",
+        "http://tum.de/molsim");
+    }
+
+    if (!OldFy_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "OldFy",
+        "http://tum.de/molsim");
+    }
+
+    if (!OldFz_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "OldFz",
+        "http://tum.de/molsim");
+    }
+
+    if (!State_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "State",
+        "http://tum.de/molsim");
+    }
+
+    if (!Sigma_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Sigma",
+        "http://tum.de/molsim");
+    }
+
+    if (!Epsilon_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_element< char > (
+        "Epsilon",
+        "http://tum.de/molsim");
+    }
+  }
+
+  ParticleType* ParticleType::
+  _clone (::xml_schema::flags f,
+          ::xml_schema::container* c) const
+  {
+    return new class ParticleType (*this, f, c);
+  }
+
+  ParticleType& ParticleType::
+  operator= (const ParticleType& x)
+  {
+    if (this != &x)
+    {
+      static_cast< ::xml_schema::type& > (*this) = x;
+      this->Type_ = x.Type_;
+      this->Mass_ = x.Mass_;
+      this->X_ = x.X_;
+      this->Y_ = x.Y_;
+      this->Z_ = x.Z_;
+      this->Vx_ = x.Vx_;
+      this->Vy_ = x.Vy_;
+      this->Vz_ = x.Vz_;
+      this->Fx_ = x.Fx_;
+      this->Fy_ = x.Fy_;
+      this->Fz_ = x.Fz_;
+      this->OldFx_ = x.OldFx_;
+      this->OldFy_ = x.OldFy_;
+      this->OldFz_ = x.OldFz_;
+      this->State_ = x.State_;
+      this->Sigma_ = x.Sigma_;
+      this->Epsilon_ = x.Epsilon_;
+    }
+
+    return *this;
+  }
+
+  ParticleType::
+  ~ParticleType ()
+  {
+  }
+
+  // ParticleListType
+  //
+
+  ParticleListType::
+  ParticleListType ()
+  : ::xml_schema::type (),
+    Particle_ (this)
+  {
+  }
+
+  ParticleListType::
+  ParticleListType (const ParticleListType& x,
+                    ::xml_schema::flags f,
+                    ::xml_schema::container* c)
+  : ::xml_schema::type (x, f, c),
+    Particle_ (x.Particle_, f, this)
+  {
+  }
+
+  ParticleListType::
+  ParticleListType (const ::xercesc::DOMElement& e,
+                    ::xml_schema::flags f,
+                    ::xml_schema::container* c)
+  : ::xml_schema::type (e, f | ::xml_schema::flags::base, c),
+    Particle_ (this)
+  {
+    if ((f & ::xml_schema::flags::base) == 0)
+    {
+      ::xsd::cxx::xml::dom::parser< char > p (e, true, false, false);
+      this->parse (p, f);
+    }
+  }
+
+  void ParticleListType::
+  parse (::xsd::cxx::xml::dom::parser< char >& p,
+         ::xml_schema::flags f)
+  {
+    for (; p.more_content (); p.next_content (false))
+    {
+      const ::xercesc::DOMElement& i (p.cur_element ());
+      const ::xsd::cxx::xml::qualified_name< char > n (
+        ::xsd::cxx::xml::dom::name< char > (i));
+
+      // Particle
+      //
+      if (n.name () == "Particle" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        ::std::auto_ptr< Particle_type > r (
+          Particle_traits::create (i, f, this));
+
+        this->Particle_.push_back (r);
+        continue;
+      }
+
+      break;
+    }
+  }
+
+  ParticleListType* ParticleListType::
+  _clone (::xml_schema::flags f,
+          ::xml_schema::container* c) const
+  {
+    return new class ParticleListType (*this, f, c);
+  }
+
+  ParticleListType& ParticleListType::
+  operator= (const ParticleListType& x)
+  {
+    if (this != &x)
+    {
+      static_cast< ::xml_schema::type& > (*this) = x;
+      this->Particle_ = x.Particle_;
+    }
+
+    return *this;
+  }
+
+  ParticleListType::
+  ~ParticleListType ()
+  {
+  }
 }
 
 #include <istream>
@@ -3337,8 +4299,22 @@ namespace molsim
       s << i.SimulationParameters ();
     }
 
+    // Particles
+    //
+    if (i.Particles ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Particles",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.Particles ();
+    }
+
     // Cuboids
     //
+    if (i.Cuboids ())
     {
       ::xercesc::DOMElement& s (
         ::xsd::cxx::xml::dom::create_element (
@@ -3346,7 +4322,7 @@ namespace molsim
           "http://tum.de/molsim",
           e));
 
-      s << i.Cuboids ();
+      s << *i.Cuboids ();
     }
 
     // Discs
@@ -3403,6 +4379,19 @@ namespace molsim
   operator<< (::xercesc::DOMElement& e, const SimulationParametersType& i)
   {
     e << static_cast< const ::xml_schema::type& > (i);
+
+    // StartTime
+    //
+    if (i.StartTime ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "StartTime",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(*i.StartTime ());
+    }
 
     // EndTime
     //
@@ -4003,6 +4992,237 @@ namespace molsim
       ::xercesc::DOMElement& s (
         ::xsd::cxx::xml::dom::create_element (
           "Disc",
+          "http://tum.de/molsim",
+          e));
+
+      s << *b;
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const ParticleType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // Type
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Type",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.Type ();
+    }
+
+    // Mass
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Mass",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Mass ());
+    }
+
+    // X
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "X",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.X ());
+    }
+
+    // Y
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Y",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Y ());
+    }
+
+    // Z
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Z",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Z ());
+    }
+
+    // Vx
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Vx",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Vx ());
+    }
+
+    // Vy
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Vy",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Vy ());
+    }
+
+    // Vz
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Vz",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Vz ());
+    }
+
+    // Fx
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Fx",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Fx ());
+    }
+
+    // Fy
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Fy",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Fy ());
+    }
+
+    // Fz
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Fz",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Fz ());
+    }
+
+    // OldFx
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "OldFx",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.OldFx ());
+    }
+
+    // OldFy
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "OldFy",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.OldFy ());
+    }
+
+    // OldFz
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "OldFz",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.OldFz ());
+    }
+
+    // State
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "State",
+          "http://tum.de/molsim",
+          e));
+
+      s << i.State ();
+    }
+
+    // Sigma
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Sigma",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Sigma ());
+    }
+
+    // Epsilon
+    //
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Epsilon",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(i.Epsilon ());
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const ParticleListType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // Particle
+    //
+    for (ParticleListType::Particle_const_iterator
+         b (i.Particle ().begin ()), n (i.Particle ().end ());
+         b != n; ++b)
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Particle",
           "http://tum.de/molsim",
           e));
 

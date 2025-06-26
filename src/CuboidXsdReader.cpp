@@ -4,6 +4,7 @@
 #include "CuboidGenerator.h"
 #include "DiscGenerator.hpp"
 #include "Thermostat.h"
+#include "LinkedCellContainer.h"
 
 #include <fstream>
 #include <stdexcept>
@@ -16,7 +17,8 @@ void CuboidXsdReader::readSimulationParametersFromXml(
     double& outCutoffRadius,
     std::map<std::string, std::string>& outBoundaryConditions,
     ThermostatConfig& outThermostat,
-    double& out_gravitational_constant
+    double& out_gravitational_constant,
+    double out_start_time
 ) {
     std::ifstream ifs(filename);
     if (!ifs.is_open()) {
@@ -32,6 +34,7 @@ void CuboidXsdReader::readSimulationParametersFromXml(
     outBoundaryConditions = reader.getBoundaryConditions();
     outThermostat        = reader.getThermostatConfig();
     out_gravitational_constant = reader.getGravitationalConstant();
+    out_start_time = reader.getStartTime();
 
 }
 
@@ -64,5 +67,10 @@ void CuboidXsdReader::readParticlesFromXml(
 
         DiscGenerator::generateDisc(container, center, d.radius,
                                     d.h, d.m, baseV, d.thermalVel, d.sigma, d.epsilon, d.type);
+    }
+
+    std::vector<Particle> particles = reader.getParticles();
+    for (const auto& p : particles) {
+        container.addParticle(p);
     }
 }

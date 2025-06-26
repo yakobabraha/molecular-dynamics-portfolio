@@ -258,6 +258,8 @@ namespace molsim
   class BoundaryConditionListType;
   class DiscType;
   class DiscListType;
+  class ParticleType;
+  class ParticleListType;
 }
 
 
@@ -296,19 +298,44 @@ namespace molsim
     void
     SimulationParameters (::std::auto_ptr< SimulationParameters_type > p);
 
+    // Particles
+    //
+    typedef ::molsim::ParticleListType Particles_type;
+    typedef ::xsd::cxx::tree::optional< Particles_type > Particles_optional;
+    typedef ::xsd::cxx::tree::traits< Particles_type, char > Particles_traits;
+
+    const Particles_optional&
+    Particles () const;
+
+    Particles_optional&
+    Particles ();
+
+    void
+    Particles (const Particles_type& x);
+
+    void
+    Particles (const Particles_optional& x);
+
+    void
+    Particles (::std::auto_ptr< Particles_type > p);
+
     // Cuboids
     //
     typedef ::molsim::CuboidListType Cuboids_type;
+    typedef ::xsd::cxx::tree::optional< Cuboids_type > Cuboids_optional;
     typedef ::xsd::cxx::tree::traits< Cuboids_type, char > Cuboids_traits;
 
-    const Cuboids_type&
+    const Cuboids_optional&
     Cuboids () const;
 
-    Cuboids_type&
+    Cuboids_optional&
     Cuboids ();
 
     void
     Cuboids (const Cuboids_type& x);
+
+    void
+    Cuboids (const Cuboids_optional& x);
 
     void
     Cuboids (::std::auto_ptr< Cuboids_type > p);
@@ -385,13 +412,11 @@ namespace molsim
     // Constructors.
     //
     MolSimConfigType (const SimulationParameters_type&,
-                      const Cuboids_type&,
                       const DomainSize_type&,
                       const CutoffRadius_type&,
                       const BoundaryConditions_type&);
 
     MolSimConfigType (::std::auto_ptr< SimulationParameters_type >,
-                      ::std::auto_ptr< Cuboids_type >,
                       ::std::auto_ptr< DomainSize_type >,
                       const CutoffRadius_type&,
                       ::std::auto_ptr< BoundaryConditions_type >);
@@ -423,7 +448,8 @@ namespace molsim
 
     protected:
     ::xsd::cxx::tree::one< SimulationParameters_type > SimulationParameters_;
-    ::xsd::cxx::tree::one< Cuboids_type > Cuboids_;
+    Particles_optional Particles_;
+    Cuboids_optional Cuboids_;
     Discs_optional Discs_;
     ::xsd::cxx::tree::one< DomainSize_type > DomainSize_;
     ::xsd::cxx::tree::one< CutoffRadius_type > CutoffRadius_;
@@ -433,6 +459,27 @@ namespace molsim
   class SimulationParametersType: public ::xml_schema::type
   {
     public:
+    // StartTime
+    //
+    typedef ::xml_schema::double_ StartTime_type;
+    typedef ::xsd::cxx::tree::optional< StartTime_type > StartTime_optional;
+    typedef ::xsd::cxx::tree::traits< StartTime_type, char, ::xsd::cxx::tree::schema_type::double_ > StartTime_traits;
+
+    const StartTime_optional&
+    StartTime () const;
+
+    StartTime_optional&
+    StartTime ();
+
+    void
+    StartTime (const StartTime_type& x);
+
+    void
+    StartTime (const StartTime_optional& x);
+
+    static StartTime_type
+    StartTime_default_value ();
+
     // EndTime
     //
     typedef ::xml_schema::double_ EndTime_type;
@@ -552,6 +599,7 @@ namespace molsim
            ::xml_schema::flags);
 
     protected:
+    StartTime_optional StartTime_;
     ::xsd::cxx::tree::one< EndTime_type > EndTime_;
     ::xsd::cxx::tree::one< DeltaT_type > DeltaT_;
     GravitationalConstant_optional GravitationalConstant_;
@@ -1500,6 +1548,365 @@ namespace molsim
     protected:
     Disc_sequence Disc_;
   };
+
+  class ParticleType: public ::xml_schema::type
+  {
+    public:
+    // Type
+    //
+    typedef ::xml_schema::int_ Type_type;
+    typedef ::xsd::cxx::tree::traits< Type_type, char > Type_traits;
+
+    const Type_type&
+    Type () const;
+
+    Type_type&
+    Type ();
+
+    void
+    Type (const Type_type& x);
+
+    // Mass
+    //
+    typedef ::xml_schema::double_ Mass_type;
+    typedef ::xsd::cxx::tree::traits< Mass_type, char, ::xsd::cxx::tree::schema_type::double_ > Mass_traits;
+
+    const Mass_type&
+    Mass () const;
+
+    Mass_type&
+    Mass ();
+
+    void
+    Mass (const Mass_type& x);
+
+    // X
+    //
+    typedef ::xml_schema::double_ X_type;
+    typedef ::xsd::cxx::tree::traits< X_type, char, ::xsd::cxx::tree::schema_type::double_ > X_traits;
+
+    const X_type&
+    X () const;
+
+    X_type&
+    X ();
+
+    void
+    X (const X_type& x);
+
+    // Y
+    //
+    typedef ::xml_schema::double_ Y_type;
+    typedef ::xsd::cxx::tree::traits< Y_type, char, ::xsd::cxx::tree::schema_type::double_ > Y_traits;
+
+    const Y_type&
+    Y () const;
+
+    Y_type&
+    Y ();
+
+    void
+    Y (const Y_type& x);
+
+    // Z
+    //
+    typedef ::xml_schema::double_ Z_type;
+    typedef ::xsd::cxx::tree::traits< Z_type, char, ::xsd::cxx::tree::schema_type::double_ > Z_traits;
+
+    const Z_type&
+    Z () const;
+
+    Z_type&
+    Z ();
+
+    void
+    Z (const Z_type& x);
+
+    // Vx
+    //
+    typedef ::xml_schema::double_ Vx_type;
+    typedef ::xsd::cxx::tree::traits< Vx_type, char, ::xsd::cxx::tree::schema_type::double_ > Vx_traits;
+
+    const Vx_type&
+    Vx () const;
+
+    Vx_type&
+    Vx ();
+
+    void
+    Vx (const Vx_type& x);
+
+    // Vy
+    //
+    typedef ::xml_schema::double_ Vy_type;
+    typedef ::xsd::cxx::tree::traits< Vy_type, char, ::xsd::cxx::tree::schema_type::double_ > Vy_traits;
+
+    const Vy_type&
+    Vy () const;
+
+    Vy_type&
+    Vy ();
+
+    void
+    Vy (const Vy_type& x);
+
+    // Vz
+    //
+    typedef ::xml_schema::double_ Vz_type;
+    typedef ::xsd::cxx::tree::traits< Vz_type, char, ::xsd::cxx::tree::schema_type::double_ > Vz_traits;
+
+    const Vz_type&
+    Vz () const;
+
+    Vz_type&
+    Vz ();
+
+    void
+    Vz (const Vz_type& x);
+
+    // Fx
+    //
+    typedef ::xml_schema::double_ Fx_type;
+    typedef ::xsd::cxx::tree::traits< Fx_type, char, ::xsd::cxx::tree::schema_type::double_ > Fx_traits;
+
+    const Fx_type&
+    Fx () const;
+
+    Fx_type&
+    Fx ();
+
+    void
+    Fx (const Fx_type& x);
+
+    // Fy
+    //
+    typedef ::xml_schema::double_ Fy_type;
+    typedef ::xsd::cxx::tree::traits< Fy_type, char, ::xsd::cxx::tree::schema_type::double_ > Fy_traits;
+
+    const Fy_type&
+    Fy () const;
+
+    Fy_type&
+    Fy ();
+
+    void
+    Fy (const Fy_type& x);
+
+    // Fz
+    //
+    typedef ::xml_schema::double_ Fz_type;
+    typedef ::xsd::cxx::tree::traits< Fz_type, char, ::xsd::cxx::tree::schema_type::double_ > Fz_traits;
+
+    const Fz_type&
+    Fz () const;
+
+    Fz_type&
+    Fz ();
+
+    void
+    Fz (const Fz_type& x);
+
+    // OldFx
+    //
+    typedef ::xml_schema::double_ OldFx_type;
+    typedef ::xsd::cxx::tree::traits< OldFx_type, char, ::xsd::cxx::tree::schema_type::double_ > OldFx_traits;
+
+    const OldFx_type&
+    OldFx () const;
+
+    OldFx_type&
+    OldFx ();
+
+    void
+    OldFx (const OldFx_type& x);
+
+    // OldFy
+    //
+    typedef ::xml_schema::double_ OldFy_type;
+    typedef ::xsd::cxx::tree::traits< OldFy_type, char, ::xsd::cxx::tree::schema_type::double_ > OldFy_traits;
+
+    const OldFy_type&
+    OldFy () const;
+
+    OldFy_type&
+    OldFy ();
+
+    void
+    OldFy (const OldFy_type& x);
+
+    // OldFz
+    //
+    typedef ::xml_schema::double_ OldFz_type;
+    typedef ::xsd::cxx::tree::traits< OldFz_type, char, ::xsd::cxx::tree::schema_type::double_ > OldFz_traits;
+
+    const OldFz_type&
+    OldFz () const;
+
+    OldFz_type&
+    OldFz ();
+
+    void
+    OldFz (const OldFz_type& x);
+
+    // State
+    //
+    typedef ::xml_schema::int_ State_type;
+    typedef ::xsd::cxx::tree::traits< State_type, char > State_traits;
+
+    const State_type&
+    State () const;
+
+    State_type&
+    State ();
+
+    void
+    State (const State_type& x);
+
+    // Sigma
+    //
+    typedef ::xml_schema::double_ Sigma_type;
+    typedef ::xsd::cxx::tree::traits< Sigma_type, char, ::xsd::cxx::tree::schema_type::double_ > Sigma_traits;
+
+    const Sigma_type&
+    Sigma () const;
+
+    Sigma_type&
+    Sigma ();
+
+    void
+    Sigma (const Sigma_type& x);
+
+    // Epsilon
+    //
+    typedef ::xml_schema::double_ Epsilon_type;
+    typedef ::xsd::cxx::tree::traits< Epsilon_type, char, ::xsd::cxx::tree::schema_type::double_ > Epsilon_traits;
+
+    const Epsilon_type&
+    Epsilon () const;
+
+    Epsilon_type&
+    Epsilon ();
+
+    void
+    Epsilon (const Epsilon_type& x);
+
+    // Constructors.
+    //
+    ParticleType (const Type_type&,
+                  const Mass_type&,
+                  const X_type&,
+                  const Y_type&,
+                  const Z_type&,
+                  const Vx_type&,
+                  const Vy_type&,
+                  const Vz_type&,
+                  const Fx_type&,
+                  const Fy_type&,
+                  const Fz_type&,
+                  const OldFx_type&,
+                  const OldFy_type&,
+                  const OldFz_type&,
+                  const State_type&,
+                  const Sigma_type&,
+                  const Epsilon_type&);
+
+    ParticleType (const ::xercesc::DOMElement& e,
+                  ::xml_schema::flags f = 0,
+                  ::xml_schema::container* c = 0);
+
+    ParticleType (const ParticleType& x,
+                  ::xml_schema::flags f = 0,
+                  ::xml_schema::container* c = 0);
+
+    virtual ParticleType*
+    _clone (::xml_schema::flags f = 0,
+            ::xml_schema::container* c = 0) const;
+
+    ParticleType&
+    operator= (const ParticleType& x);
+
+    virtual 
+    ~ParticleType ();
+
+    // Implementation.
+    //
+    protected:
+    void
+    parse (::xsd::cxx::xml::dom::parser< char >&,
+           ::xml_schema::flags);
+
+    protected:
+    ::xsd::cxx::tree::one< Type_type > Type_;
+    ::xsd::cxx::tree::one< Mass_type > Mass_;
+    ::xsd::cxx::tree::one< X_type > X_;
+    ::xsd::cxx::tree::one< Y_type > Y_;
+    ::xsd::cxx::tree::one< Z_type > Z_;
+    ::xsd::cxx::tree::one< Vx_type > Vx_;
+    ::xsd::cxx::tree::one< Vy_type > Vy_;
+    ::xsd::cxx::tree::one< Vz_type > Vz_;
+    ::xsd::cxx::tree::one< Fx_type > Fx_;
+    ::xsd::cxx::tree::one< Fy_type > Fy_;
+    ::xsd::cxx::tree::one< Fz_type > Fz_;
+    ::xsd::cxx::tree::one< OldFx_type > OldFx_;
+    ::xsd::cxx::tree::one< OldFy_type > OldFy_;
+    ::xsd::cxx::tree::one< OldFz_type > OldFz_;
+    ::xsd::cxx::tree::one< State_type > State_;
+    ::xsd::cxx::tree::one< Sigma_type > Sigma_;
+    ::xsd::cxx::tree::one< Epsilon_type > Epsilon_;
+  };
+
+  class ParticleListType: public ::xml_schema::type
+  {
+    public:
+    // Particle
+    //
+    typedef ::molsim::ParticleType Particle_type;
+    typedef ::xsd::cxx::tree::sequence< Particle_type > Particle_sequence;
+    typedef Particle_sequence::iterator Particle_iterator;
+    typedef Particle_sequence::const_iterator Particle_const_iterator;
+    typedef ::xsd::cxx::tree::traits< Particle_type, char > Particle_traits;
+
+    const Particle_sequence&
+    Particle () const;
+
+    Particle_sequence&
+    Particle ();
+
+    void
+    Particle (const Particle_sequence& s);
+
+    // Constructors.
+    //
+    ParticleListType ();
+
+    ParticleListType (const ::xercesc::DOMElement& e,
+                      ::xml_schema::flags f = 0,
+                      ::xml_schema::container* c = 0);
+
+    ParticleListType (const ParticleListType& x,
+                      ::xml_schema::flags f = 0,
+                      ::xml_schema::container* c = 0);
+
+    virtual ParticleListType*
+    _clone (::xml_schema::flags f = 0,
+            ::xml_schema::container* c = 0) const;
+
+    ParticleListType&
+    operator= (const ParticleListType& x);
+
+    virtual 
+    ~ParticleListType ();
+
+    // Implementation.
+    //
+    protected:
+    void
+    parse (::xsd::cxx::xml::dom::parser< char >&,
+           ::xml_schema::flags);
+
+    protected:
+    Particle_sequence Particle_;
+  };
 }
 
 #include <iosfwd>
@@ -1711,6 +2118,12 @@ namespace molsim
 
   void
   operator<< (::xercesc::DOMElement&, const DiscListType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const ParticleType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const ParticleListType&);
 }
 
 #include <xsd/cxx/post.hxx>
