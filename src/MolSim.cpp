@@ -7,7 +7,7 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-#include <iostream>
+
 #include <chrono>
 
 #include "LinkedCellContainer.h"
@@ -113,6 +113,8 @@ int main(int argc, char *argsv[]) {
 
     auto sim_start = std::chrono::high_resolution_clock::now();
 
+    size_t total_particle_updates = 0;
+
     while (current_time < end_time) {
         calculateX();
         container->updateContainer(left_bc, right_bc, bottom_bc, top_bc);
@@ -122,6 +124,13 @@ int main(int argc, char *argsv[]) {
         std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
         force->computeForces(*container);
 
+        size_t updated_this_step = 0;
+        container->forEachParticle([&](const Particle &p) {
+            if (p.getState() == 0) {  // assuming 0 = real particle
+                updated_this_step++;
+            }
+        });
+        total_particle_updates += updated_this_step;
 
 
         //calculate and apply velocities
@@ -133,7 +142,7 @@ int main(int argc, char *argsv[]) {
             std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
             writer->writeOutput(*container, iteration);
         }
-        if (iteration % 10000 == 0)
+        if (output_enabled && iteration % 10000 == 0)
         {
             std::string filename = "Checkpoint_" + std::to_string(iteration) + ".xml";
             CheckpointWriter::writeCheckpointXML(
@@ -159,6 +168,9 @@ int main(int argc, char *argsv[]) {
     std::chrono::duration<double> elapsed = sim_end - sim_start;
 
     SPDLOG_INFO("Simulation runtime: {} seconds", elapsed.count());
+    double updates_per_second = total_particle_updates / elapsed.count();
+    SPDLOG_INFO("Total molecule updates: {}", total_particle_updates);
+    SPDLOG_INFO("Molecule updates per second: {}", updates_per_second);
     SPDLOG_INFO("Output {}. Terminating...", (output_enabled ? "enabled" : "disabled"));
     return 0;
 }
