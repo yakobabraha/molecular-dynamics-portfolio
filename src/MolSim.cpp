@@ -133,7 +133,7 @@ int main(int argc, char *argsv[]) {
             std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
             writer->writeOutput(*container, iteration);
         }
-        if (iteration % 10000 == 0)
+        if (iteration % 9999 == 0)
         {
             std::string filename = "Checkpoint_" + std::to_string(iteration) + ".xml";
             CheckpointWriter::writeCheckpointXML(

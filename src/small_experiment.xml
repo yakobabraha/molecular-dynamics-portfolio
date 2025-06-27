@@ -44,7 +44,7 @@
             <ThermalVel>0.0</ThermalVel>
             <Sigma>1.0</Sigma>
             <Epsilon>1.0</Epsilon>
-            <Type>0</Type>
+            <Type>1</Type>
         </Cuboid>
     </Cuboids>
 
