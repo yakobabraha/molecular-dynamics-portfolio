@@ -67,3 +67,12 @@ include(fetchGoogleTest)
 
 enable_testing()
 add_subdirectory(tests)
+
+# ───────────────────────────────────── Profiling with gprof with RelWithDebInfo
+if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+    message(STATUS "activating Profiling: Set -O3 and -pg for gprof")
+    foreach(tgt molsim_core MolSim)
+        target_compile_options(${tgt} PRIVATE -O3 -pg)
+        target_link_options(${tgt} PRIVATE -pg)
+    endforeach()
+endif()
