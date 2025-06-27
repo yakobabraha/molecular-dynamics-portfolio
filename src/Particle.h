@@ -70,34 +70,34 @@ public:
   virtual ~Particle();
 
   // removed const so particles are not read only anymore (relevant for calculations in MolSim)
-  std::array<double, 3> &getX();
+  inline std::array<double, 3> &getX();
 
-  std::array<double, 3> &getV();
+  inline std::array<double, 3> &getV();
 
-  std::array<double, 3> &getF();
+  inline std::array<double, 3> &getF();
 
-  std::array<double, 3> &getOldF();
+  inline std::array<double, 3> &getOldF();
 
 
-  double getSigma() const;
+  inline double getSigma() const;
 
-  double getEpsilon() const;
+  inline double getEpsilon() const;
 
-  const std::array<double, 3>& getX() const;
+  inline const std::array<double, 3>& getX() const;
 
-  const std::array<double, 3>& getV() const;
+  inline const std::array<double, 3>& getV() const;
 
-  const std::array<double, 3>& getF() const;
+  inline const std::array<double, 3>& getF() const;
 
-  const std::array<double, 3>& getOldF() const;
+  inline const std::array<double, 3>& getOldF() const;
 
-  double &getM();
+  inline double &getM();
 
-  double getM() const;
+  inline double getM() const;
 
-  int getType() const;
+  inline int getType() const;
 
-  int getState() const;
+  inline int getState() const;
 
   bool operator==(Particle &other);
 

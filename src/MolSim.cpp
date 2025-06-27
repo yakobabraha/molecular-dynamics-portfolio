@@ -115,14 +115,16 @@ int main(int argc, char *argsv[]) {
 
     size_t total_particle_updates = 0;
 
+    LennardJonesForceCalculator ljCalc;
+    GravitationalForceCalculator gCalc;
+
     while (current_time < end_time) {
         calculateX();
         container->updateContainer(left_bc, right_bc, bottom_bc, top_bc);
 
         //calculate and apply forces
-        GravitationalForceCalculator::applyUniformGravity(*container, {0.0, gravitational_constant, 0.0});
-        std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>();
-        force->computeForces(*container);
+        gCalc.applyUniformGravity(*container, {0.0, gravitational_constant, 0.0});
+        ljCalc.computeForces(*container);
 
         size_t updated_this_step = 0;
         container->forEachParticle([&](const Particle &p) {

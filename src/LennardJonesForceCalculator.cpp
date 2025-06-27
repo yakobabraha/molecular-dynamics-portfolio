@@ -1,58 +1,52 @@
-//
-// Created by niko on 22.05.2025.
-//
+// LennardJonesForceCalculator.cpp
+// Optimized: eliminated std::pow, precomputed constants
 
 #include "LennardJonesForceCalculator.h"
 #include <cmath>
 
 LennardJonesForceCalculator::LennardJonesForceCalculator() = default;
 
-
 void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
-
     container.forEachParticlePair([&](Particle& pi, Particle& pj) {
-        std::array<double, 3> r_ij{};
+        // Displacement and squared distance
+        double r_ij[3];
         double r_squared = 0.0;
-
-        // Compute displacement vector and squared distance
         for (int d = 0; d < 3; ++d) {
             r_ij[d] = pi.getX()[d] - pj.getX()[d];
             r_squared += r_ij[d] * r_ij[d];
         }
 
-        // Lorentz-Berthelot mixing rules
-        double sigma_i   = pi.getSigma();
-        double sigma_j   = pj.getSigma();
-        double epsilon_i = pi.getEpsilon();
-        double epsilon_j = pj.getEpsilon();
+        // Lorentz–Berthelot mixing rules
+        const double sigma_i = pi.getSigma();
+        const double sigma_j = pj.getSigma();
+        const double eps_i   = pi.getEpsilon();
+        const double eps_j   = pj.getEpsilon();
 
-        double sigma_ij   = 0.5 * (sigma_i + sigma_j);
-        double epsilon_ij = std::sqrt(epsilon_i * epsilon_j);
+        const double sigma_ij = 0.5 * (sigma_i + sigma_j);
+        const double eps_ij   = std::sqrt(eps_i * eps_j);
 
-        // Repulsive-only cutoff for ghost particles
-        const double repulsive_cutoff_squared = std::pow(2.0, 1.0 / 3.0) * sigma_ij * sigma_ij;
+        // Precompute sigma^2 and repulsive cutoff squared (2^(1/3) ~ 1.259921)
+        const double sigma2   = sigma_ij * sigma_ij;
+        const double rep_cut2 = 1.2599210498948732 * sigma2;
 
-        bool isGhostInteraction = (pi.getState() == 1 || pj.getState() == 1);
-        if (isGhostInteraction && r_squared >= repulsive_cutoff_squared) {
-            return; // Only repulsive interactions with ghost particles
-        }
+        // Ghost-particle cutoff check
+        bool isGhost = (pi.getState() == 1 || pj.getState() == 1);
+        if (isGhost && r_squared >= rep_cut2) return;
 
-        // Compute LJ force components using mixed parameters
-        double inv_r2  = 1.0 / r_squared;
-        double inv_r6  = std::pow(sigma_ij * sigma_ij * inv_r2, 3);
-        double inv_r12 = inv_r6 * inv_r6;
+        // Compute inverse distances
+        const double inv_r2   = 1.0 / r_squared;
+        const double x        = sigma2 * inv_r2;
+        const double inv_r6   = x * x * x;           // eliminated std::pow
+        const double inv_r12  = inv_r6 * inv_r6;
 
-        double scalar = 24.0 * epsilon_ij * inv_r2 * (2 * inv_r12 - inv_r6);
+        // LJ scalar factor
+        const double scalar   = 24.0 * eps_ij * inv_r2 * (2.0 * inv_r12 - inv_r6);
 
-        // Apply forces (Newton's third law), only to normal particles
+        // Apply forces (Newton's third law)
         for (int d = 0; d < 3; ++d) {
-            double force_component = scalar * r_ij[d];
-            if (pi.getState() != 1) {
-                pi.getF()[d] += force_component;
-            }
-            if (pj.getState() != 1) {
-                pj.getF()[d] -= force_component;
-            }
+            const double f_comp = scalar * r_ij[d];
+            if (pi.getState() != 1) pi.getF()[d] += f_comp;
+            if (pj.getState() != 1) pj.getF()[d] -= f_comp;
         }
     });
 }
