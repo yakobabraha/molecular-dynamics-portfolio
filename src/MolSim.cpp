@@ -66,6 +66,8 @@ int main(int argc, char *argsv[]) {
     double cutoff_radius, gravitational_constant, current_time;
     std::map<std::string, std::string> boundary_conditions;
 
+    current_time = 0.0;
+    delta_t = 0.0;
     ThermostatConfig thermostatConfig;                       // bleibt gültig
     VelocityScalingThermostat thermostat{thermostatConfig};
 
@@ -131,11 +133,22 @@ int main(int argc, char *argsv[]) {
             std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
             writer->writeOutput(*container, iteration);
         }
-        if (iteration % 1000 == 0)
+        if (iteration % 10000 == 0)
         {
             std::string filename = "Checkpoint_" + std::to_string(iteration) + ".xml";
-            CheckpointWriter::writeCheckpointXML(*container, current_time,
-                end_time, delta_t, filename);
+            CheckpointWriter::writeCheckpointXML(
+                    *container,
+                    current_time,
+                    end_time,
+                    delta_t,
+                    gravitational_constant,
+                    thermostatConfig,       // ← pass the ThermostatConfig you populated
+                    domain_size,
+                    cutoff_radius,
+                    boundary_conditions,
+                    filename
+            );
+
         }
 
         SPDLOG_TRACE("Iteration {} finished.", iteration);

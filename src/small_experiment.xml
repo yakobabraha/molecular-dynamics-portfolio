@@ -6,6 +6,7 @@
 
     <!-- Global simulation parameters -->
     <SimulationParameters>
+        <StartTime>0</StartTime>
         <EndTime>25.0</EndTime>
         <DeltaT>0.0005</DeltaT>
         <GravitationalConstant>-12.44</GravitationalConstant>
