@@ -102,7 +102,7 @@ int main(int argc, char *argsv[]) {
         SPDLOG_ERROR("Error parsing XML: {}", e.what());
         return 1;
     }
-
+    SPDLOG_INFO("Input parsed.");
     //Boundaries
     BoundaryCondition left_bc   = stringToBoundaryCondition(boundary_conditions["left"]);
     BoundaryCondition right_bc   = stringToBoundaryCondition(boundary_conditions["right"]);
@@ -169,7 +169,7 @@ int main(int argc, char *argsv[]) {
     auto sim_end = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double> elapsed = sim_end - sim_start;
 
-    SPDLOG_INFO("Simulation runtime: {} seconds", elapsed.count());
+    std::cout << "Simulation runtime: " << elapsed.count() << "seconds" << std::endl;
     double updates_per_second = total_particle_updates / elapsed.count();
     SPDLOG_INFO("Total molecule updates: {}", total_particle_updates);
     SPDLOG_INFO("Molecule updates per second: {}", updates_per_second);
