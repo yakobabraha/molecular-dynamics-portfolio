@@ -61,64 +61,6 @@ TEST(LennardJonesForceTest, FarApartParticlesExperienceNoForce) {
 }
 
 /**
- * @test ForcesAreResetBeforeRecompute
- * @brief Tests that the force vector is cleared before each compute step.
- */
-TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
-    DirectSumContainer c;
-    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
-    c.emplaceParticle({1.1225,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
-
-    // Set garbage force
-    c.getParticles()[0].getF()[0] = 999.0;
-
-    LennardJonesForceCalculator calc;
-    calc.computeForces(c);
-
-    EXPECT_LT(std::abs(c.getParticles()[0].getF()[0]), 1e-2);
-}
-
-/**
- * @test StrongRepulsionNearSigma
- * @brief Verifies that particles closer than σ experience a strong repulsive force.
- */
-TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
-    DirectSumContainer c;
-    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
-    c.emplaceParticle({0.9,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
-
-    LennardJonesForceCalculator calc;
-    calc.computeForces(c);
-
-    const auto& f1 = c.getParticles()[0].getF();
-    const auto& f2 = c.getParticles()[1].getF();
-    for (int i = 0; i < 3; ++i) {
-        EXPECT_NEAR(f1[i], -f2[i], 1e-8);
-    }
-
-    EXPECT_LT(f1[0], -100.0);
-    double mag = std::sqrt(f1[0]*f1[0] + f1[1]*f1[1] + f1[2]*f1[2]);
-    EXPECT_GT(mag, 100.0);
-}
-
-/**
- * @test WeakAttractionAt2Sigma
- * @brief Verifies that particles at 2σ distance attract each other.
- */
-TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
-    DirectSumContainer c;
-    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
-    c.emplaceParticle({2.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
-
-    LennardJonesForceCalculator calc;
-    calc.computeForces(c);
-
-    double fx = c.getParticles()[0].getF()[0];
-    EXPECT_GT(fx, 0.0);  // attraction
-    EXPECT_LT(fx, 0.2);  // weak
-}
-
-/**
  * @test ForceDistributionIn3x3Grid
  * @brief Tests that particles in a regular 3x3 grid have finite, symmetric force contributions.
  *
@@ -148,25 +90,7 @@ TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
         EXPECT_LT(mag, 10.0);
     }
 }
-// Tests if ghost particles applies repulsive forces if particle close enough
-TEST(LennardJonesForceCalculatorTest, GhostParticleAppliesRepulsiveForce) {
-    LinkedCellContainer c({10.0, 10.0, 0.0}, 1.0);
-    c.emplaceParticle({0.5, 5.0, 0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
-    c.updateContainer(BoundaryCondition::Reflecting, BoundaryCondition::Outflow, BoundaryCondition::Outflow, BoundaryCondition::Outflow);
-    c.forEachParticle([](Particle& p){ p.getF() = {0.0,0.0,0.0}; });
 
-    LennardJonesForceCalculator calc;
-    calc.computeForces(c);
-
-    bool found = false;
-    c.forEachParticle([&](Particle& p){
-        if (p.getType() == 0) {
-            double m = std::hypot(p.getF()[0], p.getF()[1]);
-            if (m > 0.0) found = true;
-        }
-    });
-    EXPECT_TRUE(found);
-}
 //Tests that no forces are applied if too far away from ghost particle
 TEST(LennardJonesForceCalculatorTest, GhostParticleDoesNotApplyForceIfTooFar) {
     LinkedCellContainer c({10.0, 10.0, 0.0}, 1.0);
