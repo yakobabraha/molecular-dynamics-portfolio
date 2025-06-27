@@ -50,7 +50,7 @@ public:
              << "              xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"\n"
              << "              xsi:schemaLocation=\"http://tum.de/molsim MolSimConfig.xsd\">\n\n";
 
-        // SimulationParameters + Thermostat
+
         file << "  <SimulationParameters>\n"
              << "    <StartTime>" << start_time << "</StartTime>\n"
              << "    <EndTime>"   << end_time   << "</EndTime>\n"
