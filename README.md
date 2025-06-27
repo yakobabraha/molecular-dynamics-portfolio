@@ -25,16 +25,19 @@ make
 ## Run Instructions
 After building the project, you can run the simulation using:
 ```bash
-./MolSim <config.xml> 
+cd src
+../build/MolSim <config.xml> 
 ```
 For example:
 ```bash
-./MolSim ../input/sample_config.xml 
+cd src
+../build/MolSim pipeline-example.xml 
 ```
 
 You can also run the simulation in benchmarking mode, which disables all VTK output using:
 ```bash
-./MolSim ../input/sample_config.xml --no-output
+cd src
+../build/MolSim pipeline-example.xml --no-output
 ```
 
 ## XML Input Format

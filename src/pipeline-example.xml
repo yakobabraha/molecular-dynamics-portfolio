@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MolSimConfig
+        xmlns="http://tum.de/molsim"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
+
+    <!-- Global simulation parameters -->
+    <SimulationParameters>
+        <StartTime>0</StartTime>
+        <EndTime>1.0</EndTime>
+        <DeltaT>0.0005</DeltaT>
+        <GravitationalConstant>-12.44</GravitationalConstant>
+        <NoOutput>false</NoOutput>
+        <Thermostat>
+            <Tinit>40.0</Tinit>
+            <BrownianInit>false</BrownianInit>
+            <Nthermostat>1000</Nthermostat>
+            <!-- no Target, no Gradual -->
+        </Thermostat>
+    </SimulationParameters>
+
+    <!-- Two liquids as simple “cuboids” of particles -->
+    <Cuboids>
+        <!-- Liquid 1 -->
+        <Cuboid>
+            <X>0.6</X><Y>2.0</Y><Z>0.0</Z>
+            <N1>2</N1><N2>2</N2><N3>1</N3>
+            <H>1.2</H>
+            <M>1.0</M>
+            <Vx>0.0</Vx><Vy>0.0</Vy><Vz>0.0</Vz>
+            <ThermalVel>0.0</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>0</Type>
+        </Cuboid>
+
+        <!-- Liquid 2 -->
+        <Cuboid>
+            <X>0.6</X><Y>19.0</Y><Z>0.0</Z>
+            <N1>1</N1><N2>1</N2><N3>1</N3>
+            <H>1.2</H>
+            <M>2.0</M>
+            <Vx>0.0</Vx><Vy>0.0</Vy><Vz>0.0</Vz>
+            <ThermalVel>0.0</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>1</Type>
+        </Cuboid>
+    </Cuboids>
+
+    <!-- 2D domain is 63 × 36 (Z thickness = 1) -->
+    <DomainSize>
+        <X>63.0</X><Y>36.0</Y><Z>1.0</Z>
+    </DomainSize>
+
+    <CutoffRadius>2.5</CutoffRadius>
+
+    <!-- simply periodic in X, reflective in Y -->
+    <BoundaryConditions>
+        <BoundaryCondition><Direction>left</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>right</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>bottom</Direction><Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>top</Direction><Type>reflecting</Type></BoundaryCondition>
+    </BoundaryConditions>
+</MolSimConfig>
