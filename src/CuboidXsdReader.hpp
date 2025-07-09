@@ -9,12 +9,17 @@
 class CuboidXsdReader {
 public:
     /// Reads all <Cuboid>…</Cuboid> entries, generates particles, and
-    /// also returns the end_time and delta_t from the XML.
+    /// reads global simulation parameters from the XML configuration.
     ///
-    /// @param container   your ParticleContainer to fill
-    /// @param filename    path to the .xml file
-    /// @param outEndTime  will be set to the <EndTime> value
-    /// @param outDeltaT   will be set to the <DeltaT> value
+    /// @param filename                 Path to the .xml file.
+    /// @param outEndTime               Will be set to the <EndTime> value.
+    /// @param outDeltaT                Will be set to the <DeltaT> value.
+    /// @param outDomainSize            Will be set to the <DomainSize> values (x, y, z).
+    /// @param outCutoffRadius          Will be set to the <CutoffRadius> value.
+    /// @param outBoundaryConditions    Will be filled with boundary condition settings (e.g., {"x": "periodic"}).
+    /// @param outThermostat            Will be filled with optional thermostat settings if specified.
+    /// @param out_gravitational_constant Will be set to the gravitational constant if specified (0.0 otherwise).
+    /// @param start_time               Simulation start time (used as input to initialize the thermostat, if needed).
     static void readSimulationParametersFromXml(
             const std::string& filename,
             double& outEndTime, double& outDeltaT,

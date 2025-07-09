@@ -72,7 +72,17 @@ size_t LinkedCellContainer::getParticleNum() const
 }
 
 /**
- * @brief move Particles to their right cell & delete outflow cells or update ghost cells
+ * @brief Updates the container by reassigning particles to their correct cells and handling boundaries.
+ *
+ * This method performs three key tasks in order:
+ * 1. Moves all particles to their correct cells based on their current positions.
+ * 2. Deletes outdated halo (ghost) particles from previous time steps.
+ * 3. Creates new ghost particles based on the specified boundary conditions, enabling correct force computation near domain edges.
+ *
+ * @param left_bc   Boundary condition on the left (x-) side.
+ * @param right_bc  Boundary condition on the right (x+) side.
+ * @param bottom_bc Boundary condition on the bottom (y-) side.
+ * @param top_bc    Boundary condition on the top (y+) side.
  */
 void LinkedCellContainer::updateContainer(BoundaryCondition left_bc, BoundaryCondition right_bc,
         BoundaryCondition bottom_bc, BoundaryCondition top_bc)

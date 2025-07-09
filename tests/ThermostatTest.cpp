@@ -49,7 +49,7 @@ TEST(VelocityScalingThermostat, BrownianKickSetsCorrectTemperature)
     });
 
     double T_meas = (2.0/3.0) * (E_tot / N) / kB;
-    EXPECT_NEAR(T_meas, T_init, 1e-2)   << "BrownianKick temperature mismatch";
+    EXPECT_NEAR(T_meas, T_init, 1e-4)   << "BrownianKick temperature mismatch";
 }
 
 // --- Test 2: Sofortige Skalierung (kein Gradual) auf Ziel-Temperatur
@@ -121,4 +121,96 @@ TEST(VelocityScalingThermostat, GradualScheduling)
     double T_meas = (2.0/3.0) * (E_tot / N) / kB;
 
     EXPECT_NEAR(T_meas, T_expected, 2e-2);
+}
+
+TEST(VelocityScalingThermostat, GradualCoolingToTarget) {
+    const int    N        = 1000;
+    const double mass     = 1.0;
+    const double T_init   = 4.0;
+    const double T_target = 1.0;
+    const double delta_T  = 0.5;
+
+    double v_mag = std::sqrt(3*kB*T_init/mass);
+    PC c {};
+    fillContainer(c, N, mass, {v_mag, 0, 0});
+
+    ThermostatConfig cfg;
+    cfg.T_init    = T_init;
+    cfg.T_target  = T_target;
+    cfg.gradual   = true;
+    cfg.dT_max    = delta_T;
+    cfg.n_step    = 1;
+
+    VelocityScalingThermostat th(cfg);
+
+    for (int step = 0; step < 6; ++step)
+        th(c, step);  // apply for 6 steps: 4.0 → 1.0 (exactly)
+
+    double E_tot = 0.0;
+    c.forEachParticle([&](Particle& p){
+        const auto& v = p.getV();
+        E_tot += 0.5 * p.getM() * (v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
+    });
+
+    double T_meas = (2.0/3.0) * (E_tot / N) / kB;
+    EXPECT_NEAR(T_meas, T_target, 1e-3);
+}
+
+TEST(VelocityScalingThermostat, HoldsTargetTemperatureAfterReaching) {
+    const int    N        = 1000;
+    const double mass     = 1.0;
+    const double T_target = 2.0;
+
+    double v_mag = std::sqrt(3*kB*T_target/mass);
+    PC c {};
+    fillContainer(c, N, mass, {v_mag, 0, 0});
+
+    ThermostatConfig cfg;
+    cfg.T_init    = T_target;
+    cfg.T_target  = T_target;
+    cfg.gradual   = true;
+    cfg.dT_max    = 0.1;
+    cfg.n_step    = 1;
+
+    VelocityScalingThermostat th(cfg);
+
+    for (int step = 0; step < 10; ++step)
+        th(c, step);
+
+    double E_tot = 0.0;
+    c.forEachParticle([&](Particle& p){
+        const auto& v = p.getV();
+        E_tot += 0.5 * p.getM() * (v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
+    });
+
+    double T_meas = (2.0/3.0) * (E_tot / N) / kB;
+    EXPECT_NEAR(T_meas, T_target, 1e-4);
+}
+
+TEST(VelocityScalingThermostat, BrownianKickWithMixedMasses) {
+    const int    N_light = 1000;
+    const int    N_heavy = 1000;
+    const double m1 = 1.0;
+    const double m2 = 4.0;
+    const double T_init = 2.0;
+
+    ThermostatConfig cfg;
+    cfg.T_init       = T_init;
+    cfg.brownianInit = true;
+
+    PC c {};
+    fillContainer(c, N_light, m1, {0, 0, 0});
+    fillContainer(c, N_heavy, m2, {0, 0, 0});
+
+    VelocityScalingThermostat th(cfg);
+    th.brownianKick(c);
+
+    double E_tot = 0.0;
+    c.forEachParticle([&](Particle& p) {
+        const auto& v = p.getV();
+        E_tot += 0.5 * p.getM() * (v[0]*v[0] + v[1]*v[1] + v[2]*v[2]);
+    });
+
+    double T_meas = (2.0 / 3.0) * (E_tot / (N_light + N_heavy)) / kB;
+    EXPECT_NEAR(T_meas, T_init, 1e-4);
 }

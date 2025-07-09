@@ -48,8 +48,9 @@ public:
      */
     static void applyUniformGravity(ParticleContainer& container, const std::array<double, 3>& g_vector) {
         container.forEachParticle([&g_vector](Particle& p) {
+            auto &F = p.getF();
             for (int i = 0; i < 3; ++i) {
-                p.getF()[i] += p.getM() * g_vector[i];
+                F[i] += p.getM() * g_vector[i];
             }
         });
     }

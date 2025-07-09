@@ -34,7 +34,7 @@ void CuboidGenerator::generateCuboid(ParticleContainer& container,
                 std::array<double, 3> v = {
                         baseVelocity[0] + thermal[0],
                         baseVelocity[1] + thermal[1],
-                        baseVelocity[2]
+                        baseVelocity[2] + thermal[2],
                 };
 
                 // Insert particle
