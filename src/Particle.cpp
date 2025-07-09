@@ -98,3 +98,30 @@ std::ostream &operator<<(std::ostream &stream, Particle &p) {
   stream << p.toString();
   return stream;
 }
+
+void Particle::addNeighbor(Particle* p) {
+  neighbors.push_back(p);
+}
+
+const std::vector<Particle*>& Particle::getNeighbors() const {
+  return neighbors;
+}
+
+std::vector<Particle*>& Particle::getNeighbors() {
+  return neighbors;
+}
+
+void Particle::clearNeighbors() {
+  neighbors.clear();
+}
+
+
+bool Particle::isDiagonalNeighbor(const Particle& other) const {
+  int differing_axes = 0;
+  for (int d = 0; d < 3; ++d) {
+    if (std::abs(x[d] - other.getX()[d]) > 1e-6)  // numerical threshold
+      ++differing_axes;
+  }
+  return differing_axes >= 2;
+}
+

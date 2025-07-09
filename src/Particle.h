@@ -8,6 +8,7 @@
 #pragma once
 
 #include <array>
+#include <vector>
 #include <string>
 
 class Particle {
@@ -32,6 +33,11 @@ private:
    * Force which was effective on this particle
    */
   std::array<double, 3> old_f;
+
+ /**
+  * Neighbors of the particle
+  */
+ std::vector<Particle*> neighbors;
 
   /**
    * Mass of this particle
@@ -102,6 +108,16 @@ public:
   bool operator==(Particle &other);
 
   std::string toString() const;
+
+ void addNeighbor(Particle* p);
+
+ const std::vector<Particle*>& getNeighbors() const;
+
+ std::vector<Particle*>& getNeighbors();
+
+ void clearNeighbors();
+
+ bool isDiagonalNeighbor(const Particle& other) const;
 };
 
 std::ostream &operator<<(std::ostream &stream, Particle &p);

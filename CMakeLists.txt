@@ -34,7 +34,9 @@ file(GLOB_RECURSE SRC_ALL CONFIGURE_DEPENDS
 list(FILTER SRC_ALL EXCLUDE REGEX ".*/main\\.cpp$|.*/MolSim\\.cpp$")
 
 # ─────────────────────────────────────  Kernbibliothek (einmal übersetzen)
-add_library(molsim_core STATIC ${SRC_ALL})
+add_library(molsim_core STATIC ${SRC_ALL}
+        src/HarmonicForceCalculator.h
+        src/HarmonicForceCalculator.cpp)
 target_compile_features(molsim_core PUBLIC cxx_std_17)
 
 target_include_directories(molsim_core
