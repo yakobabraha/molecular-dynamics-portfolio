@@ -13,7 +13,7 @@
         <NoOutput>false</NoOutput>
         <Thermostat>
             <Tinit>40.0</Tinit>
-            <BrownianInit>false</BrownianInit>
+            <BrownianInit>true</BrownianInit>
             <Nthermostat>1000</Nthermostat>
             <!-- no Target, no Gradual -->
         </Thermostat>
@@ -24,7 +24,7 @@
         <!-- Liquid 1 -->
         <Cuboid>
             <X>0.6</X><Y>2.0</Y><Z>0.0</Z>
-            <N1>20</N1><N2>10</N2><N3>1</N3>
+            <N1>50</N1><N2>14</N2><N3>1</N3>
             <H>1.2</H>
             <M>1.0</M>
             <Vx>0.0</Vx><Vy>0.0</Vy><Vz>0.0</Vz>
@@ -37,12 +37,12 @@
         <!-- Liquid 2 -->
         <Cuboid>
             <X>0.6</X><Y>19.0</Y><Z>0.0</Z>
-            <N1>20</N1><N2>10</N2><N3>1</N3>
+            <N1>50</N1><N2>14</N2><N3>1</N3>
             <H>1.2</H>
             <M>2.0</M>
             <Vx>0.0</Vx><Vy>0.0</Vy><Vz>0.0</Vz>
             <ThermalVel>0.0</ThermalVel>
-            <Sigma>1.0</Sigma>
+            <Sigma>0.9412</Sigma>
             <Epsilon>1.0</Epsilon>
             <Type>1</Type>
         </Cuboid>
