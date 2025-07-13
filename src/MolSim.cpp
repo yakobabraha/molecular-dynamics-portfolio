@@ -48,27 +48,24 @@ int main(int argc, char *argsv[]) {
     setupLogger();
     SPDLOG_INFO("Hello from MolSim for PSE!");
 
-    if (argc < 2 || argc > 3) {
+    if (argc != 2) {
         SPDLOG_ERROR("Invalid arguments.");
-        SPDLOG_INFO("Usage: ./MolSim <config.xml> [--no-output]");
+        SPDLOG_INFO("Usage: ./MolSim <config.xml>");
         return 1;
     }
 
     const std::string xmlFile = argsv[1];
-    bool output_enabled = true;
-    if (argc == 3 && std::string(argsv[2]) == "--no-output") {
-        output_enabled = false;
-        SPDLOG_INFO("[Benchmark Mode] VTK output disabled.");
-    }
+
 
     // Simulation parameters from XML
+    bool no_output;
     std::array<double, 3> domain_size;
     double cutoff_radius, gravitational_constant, current_time;
     std::map<std::string, std::string> boundary_conditions;
 
     current_time = 0.0;
     delta_t = 0.0;
-    ThermostatConfig thermostatConfig;                       // bleibt gültig
+    ThermostatConfig thermostatConfig;
     VelocityScalingThermostat thermostat{thermostatConfig};
 
     try {
@@ -86,7 +83,8 @@ int main(int argc, char *argsv[]) {
             boundary_conditions,
             thermostatConfig,
             gravitational_constant,
-            current_time
+            current_time,
+            no_output
         );
 
 
@@ -103,6 +101,11 @@ int main(int argc, char *argsv[]) {
         return 1;
     }
     SPDLOG_INFO("Input parsed.");
+
+    if (no_output) {
+        SPDLOG_INFO("[Benchmark Mode] VTK output disabled.");
+    }
+
     //Boundaries
     BoundaryCondition left_bc   = stringToBoundaryCondition(boundary_conditions["left"]);
     BoundaryCondition right_bc   = stringToBoundaryCondition(boundary_conditions["right"]);
@@ -140,11 +143,11 @@ int main(int argc, char *argsv[]) {
         thermostat(*container, iteration);
 
         iteration++;
-        if (output_enabled && iteration % 30 == 0) {
+        if (!no_output && iteration % 30 == 0) {
             std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
             writer->writeOutput(*container, iteration);
         }
-        if (output_enabled && iteration % 10000 == 0)
+        if (!no_output && iteration % 10000 == 0)
         {
             std::string filename = "Checkpoint_" + std::to_string(iteration) + ".xml";
             CheckpointWriter::writeCheckpointXML(
@@ -173,7 +176,7 @@ int main(int argc, char *argsv[]) {
     double updates_per_second = total_particle_updates / elapsed.count();
     SPDLOG_INFO("Total molecule updates: {}", total_particle_updates);
     SPDLOG_INFO("Molecule updates per second: {}", updates_per_second);
-    SPDLOG_INFO("Output {}. Terminating...", (output_enabled ? "enabled" : "disabled"));
+    SPDLOG_INFO("Output {}. Terminating...", (no_output ? "disabled" : "enabled"));
     return 0;
 }
 

@@ -18,7 +18,8 @@ void CuboidXsdReader::readSimulationParametersFromXml(
     std::map<std::string, std::string>& outBoundaryConditions,
     ThermostatConfig& outThermostat,
     double& out_gravitational_constant,
-    double out_start_time
+    double out_start_time,
+    bool no_output
 ) {
     std::ifstream ifs(filename);
     if (!ifs.is_open()) {
@@ -35,6 +36,7 @@ void CuboidXsdReader::readSimulationParametersFromXml(
     outThermostat        = reader.getThermostatConfig();
     out_gravitational_constant = reader.getGravitationalConstant();
     out_start_time = reader.getStartTime();
+    no_output = reader.getNoOutput();
 
 }
 

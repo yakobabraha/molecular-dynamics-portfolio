@@ -20,6 +20,7 @@ public:
     /// @param outThermostat            Will be filled with optional thermostat settings if specified.
     /// @param out_gravitational_constant Will be set to the gravitational constant if specified (0.0 otherwise).
     /// @param start_time               Simulation start time (used as input to initialize the thermostat, if needed).
+    /// @param no_output                Determines wether vtk output will be active during the simulation
     static void readSimulationParametersFromXml(
             const std::string& filename,
             double& outEndTime, double& outDeltaT,
@@ -28,7 +29,8 @@ public:
             std::map<std::string,std::string>& outBoundaryConditions,
             ThermostatConfig& outThermostat,
             double& out_gravitational_constant,
-            double start_time
+            double start_time,
+            bool no_output
     );
 
     static void readParticlesFromXml(
