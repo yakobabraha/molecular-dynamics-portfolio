@@ -22,23 +22,24 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
         const double sigma_ij = 0.5 * (sigma_i + sigma_j);
         const double eps_ij   = std::sqrt(eps_i * eps_j);
 
-        // Precompute sigma² and repulsive-only cutoff: 2^(1/3) * sigma²
+        // Precompute sigma^2 and repulsive cutoff squared (2^(1/3) ~ 1.259921)
         const double sigma2   = sigma_ij * sigma_ij;
         const double rep_cut2 = 1.2599210498948732 * sigma2;
 
-        // Apply only within cutoff — also for real particles!
-        if (r_squared >= rep_cut2) return;
+        // Ghost-particle cutoff check
+        bool isGhost = (pi.getState() == 1 || pj.getState() == 1);
+        if (isGhost && r_squared >= rep_cut2) return;
 
         // Compute inverse distances
         const double inv_r2   = 1.0 / r_squared;
         const double x        = sigma2 * inv_r2;
-        const double inv_r6   = x * x * x;
+        const double inv_r6   = x * x * x;           // eliminated std::pow
         const double inv_r12  = inv_r6 * inv_r6;
 
-        // Repulsive-only Lennard-Jones force (no attraction)
-        const double scalar = 48.0 * eps_ij * inv_r2 * inv_r12;
+        // LJ scalar factor
+        const double scalar   = 24.0 * eps_ij * inv_r2 * (2.0 * inv_r12 - inv_r6);
 
-        // Apply Newton's 3rd law
+        // Apply forces (Newton's third law)
         for (int d = 0; d < 3; ++d) {
             const double f_comp = scalar * r_ij[d];
             if (pi.getState() != 1) pi.getF()[d] += f_comp;
