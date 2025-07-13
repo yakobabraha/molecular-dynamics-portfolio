@@ -156,7 +156,7 @@ int main(int argc, char *argsv[]) {
                     end_time,
                     delta_t,
                     gravitational_constant,
-                    thermostatConfig,       // ← pass the ThermostatConfig you populated
+                    thermostatConfig,
                     domain_size,
                     cutoff_radius,
                     boundary_conditions,
@@ -188,7 +188,7 @@ void calculateX() {
   container->forEachParticle([](Particle &p)
   {
     if (p.getState() == 1) {
-      return; //dont bother with ghost particles
+      return;
     }
     for (int i = 0; i < 3; i++) {
       p.getX()[i] += p.getV()[i] * delta_t +  delta_t * delta_t * 0.5 * p.getF()[i] / p.getM();
