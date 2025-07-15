@@ -23,7 +23,7 @@ public:
     void addParticle(const Particle& p) override;
 
     /// @copydoc ParticleContainer::emplaceParticle
-    void emplaceParticle(std::array<double, 3> x, std::array<double, 3> v,
+    Particle& emplaceParticle(std::array<double, 3> x, std::array<double, 3> v,
                          double m, int type, double sigma, double epsilon, int state) override;
 
     /// @copydoc ParticleContainer::getParticleNum

@@ -40,6 +40,13 @@ public:
      */
     void computeForces(ParticleContainer& container) override;
 
+
+    /// @brief Repulsive‐only LJ truncated at 2^(1/6)·σ: for membrane self‐penetration prevention.
+    ///
+    /// Only the 1/r^12 term is used, and forces are applied for **all** particle pairs
+    /// whose separation r < 2^(1/6)·σ.
+    void computeRepulsiveForces(ParticleContainer& container);
+
 private:
     double epsilon = 1.0;  ///< Depth of the potential well (ε)
     double sigma = 1.0;    ///< Finite distance at which the potential is zero (σ)

@@ -58,10 +58,11 @@ void LinkedCellContainer::addParticle(const Particle& p) {
  * @brief emplace a particle in container
  * @return void
  */
-void LinkedCellContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon, int state) {
+Particle& LinkedCellContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon, int state) {
     const size_t index = getCellIndexForPosition(x);
     cells[index].emplace_back(x, v, m, sigma, epsilon, type, state);
     if (state == 0) num_particles++;
+    return cells[index].back();
 }
 /**
  * @return Number of Normal Particles

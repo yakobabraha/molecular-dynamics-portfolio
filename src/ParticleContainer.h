@@ -26,7 +26,7 @@ public:
     /// @param sigma Lennard-Jones parameter σ.
     /// @param epsilon Lennard-Jones parameter ε.
     /// @param state State of the particle (0 = normal, 1 = halo, etc.).
-    virtual void emplaceParticle(std::array<double, 3> x, std::array<double, 3> v,
+    virtual Particle& emplaceParticle(std::array<double, 3> x, std::array<double, 3> v,
                                  double m, int type, double sigma, double epsilon, int state) = 0;
 
     /// @brief Get the number of particles currently stored.

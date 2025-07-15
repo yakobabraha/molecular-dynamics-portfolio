@@ -21,6 +21,9 @@ public:
     /// @param out_gravitational_constant Will be set to the gravitational constant if specified (0.0 otherwise).
     /// @param start_time               Simulation start time (used as input to initialize the thermostat, if needed).
     /// @param no_output                Determines wether vtk output will be active during the simulation
+    /// @param apply_membrane_forces    Determnies wether Harmonic Force Potential is applied
+    /// @param k                        Harmonic Force Parameter
+    /// @param r0                       Harmonic Force Parameter
     static void readSimulationParametersFromXml(
             const std::string& filename,
             double& outEndTime, double& outDeltaT,
@@ -30,13 +33,16 @@ public:
             ThermostatConfig& outThermostat,
             double& out_gravitational_constant,
             double start_time,
-            bool no_output
+            bool no_output,
+            bool apply_membrane_forces,
+            int k,
+            double r0
     );
 
     static void readParticlesFromXml(
-        ParticleContainer& container,
-        const std::string& filename,
-        const std::array<double, 3>& domainSize
+            ParticleContainer& container,
+            const std::string& filename,
+            const std::array<double, 3>& domainSize
     );
 
 };

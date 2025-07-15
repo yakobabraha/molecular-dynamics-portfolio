@@ -47,3 +47,38 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
         }
     });
 }
+
+void LennardJonesForceCalculator::computeRepulsiveForces(ParticleContainer& container) {
+    container.forEachParticlePair([&](Particle& pi, Particle& pj) {
+        // 1) Compute squared distance
+        double r2 = 0.0;
+        double dx[3];
+        for (int d = 0; d < 3; ++d) {
+            dx[d] = pi.getX()[d] - pj.getX()[d];
+            r2  += dx[d]*dx[d];
+        }
+
+        // 2) Mixing rules
+        double sigma_ij = 0.5 * (pi.getSigma() + pj.getSigma());
+        double eps_ij   = std::sqrt(pi.getEpsilon() * pj.getEpsilon());
+
+        // 3) Repulsive cutoff squared: (2^(1/6)*σ)^2 == 2^(1/3)*σ^2
+        double sigma2   = sigma_ij * sigma_ij;
+        double rc2      = 1.2599210498948732 * sigma2;  // ≈2^(1/3)*σ²
+        if (r2 >= rc2) return;  // no force beyond cutoff
+
+        // 4) Repulsive‐only force magnitude: derivative of (σ/r)^12
+        double inv_r2  = 1.0 / r2;
+        double inv_r6  = (sigma2 * inv_r2);
+        inv_r6  = inv_r6 * inv_r6 * inv_r6;   // (σ²/r²)^3 = (σ/r)^6
+        double inv_r12 = inv_r6 * inv_r6;           // (σ/r)^12
+        double scalar  = 48.0 * eps_ij * inv_r2 * inv_r12;  //  d/dr of (σ/r)^12
+
+        // 5) Apply forces (Newton’s 3rd law)
+        for (int d = 0; d < 3; ++d) {
+            double f = scalar * dx[d];
+            pi.getF()[d] += f;
+            pj.getF()[d] -= f;
+        }
+    });
+}

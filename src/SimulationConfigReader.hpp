@@ -17,12 +17,13 @@ struct Cuboid {
     double sigma;
     double epsilon;
     int type;
+    bool isMembrane = false;
 };
 
 struct Disc {
     double centerX;
     double centerY;
-    int radius;               // in number of particles (not units)
+    int radius;
     double h;
     double m;
     double vx;
@@ -47,6 +48,7 @@ public:
     double             getEndTime()  const;  // <EndTime>
     double             getDeltaT()   const;  // <DeltaT>
     bool               getNoOutput() const;  // <NoOutput> or false if absent
+    bool               getApplyMembraneForces() const;
 
 
     std::array<double, 3> getDomainSize() const;
@@ -66,6 +68,10 @@ public:
 
     /// Returns the optional simulation start time (0.0 if not present)
     double getStartTime() const;
+
+    double getr0() const;
+
+    int getk() const;
 
 private:
     // Underlying root pointer (auto_ptr or unique_ptr depending on XSD version)

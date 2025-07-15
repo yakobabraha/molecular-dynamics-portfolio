@@ -58,7 +58,7 @@ target_compile_options(molsim_core PRIVATE
 
 # ─────────────────────────────────────  Executable
 add_executable(MolSim src/MolSim.cpp src/MolSimConfig.cxx src/outputWriter/vtk-unstructured.cpp
-        src/GravitationalForceCalculator.h)       # dein eigentliches main()
+        src/GravitationalForceCalculator.h src/MembraneGenerator.cpp)       # dein eigentliches main()
 target_link_libraries(MolSim PRIVATE molsim_core)
 
 # ─────────────────────────────────────  Abhängige Dritt­pakete (lokale cmake-Module)

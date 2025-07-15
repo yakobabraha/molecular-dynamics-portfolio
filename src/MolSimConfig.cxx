@@ -379,6 +379,96 @@ namespace molsim
     this->Thermostat_.set (x);
   }
 
+  const SimulationParametersType::ApplyMembraneForces_optional& SimulationParametersType::
+  ApplyMembraneForces () const
+  {
+    return this->ApplyMembraneForces_;
+  }
+
+  SimulationParametersType::ApplyMembraneForces_optional& SimulationParametersType::
+  ApplyMembraneForces ()
+  {
+    return this->ApplyMembraneForces_;
+  }
+
+  void SimulationParametersType::
+  ApplyMembraneForces (const ApplyMembraneForces_type& x)
+  {
+    this->ApplyMembraneForces_.set (x);
+  }
+
+  void SimulationParametersType::
+  ApplyMembraneForces (const ApplyMembraneForces_optional& x)
+  {
+    this->ApplyMembraneForces_ = x;
+  }
+
+  SimulationParametersType::ApplyMembraneForces_type SimulationParametersType::
+  ApplyMembraneForces_default_value ()
+  {
+    return ApplyMembraneForces_type (false);
+  }
+
+  const SimulationParametersType::r0_optional& SimulationParametersType::
+  r0 () const
+  {
+    return this->r0_;
+  }
+
+  SimulationParametersType::r0_optional& SimulationParametersType::
+  r0 ()
+  {
+    return this->r0_;
+  }
+
+  void SimulationParametersType::
+  r0 (const r0_type& x)
+  {
+    this->r0_.set (x);
+  }
+
+  void SimulationParametersType::
+  r0 (const r0_optional& x)
+  {
+    this->r0_ = x;
+  }
+
+  SimulationParametersType::r0_type SimulationParametersType::
+  r0_default_value ()
+  {
+    return r0_type (0.0);
+  }
+
+  const SimulationParametersType::k_optional& SimulationParametersType::
+  k () const
+  {
+    return this->k_;
+  }
+
+  SimulationParametersType::k_optional& SimulationParametersType::
+  k ()
+  {
+    return this->k_;
+  }
+
+  void SimulationParametersType::
+  k (const k_type& x)
+  {
+    this->k_.set (x);
+  }
+
+  void SimulationParametersType::
+  k (const k_optional& x)
+  {
+    this->k_ = x;
+  }
+
+  SimulationParametersType::k_type SimulationParametersType::
+  k_default_value ()
+  {
+    return k_type (0);
+  }
+
 
   // ThermostatType
   // 
@@ -851,6 +941,36 @@ namespace molsim
   Type (const Type_type& x)
   {
     this->Type_.set (x);
+  }
+
+  const CuboidType::IsMembrane_optional& CuboidType::
+  IsMembrane () const
+  {
+    return this->IsMembrane_;
+  }
+
+  CuboidType::IsMembrane_optional& CuboidType::
+  IsMembrane ()
+  {
+    return this->IsMembrane_;
+  }
+
+  void CuboidType::
+  IsMembrane (const IsMembrane_type& x)
+  {
+    this->IsMembrane_.set (x);
+  }
+
+  void CuboidType::
+  IsMembrane (const IsMembrane_optional& x)
+  {
+    this->IsMembrane_ = x;
+  }
+
+  CuboidType::IsMembrane_type CuboidType::
+  IsMembrane_default_value ()
+  {
+    return IsMembrane_type (false);
   }
 
 
@@ -1759,7 +1879,10 @@ namespace molsim
     DeltaT_ (DeltaT, this),
     GravitationalConstant_ (this),
     NoOutput_ (this),
-    Thermostat_ (this)
+    Thermostat_ (this),
+    ApplyMembraneForces_ (this),
+    r0_ (this),
+    k_ (this)
   {
   }
 
@@ -1773,7 +1896,10 @@ namespace molsim
     DeltaT_ (x.DeltaT_, f, this),
     GravitationalConstant_ (x.GravitationalConstant_, f, this),
     NoOutput_ (x.NoOutput_, f, this),
-    Thermostat_ (x.Thermostat_, f, this)
+    Thermostat_ (x.Thermostat_, f, this),
+    ApplyMembraneForces_ (x.ApplyMembraneForces_, f, this),
+    r0_ (x.r0_, f, this),
+    k_ (x.k_, f, this)
   {
   }
 
@@ -1787,7 +1913,10 @@ namespace molsim
     DeltaT_ (this),
     GravitationalConstant_ (this),
     NoOutput_ (this),
-    Thermostat_ (this)
+    Thermostat_ (this),
+    ApplyMembraneForces_ (this),
+    r0_ (this),
+    k_ (this)
   {
     if ((f & ::xml_schema::flags::base) == 0)
     {
@@ -1875,6 +2004,39 @@ namespace molsim
         }
       }
 
+      // ApplyMembraneForces
+      //
+      if (n.name () == "ApplyMembraneForces" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!this->ApplyMembraneForces_)
+        {
+          this->ApplyMembraneForces_.set (ApplyMembraneForces_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // r0
+      //
+      if (n.name () == "r0" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!this->r0_)
+        {
+          this->r0_.set (r0_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // k
+      //
+      if (n.name () == "k" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!this->k_)
+        {
+          this->k_.set (k_traits::create (i, f, this));
+          continue;
+        }
+      }
+
       break;
     }
 
@@ -1912,6 +2074,9 @@ namespace molsim
       this->GravitationalConstant_ = x.GravitationalConstant_;
       this->NoOutput_ = x.NoOutput_;
       this->Thermostat_ = x.Thermostat_;
+      this->ApplyMembraneForces_ = x.ApplyMembraneForces_;
+      this->r0_ = x.r0_;
+      this->k_ = x.k_;
     }
 
     return *this;
@@ -2255,7 +2420,8 @@ namespace molsim
     ThermalVel_ (ThermalVel, this),
     Sigma_ (Sigma, this),
     Epsilon_ (Epsilon, this),
-    Type_ (Type, this)
+    Type_ (Type, this),
+    IsMembrane_ (this)
   {
   }
 
@@ -2278,7 +2444,8 @@ namespace molsim
     ThermalVel_ (x.ThermalVel_, f, this),
     Sigma_ (x.Sigma_, f, this),
     Epsilon_ (x.Epsilon_, f, this),
-    Type_ (x.Type_, f, this)
+    Type_ (x.Type_, f, this),
+    IsMembrane_ (x.IsMembrane_, f, this)
   {
   }
 
@@ -2301,7 +2468,8 @@ namespace molsim
     ThermalVel_ (this),
     Sigma_ (this),
     Epsilon_ (this),
-    Type_ (this)
+    Type_ (this),
+    IsMembrane_ (this)
   {
     if ((f & ::xml_schema::flags::base) == 0)
     {
@@ -2485,6 +2653,17 @@ namespace molsim
         }
       }
 
+      // IsMembrane
+      //
+      if (n.name () == "IsMembrane" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!this->IsMembrane_)
+        {
+          this->IsMembrane_.set (IsMembrane_traits::create (i, f, this));
+          continue;
+        }
+      }
+
       break;
     }
 
@@ -2622,6 +2801,7 @@ namespace molsim
       this->Sigma_ = x.Sigma_;
       this->Epsilon_ = x.Epsilon_;
       this->Type_ = x.Type_;
+      this->IsMembrane_ = x.IsMembrane_;
     }
 
     return *this;
@@ -4455,6 +4635,45 @@ namespace molsim
 
       s << *i.Thermostat ();
     }
+
+    // ApplyMembraneForces
+    //
+    if (i.ApplyMembraneForces ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "ApplyMembraneForces",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.ApplyMembraneForces ();
+    }
+
+    // r0
+    //
+    if (i.r0 ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "r0",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(*i.r0 ());
+    }
+
+    // k
+    //
+    if (i.k ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "k",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.k ();
+    }
   }
 
   void
@@ -4765,6 +4984,19 @@ namespace molsim
           e));
 
       s << i.Type ();
+    }
+
+    // IsMembrane
+    //
+    if (i.IsMembrane ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "IsMembrane",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.IsMembrane ();
     }
   }
 

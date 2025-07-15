@@ -72,6 +72,9 @@ std::vector<Cuboid> SimulationConfigReader::getCuboids() const {
 
     const molsim::CuboidListType& list = _root->Cuboids().get();
 
+
+
+
     for (const molsim::CuboidType& ct : list.Cuboid()) {
         Cuboid c;
         c.originX    = ct.X();
@@ -89,6 +92,7 @@ std::vector<Cuboid> SimulationConfigReader::getCuboids() const {
         c.sigma      = ct.Sigma();
         c.epsilon    = ct.Epsilon();
         c.type = ct.Type();
+        c.isMembrane = ct.IsMembrane().present() ? ct.IsMembrane().get() : false;
         out.push_back(c);
     }
     return out;
@@ -199,3 +203,28 @@ double SimulationConfigReader::getStartTime() const {
     // default="0" in XSD also means if omitted, semantic zero:
     return 0.0;
 }
+
+bool SimulationConfigReader::getApplyMembraneForces() const {
+    const auto& sp = _root->SimulationParameters();
+    if (sp.ApplyMembraneForces().present()) {
+        return sp.ApplyMembraneForces().get();
+    }
+    return false;  // Default = false
+}
+
+double SimulationConfigReader::getr0() const {
+    const auto& sp = _root->SimulationParameters();
+    if (sp.r0().present()) {
+        return sp.r0().get();
+    }
+    return 0.0;
+}
+
+int SimulationConfigReader::getk() const {
+    const auto& sp = _root->SimulationParameters();
+    if (sp.k().present()) {
+        return sp.k().get();
+    }
+    return 0;
+}
+

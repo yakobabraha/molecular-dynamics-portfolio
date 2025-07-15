@@ -568,6 +568,69 @@ namespace molsim
     void
     Thermostat (::std::auto_ptr< Thermostat_type > p);
 
+    // ApplyMembraneForces
+    //
+    typedef ::xml_schema::boolean ApplyMembraneForces_type;
+    typedef ::xsd::cxx::tree::optional< ApplyMembraneForces_type > ApplyMembraneForces_optional;
+    typedef ::xsd::cxx::tree::traits< ApplyMembraneForces_type, char > ApplyMembraneForces_traits;
+
+    const ApplyMembraneForces_optional&
+    ApplyMembraneForces () const;
+
+    ApplyMembraneForces_optional&
+    ApplyMembraneForces ();
+
+    void
+    ApplyMembraneForces (const ApplyMembraneForces_type& x);
+
+    void
+    ApplyMembraneForces (const ApplyMembraneForces_optional& x);
+
+    static ApplyMembraneForces_type
+    ApplyMembraneForces_default_value ();
+
+    // r0
+    //
+    typedef ::xml_schema::double_ r0_type;
+    typedef ::xsd::cxx::tree::optional< r0_type > r0_optional;
+    typedef ::xsd::cxx::tree::traits< r0_type, char, ::xsd::cxx::tree::schema_type::double_ > r0_traits;
+
+    const r0_optional&
+    r0 () const;
+
+    r0_optional&
+    r0 ();
+
+    void
+    r0 (const r0_type& x);
+
+    void
+    r0 (const r0_optional& x);
+
+    static r0_type
+    r0_default_value ();
+
+    // k
+    //
+    typedef ::xml_schema::int_ k_type;
+    typedef ::xsd::cxx::tree::optional< k_type > k_optional;
+    typedef ::xsd::cxx::tree::traits< k_type, char > k_traits;
+
+    const k_optional&
+    k () const;
+
+    k_optional&
+    k ();
+
+    void
+    k (const k_type& x);
+
+    void
+    k (const k_optional& x);
+
+    static k_type
+    k_default_value ();
+
     // Constructors.
     //
     SimulationParametersType (const EndTime_type&,
@@ -605,6 +668,9 @@ namespace molsim
     GravitationalConstant_optional GravitationalConstant_;
     NoOutput_optional NoOutput_;
     Thermostat_optional Thermostat_;
+    ApplyMembraneForces_optional ApplyMembraneForces_;
+    r0_optional r0_;
+    k_optional k_;
   };
 
   class ThermostatType: public ::xml_schema::type
@@ -1047,6 +1113,27 @@ namespace molsim
     void
     Type (const Type_type& x);
 
+    // IsMembrane
+    //
+    typedef ::xml_schema::boolean IsMembrane_type;
+    typedef ::xsd::cxx::tree::optional< IsMembrane_type > IsMembrane_optional;
+    typedef ::xsd::cxx::tree::traits< IsMembrane_type, char > IsMembrane_traits;
+
+    const IsMembrane_optional&
+    IsMembrane () const;
+
+    IsMembrane_optional&
+    IsMembrane ();
+
+    void
+    IsMembrane (const IsMembrane_type& x);
+
+    void
+    IsMembrane (const IsMembrane_optional& x);
+
+    static IsMembrane_type
+    IsMembrane_default_value ();
+
     // Constructors.
     //
     CuboidType (const X_type&,
@@ -1106,6 +1193,7 @@ namespace molsim
     ::xsd::cxx::tree::one< Sigma_type > Sigma_;
     ::xsd::cxx::tree::one< Epsilon_type > Epsilon_;
     ::xsd::cxx::tree::one< Type_type > Type_;
+    IsMembrane_optional IsMembrane_;
   };
 
   class CuboidListType: public ::xml_schema::type

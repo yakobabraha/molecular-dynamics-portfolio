@@ -13,6 +13,7 @@
 #include "LinkedCellContainer.h"
 #include "BoundaryCondition.h"
 #include "CheckpointWriter.h"
+#include "HarmonicForceCalculator.h"
 
 /**** forward declaration of the calculation functions ****/
 
@@ -58,9 +59,10 @@ int main(int argc, char *argsv[]) {
 
 
     // Simulation parameters from XML
-    bool no_output;
+    int k;
+    bool no_output, apply_membrane_forces;
     std::array<double, 3> domain_size;
-    double cutoff_radius, gravitational_constant, current_time;
+    double cutoff_radius, gravitational_constant, current_time, r0;
     std::map<std::string, std::string> boundary_conditions;
 
     current_time = 0.0;
@@ -84,7 +86,10 @@ int main(int argc, char *argsv[]) {
             thermostatConfig,
             gravitational_constant,
             current_time,
-            no_output
+            no_output,
+            apply_membrane_forces,
+            k,
+            r0
         );
 
 
@@ -120,6 +125,7 @@ int main(int argc, char *argsv[]) {
 
     LennardJonesForceCalculator ljCalc;
     GravitationalForceCalculator gCalc;
+    HarmonicForceCalculator hCalc(k, r0);
 
     while (current_time < end_time) {
         calculateX();
@@ -127,7 +133,15 @@ int main(int argc, char *argsv[]) {
 
         //calculate and apply forces
         gCalc.applyUniformGravity(*container, {0.0, gravitational_constant, 0.0});
-        ljCalc.computeForces(*container);
+        //membrane simulation
+        if(apply_membrane_forces) {
+            hCalc.computeForces(*container);
+            ljCalc.computeRepulsiveForces(*container);
+        } else {
+            //normal simulation
+            ljCalc.computeForces(*container);
+        }
+
 
         size_t updated_this_step = 0;
         container->forEachParticle([&](const Particle &p) {
