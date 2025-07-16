@@ -27,6 +27,7 @@ void MembraneGenerator::generateMembrane(ParticleContainer& container,
             std::array<double, 3> vel = maxwellBoltzmannDistributedVelocity(0.0, 3);  // No initial thermal motion
 
             Particle& p = container.emplaceParticle(pos, vel, mass, type, sigma, epsilon, 0);  // state = 0
+            p.setMembraneGridPosition(i, j);
             particleGrid[i][j] = &p;
         }
     }

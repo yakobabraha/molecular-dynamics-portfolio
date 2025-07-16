@@ -1,9 +1,8 @@
 // CuboidXsdReader.cpp
 #include "CuboidXsdReader.hpp"
-#include "SimulationConfigReader.hpp"
 #include "CuboidGenerator.h"
 #include "DiscGenerator.hpp"
-#include "Thermostat.h"
+#include "SimulationConfigReader.hpp"
 #include "MembraneGenerator.h"
 
 #include <fstream>
@@ -22,7 +21,8 @@ void CuboidXsdReader::readSimulationParametersFromXml(
         bool no_output,
         bool apply_membrane_forces,
         int k,
-        double r0
+        double r0,
+        PullConfig& out_pull_config
 ) {
     std::ifstream ifs(filename);
     if (!ifs.is_open()) {
@@ -114,4 +114,39 @@ void CuboidXsdReader::readParticlesFromXml(
         container.addParticle(p);
     }
 }
+
+std::vector<Particle*> CuboidXsdReader::selectPullTargets(
+        ParticleContainer& container,
+        const PullConfig& pullCfg
+) {
+    std::vector<Particle*> out;
+    if (!pullCfg.present) return out;
+
+    container.forEachParticle([&](Particle& p){
+        auto [i,j] = p.getMembraneGridPosition();
+        for (auto& node : pullCfg.nodes) {
+            if (i == node.first && j == node.second) {
+                out.push_back(&p);
+                break;
+            }
+        }
+    });
+    return out;
+}
+
+void CuboidXsdReader::applyPullForces(
+        const std::vector<Particle*>& targets,
+        const PullConfig& pullCfg,
+        size_t iteration
+) {
+    if (!pullCfg.present) return;
+    if (iteration < pullCfg.startStep || iteration >= pullCfg.endStep) return;
+
+    for (auto* p : targets) {
+        p->getF()[2] += pullCfg.forceZ;
+    }
+}
+
+
+
 

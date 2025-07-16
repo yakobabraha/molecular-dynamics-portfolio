@@ -62,6 +62,10 @@ private:
    */
   int state;
 
+    int membrane_i = -1;
+
+    int membrane_j = -1;
+
 public:
   explicit Particle(int type = 0, int state = 0);
 
@@ -108,6 +112,10 @@ public:
   bool operator==(Particle &other);
 
   std::string toString() const;
+
+  void setMembraneGridPosition(int i, int j);
+
+  std::pair<int, int> getMembraneGridPosition() const;
 
  void addNeighbor(Particle* p);
 

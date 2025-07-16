@@ -34,6 +34,16 @@ struct Disc {
     int type;
 };
 
+#ifndef pullconfigfake
+#define pullconfigfake
+struct PullConfig {
+    bool     present    = false;
+    double   forceZ     = 0.0;
+    long     startStep  = 0;
+    long     endStep    = 15000;
+    std::vector<std::pair<int,int>> nodes;  // (i,j) pairs
+};
+#endif
 
 
 /// Reads the MolSimConfig XML using XSD tree mapping.
@@ -53,6 +63,8 @@ public:
 
     std::array<double, 3> getDomainSize() const;
     double getCutoffRadius() const;
+
+    PullConfig getPullConfig() const;
 
     std::map<std::string, std::string> getBoundaryConditions() const;
     /// Get a vector of Cuboid structs—one per <Cuboid> element

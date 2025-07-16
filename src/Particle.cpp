@@ -99,6 +99,16 @@ std::ostream &operator<<(std::ostream &stream, Particle &p) {
   return stream;
 }
 
+void Particle::setMembraneGridPosition(int i, int j) {
+    membrane_i = i;
+    membrane_j = j;
+}
+
+std::pair<int,int> Particle::getMembraneGridPosition() const {
+    return {membrane_i, membrane_j};
+}
+
+
 void Particle::addNeighbor(Particle* p) {
   neighbors.push_back(p);
 }

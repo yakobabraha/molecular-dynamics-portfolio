@@ -469,6 +469,164 @@ namespace molsim
     return k_type (0);
   }
 
+  const SimulationParametersType::Pull_optional& SimulationParametersType::
+  Pull () const
+  {
+    return this->Pull_;
+  }
+
+  SimulationParametersType::Pull_optional& SimulationParametersType::
+  Pull ()
+  {
+    return this->Pull_;
+  }
+
+  void SimulationParametersType::
+  Pull (const Pull_type& x)
+  {
+    this->Pull_.set (x);
+  }
+
+  void SimulationParametersType::
+  Pull (const Pull_optional& x)
+  {
+    this->Pull_ = x;
+  }
+
+  void SimulationParametersType::
+  Pull (::std::auto_ptr< Pull_type > x)
+  {
+    this->Pull_.set (x);
+  }
+
+
+  // PullType
+  // 
+
+  const PullType::Particle_sequence& PullType::
+  Particle () const
+  {
+    return this->Particle_;
+  }
+
+  PullType::Particle_sequence& PullType::
+  Particle ()
+  {
+    return this->Particle_;
+  }
+
+  void PullType::
+  Particle (const Particle_sequence& s)
+  {
+    this->Particle_ = s;
+  }
+
+  const PullType::forceZ_type& PullType::
+  forceZ () const
+  {
+    return this->forceZ_.get ();
+  }
+
+  PullType::forceZ_type& PullType::
+  forceZ ()
+  {
+    return this->forceZ_.get ();
+  }
+
+  void PullType::
+  forceZ (const forceZ_type& x)
+  {
+    this->forceZ_.set (x);
+  }
+
+  const PullType::startStep_type& PullType::
+  startStep () const
+  {
+    return this->startStep_.get ();
+  }
+
+  PullType::startStep_type& PullType::
+  startStep ()
+  {
+    return this->startStep_.get ();
+  }
+
+  void PullType::
+  startStep (const startStep_type& x)
+  {
+    this->startStep_.set (x);
+  }
+
+  PullType::startStep_type PullType::
+  startStep_default_value ()
+  {
+    return startStep_type (0LL);
+  }
+
+  const PullType::endStep_type& PullType::
+  endStep () const
+  {
+    return this->endStep_.get ();
+  }
+
+  PullType::endStep_type& PullType::
+  endStep ()
+  {
+    return this->endStep_.get ();
+  }
+
+  void PullType::
+  endStep (const endStep_type& x)
+  {
+    this->endStep_.set (x);
+  }
+
+  PullType::endStep_type PullType::
+  endStep_default_value ()
+  {
+    return endStep_type (15000LL);
+  }
+
+
+  // PullParticleType
+  // 
+
+  const PullParticleType::i_type& PullParticleType::
+  i () const
+  {
+    return this->i_.get ();
+  }
+
+  PullParticleType::i_type& PullParticleType::
+  i ()
+  {
+    return this->i_.get ();
+  }
+
+  void PullParticleType::
+  i (const i_type& x)
+  {
+    this->i_.set (x);
+  }
+
+  const PullParticleType::j_type& PullParticleType::
+  j () const
+  {
+    return this->j_.get ();
+  }
+
+  PullParticleType::j_type& PullParticleType::
+  j ()
+  {
+    return this->j_.get ();
+  }
+
+  void PullParticleType::
+  j (const j_type& x)
+  {
+    this->j_.set (x);
+  }
+
 
   // ThermostatType
   // 
@@ -1882,7 +2040,8 @@ namespace molsim
     Thermostat_ (this),
     ApplyMembraneForces_ (this),
     r0_ (this),
-    k_ (this)
+    k_ (this),
+    Pull_ (this)
   {
   }
 
@@ -1899,7 +2058,8 @@ namespace molsim
     Thermostat_ (x.Thermostat_, f, this),
     ApplyMembraneForces_ (x.ApplyMembraneForces_, f, this),
     r0_ (x.r0_, f, this),
-    k_ (x.k_, f, this)
+    k_ (x.k_, f, this),
+    Pull_ (x.Pull_, f, this)
   {
   }
 
@@ -1916,7 +2076,8 @@ namespace molsim
     Thermostat_ (this),
     ApplyMembraneForces_ (this),
     r0_ (this),
-    k_ (this)
+    k_ (this),
+    Pull_ (this)
   {
     if ((f & ::xml_schema::flags::base) == 0)
     {
@@ -2037,6 +2198,20 @@ namespace molsim
         }
       }
 
+      // Pull
+      //
+      if (n.name () == "Pull" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        ::std::auto_ptr< Pull_type > r (
+          Pull_traits::create (i, f, this));
+
+        if (!this->Pull_)
+        {
+          this->Pull_.set (r);
+          continue;
+        }
+      }
+
       break;
     }
 
@@ -2077,6 +2252,7 @@ namespace molsim
       this->ApplyMembraneForces_ = x.ApplyMembraneForces_;
       this->r0_ = x.r0_;
       this->k_ = x.k_;
+      this->Pull_ = x.Pull_;
     }
 
     return *this;
@@ -2084,6 +2260,242 @@ namespace molsim
 
   SimulationParametersType::
   ~SimulationParametersType ()
+  {
+  }
+
+  // PullType
+  //
+
+  PullType::
+  PullType (const forceZ_type& forceZ)
+  : ::xml_schema::type (),
+    Particle_ (this),
+    forceZ_ (forceZ, this),
+    startStep_ (startStep_default_value (), this),
+    endStep_ (endStep_default_value (), this)
+  {
+  }
+
+  PullType::
+  PullType (const PullType& x,
+            ::xml_schema::flags f,
+            ::xml_schema::container* c)
+  : ::xml_schema::type (x, f, c),
+    Particle_ (x.Particle_, f, this),
+    forceZ_ (x.forceZ_, f, this),
+    startStep_ (x.startStep_, f, this),
+    endStep_ (x.endStep_, f, this)
+  {
+  }
+
+  PullType::
+  PullType (const ::xercesc::DOMElement& e,
+            ::xml_schema::flags f,
+            ::xml_schema::container* c)
+  : ::xml_schema::type (e, f | ::xml_schema::flags::base, c),
+    Particle_ (this),
+    forceZ_ (this),
+    startStep_ (this),
+    endStep_ (this)
+  {
+    if ((f & ::xml_schema::flags::base) == 0)
+    {
+      ::xsd::cxx::xml::dom::parser< char > p (e, true, false, true);
+      this->parse (p, f);
+    }
+  }
+
+  void PullType::
+  parse (::xsd::cxx::xml::dom::parser< char >& p,
+         ::xml_schema::flags f)
+  {
+    for (; p.more_content (); p.next_content (false))
+    {
+      const ::xercesc::DOMElement& i (p.cur_element ());
+      const ::xsd::cxx::xml::qualified_name< char > n (
+        ::xsd::cxx::xml::dom::name< char > (i));
+
+      // Particle
+      //
+      if (n.name () == "Particle" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        ::std::auto_ptr< Particle_type > r (
+          Particle_traits::create (i, f, this));
+
+        this->Particle_.push_back (r);
+        continue;
+      }
+
+      break;
+    }
+
+    while (p.more_attributes ())
+    {
+      const ::xercesc::DOMAttr& i (p.next_attribute ());
+      const ::xsd::cxx::xml::qualified_name< char > n (
+        ::xsd::cxx::xml::dom::name< char > (i));
+
+      if (n.name () == "forceZ" && n.namespace_ ().empty ())
+      {
+        this->forceZ_.set (forceZ_traits::create (i, f, this));
+        continue;
+      }
+
+      if (n.name () == "startStep" && n.namespace_ ().empty ())
+      {
+        this->startStep_.set (startStep_traits::create (i, f, this));
+        continue;
+      }
+
+      if (n.name () == "endStep" && n.namespace_ ().empty ())
+      {
+        this->endStep_.set (endStep_traits::create (i, f, this));
+        continue;
+      }
+    }
+
+    if (!forceZ_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_attribute< char > (
+        "forceZ",
+        "");
+    }
+
+    if (!startStep_.present ())
+    {
+      this->startStep_.set (startStep_default_value ());
+    }
+
+    if (!endStep_.present ())
+    {
+      this->endStep_.set (endStep_default_value ());
+    }
+  }
+
+  PullType* PullType::
+  _clone (::xml_schema::flags f,
+          ::xml_schema::container* c) const
+  {
+    return new class PullType (*this, f, c);
+  }
+
+  PullType& PullType::
+  operator= (const PullType& x)
+  {
+    if (this != &x)
+    {
+      static_cast< ::xml_schema::type& > (*this) = x;
+      this->Particle_ = x.Particle_;
+      this->forceZ_ = x.forceZ_;
+      this->startStep_ = x.startStep_;
+      this->endStep_ = x.endStep_;
+    }
+
+    return *this;
+  }
+
+  PullType::
+  ~PullType ()
+  {
+  }
+
+  // PullParticleType
+  //
+
+  PullParticleType::
+  PullParticleType (const i_type& i,
+                    const j_type& j)
+  : ::xml_schema::type (),
+    i_ (i, this),
+    j_ (j, this)
+  {
+  }
+
+  PullParticleType::
+  PullParticleType (const PullParticleType& x,
+                    ::xml_schema::flags f,
+                    ::xml_schema::container* c)
+  : ::xml_schema::type (x, f, c),
+    i_ (x.i_, f, this),
+    j_ (x.j_, f, this)
+  {
+  }
+
+  PullParticleType::
+  PullParticleType (const ::xercesc::DOMElement& e,
+                    ::xml_schema::flags f,
+                    ::xml_schema::container* c)
+  : ::xml_schema::type (e, f | ::xml_schema::flags::base, c),
+    i_ (this),
+    j_ (this)
+  {
+    if ((f & ::xml_schema::flags::base) == 0)
+    {
+      ::xsd::cxx::xml::dom::parser< char > p (e, false, false, true);
+      this->parse (p, f);
+    }
+  }
+
+  void PullParticleType::
+  parse (::xsd::cxx::xml::dom::parser< char >& p,
+         ::xml_schema::flags f)
+  {
+    while (p.more_attributes ())
+    {
+      const ::xercesc::DOMAttr& i (p.next_attribute ());
+      const ::xsd::cxx::xml::qualified_name< char > n (
+        ::xsd::cxx::xml::dom::name< char > (i));
+
+      if (n.name () == "i" && n.namespace_ ().empty ())
+      {
+        this->i_.set (i_traits::create (i, f, this));
+        continue;
+      }
+
+      if (n.name () == "j" && n.namespace_ ().empty ())
+      {
+        this->j_.set (j_traits::create (i, f, this));
+        continue;
+      }
+    }
+
+    if (!i_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_attribute< char > (
+        "i",
+        "");
+    }
+
+    if (!j_.present ())
+    {
+      throw ::xsd::cxx::tree::expected_attribute< char > (
+        "j",
+        "");
+    }
+  }
+
+  PullParticleType* PullParticleType::
+  _clone (::xml_schema::flags f,
+          ::xml_schema::container* c) const
+  {
+    return new class PullParticleType (*this, f, c);
+  }
+
+  PullParticleType& PullParticleType::
+  operator= (const PullParticleType& x)
+  {
+    if (this != &x)
+    {
+      static_cast< ::xml_schema::type& > (*this) = x;
+      this->i_ = x.i_;
+      this->j_ = x.j_;
+    }
+
+    return *this;
+  }
+
+  PullParticleType::
+  ~PullParticleType ()
   {
   }
 
@@ -4673,6 +5085,101 @@ namespace molsim
           e));
 
       s << *i.k ();
+    }
+
+    // Pull
+    //
+    if (i.Pull ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Pull",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.Pull ();
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const PullType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // Particle
+    //
+    for (PullType::Particle_const_iterator
+         b (i.Particle ().begin ()), n (i.Particle ().end ());
+         b != n; ++b)
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "Particle",
+          "http://tum.de/molsim",
+          e));
+
+      s << *b;
+    }
+
+    // forceZ
+    //
+    {
+      ::xercesc::DOMAttr& a (
+        ::xsd::cxx::xml::dom::create_attribute (
+          "forceZ",
+          e));
+
+      a << ::xml_schema::as_double(i.forceZ ());
+    }
+
+    // startStep
+    //
+    {
+      ::xercesc::DOMAttr& a (
+        ::xsd::cxx::xml::dom::create_attribute (
+          "startStep",
+          e));
+
+      a << i.startStep ();
+    }
+
+    // endStep
+    //
+    {
+      ::xercesc::DOMAttr& a (
+        ::xsd::cxx::xml::dom::create_attribute (
+          "endStep",
+          e));
+
+      a << i.endStep ();
+    }
+  }
+
+  void
+  operator<< (::xercesc::DOMElement& e, const PullParticleType& i)
+  {
+    e << static_cast< const ::xml_schema::type& > (i);
+
+    // i
+    //
+    {
+      ::xercesc::DOMAttr& a (
+        ::xsd::cxx::xml::dom::create_attribute (
+          "i",
+          e));
+
+      a << i.i ();
+    }
+
+    // j
+    //
+    {
+      ::xercesc::DOMAttr& a (
+        ::xsd::cxx::xml::dom::create_attribute (
+          "j",
+          e));
+
+      a << i.j ();
     }
   }
 

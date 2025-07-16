@@ -50,7 +50,6 @@
 #include <xsd/cxx/config.hxx>
 
 
-
 #include <xsd/cxx/pre.hxx>
 
 #include <xsd/cxx/xml/char-utf8.hxx>
@@ -250,6 +249,8 @@ namespace molsim
 {
   class MolSimConfigType;
   class SimulationParametersType;
+  class PullType;
+  class PullParticleType;
   class ThermostatType;
   class Vector3DType;
   class CuboidType;
@@ -631,6 +632,27 @@ namespace molsim
     static k_type
     k_default_value ();
 
+    // Pull
+    //
+    typedef ::molsim::PullType Pull_type;
+    typedef ::xsd::cxx::tree::optional< Pull_type > Pull_optional;
+    typedef ::xsd::cxx::tree::traits< Pull_type, char > Pull_traits;
+
+    const Pull_optional&
+    Pull () const;
+
+    Pull_optional&
+    Pull ();
+
+    void
+    Pull (const Pull_type& x);
+
+    void
+    Pull (const Pull_optional& x);
+
+    void
+    Pull (::std::auto_ptr< Pull_type > p);
+
     // Constructors.
     //
     SimulationParametersType (const EndTime_type&,
@@ -671,6 +693,177 @@ namespace molsim
     ApplyMembraneForces_optional ApplyMembraneForces_;
     r0_optional r0_;
     k_optional k_;
+    Pull_optional Pull_;
+  };
+
+  class PullType: public ::xml_schema::type
+  {
+    public:
+    // Particle
+    //
+    typedef ::molsim::PullParticleType Particle_type;
+    typedef ::xsd::cxx::tree::sequence< Particle_type > Particle_sequence;
+    typedef Particle_sequence::iterator Particle_iterator;
+    typedef Particle_sequence::const_iterator Particle_const_iterator;
+    typedef ::xsd::cxx::tree::traits< Particle_type, char > Particle_traits;
+
+    const Particle_sequence&
+    Particle () const;
+
+    Particle_sequence&
+    Particle ();
+
+    void
+    Particle (const Particle_sequence& s);
+
+    // forceZ
+    //
+    typedef ::xml_schema::double_ forceZ_type;
+    typedef ::xsd::cxx::tree::traits< forceZ_type, char, ::xsd::cxx::tree::schema_type::double_ > forceZ_traits;
+
+    const forceZ_type&
+    forceZ () const;
+
+    forceZ_type&
+    forceZ ();
+
+    void
+    forceZ (const forceZ_type& x);
+
+    // startStep
+    //
+    typedef ::xml_schema::long_ startStep_type;
+    typedef ::xsd::cxx::tree::traits< startStep_type, char > startStep_traits;
+
+    const startStep_type&
+    startStep () const;
+
+    startStep_type&
+    startStep ();
+
+    void
+    startStep (const startStep_type& x);
+
+    static startStep_type
+    startStep_default_value ();
+
+    // endStep
+    //
+    typedef ::xml_schema::long_ endStep_type;
+    typedef ::xsd::cxx::tree::traits< endStep_type, char > endStep_traits;
+
+    const endStep_type&
+    endStep () const;
+
+    endStep_type&
+    endStep ();
+
+    void
+    endStep (const endStep_type& x);
+
+    static endStep_type
+    endStep_default_value ();
+
+    // Constructors.
+    //
+    PullType (const forceZ_type&);
+
+    PullType (const ::xercesc::DOMElement& e,
+              ::xml_schema::flags f = 0,
+              ::xml_schema::container* c = 0);
+
+    PullType (const PullType& x,
+              ::xml_schema::flags f = 0,
+              ::xml_schema::container* c = 0);
+
+    virtual PullType*
+    _clone (::xml_schema::flags f = 0,
+            ::xml_schema::container* c = 0) const;
+
+    PullType&
+    operator= (const PullType& x);
+
+    virtual 
+    ~PullType ();
+
+    // Implementation.
+    //
+    protected:
+    void
+    parse (::xsd::cxx::xml::dom::parser< char >&,
+           ::xml_schema::flags);
+
+    protected:
+    Particle_sequence Particle_;
+    ::xsd::cxx::tree::one< forceZ_type > forceZ_;
+    ::xsd::cxx::tree::one< startStep_type > startStep_;
+    ::xsd::cxx::tree::one< endStep_type > endStep_;
+  };
+
+  class PullParticleType: public ::xml_schema::type
+  {
+    public:
+    // i
+    //
+    typedef ::xml_schema::int_ i_type;
+    typedef ::xsd::cxx::tree::traits< i_type, char > i_traits;
+
+    const i_type&
+    i () const;
+
+    i_type&
+    i ();
+
+    void
+    i (const i_type& x);
+
+    // j
+    //
+    typedef ::xml_schema::int_ j_type;
+    typedef ::xsd::cxx::tree::traits< j_type, char > j_traits;
+
+    const j_type&
+    j () const;
+
+    j_type&
+    j ();
+
+    void
+    j (const j_type& x);
+
+    // Constructors.
+    //
+    PullParticleType (const i_type&,
+                      const j_type&);
+
+    PullParticleType (const ::xercesc::DOMElement& e,
+                      ::xml_schema::flags f = 0,
+                      ::xml_schema::container* c = 0);
+
+    PullParticleType (const PullParticleType& x,
+                      ::xml_schema::flags f = 0,
+                      ::xml_schema::container* c = 0);
+
+    virtual PullParticleType*
+    _clone (::xml_schema::flags f = 0,
+            ::xml_schema::container* c = 0) const;
+
+    PullParticleType&
+    operator= (const PullParticleType& x);
+
+    virtual 
+    ~PullParticleType ();
+
+    // Implementation.
+    //
+    protected:
+    void
+    parse (::xsd::cxx::xml::dom::parser< char >&,
+           ::xml_schema::flags);
+
+    protected:
+    ::xsd::cxx::tree::one< i_type > i_;
+    ::xsd::cxx::tree::one< j_type > j_;
   };
 
   class ThermostatType: public ::xml_schema::type
@@ -2182,6 +2375,12 @@ namespace molsim
 
   void
   operator<< (::xercesc::DOMElement&, const SimulationParametersType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const PullType&);
+
+  void
+  operator<< (::xercesc::DOMElement&, const PullParticleType&);
 
   void
   operator<< (::xercesc::DOMElement&, const ThermostatType&);

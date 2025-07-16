@@ -6,6 +6,18 @@
 #include <map>
 #include <string>
 
+#ifndef pullconfigfake
+#define pullconfigfake
+struct PullConfig {
+    bool     present    = false;
+    double   forceZ     = 0.0;
+    long     startStep  = 0;
+    long     endStep    = 15000;
+    std::vector<std::pair<int,int>> nodes;  // (i,j) pairs
+};
+#endif
+
+
 class CuboidXsdReader {
 public:
     /// Reads all <Cuboid>…</Cuboid> entries, generates particles, and
@@ -24,6 +36,7 @@ public:
     /// @param apply_membrane_forces    Determnies wether Harmonic Force Potential is applied
     /// @param k                        Harmonic Force Parameter
     /// @param r0                       Harmonic Force Parameter
+    /// @param outPullConfig            allows us to have a constant force to act on specific particles
     static void readSimulationParametersFromXml(
             const std::string& filename,
             double& outEndTime, double& outDeltaT,
@@ -36,7 +49,8 @@ public:
             bool no_output,
             bool apply_membrane_forces,
             int k,
-            double r0
+            double r0,
+            PullConfig& out_Pull_Config
     );
 
     static void readParticlesFromXml(
@@ -44,5 +58,17 @@ public:
             const std::string& filename,
             const std::array<double, 3>& domainSize
     );
+
+    static std::vector<Particle*> selectPullTargets(
+            ParticleContainer& container,
+            const PullConfig& pullCfg
+    );
+
+    static void applyPullForces(
+            const std::vector<Particle*>& targets,
+            const PullConfig& pullCfg,
+            size_t iteration
+    );
+
 
 };

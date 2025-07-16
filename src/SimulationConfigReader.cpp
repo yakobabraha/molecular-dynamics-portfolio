@@ -228,3 +228,19 @@ int SimulationConfigReader::getk() const {
     return 0;
 }
 
+PullConfig SimulationConfigReader::getPullConfig() const {
+    PullConfig cfg;
+    const auto& sp = _root->SimulationParameters();
+    if (!sp.Pull().present()) return cfg;
+
+    const auto& pull = sp.Pull().get();
+    cfg.present   = true;
+    cfg.forceZ    = pull.forceZ();
+    cfg.startStep = pull.startStep();
+    cfg.endStep   = pull.endStep();
+
+    for (const auto& px : pull.Particle()) {
+        cfg.nodes.emplace_back(px.i(), px.j());
+    }
+    return cfg;
+}

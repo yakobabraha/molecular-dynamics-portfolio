@@ -64,6 +64,8 @@ int main(int argc, char *argsv[]) {
     std::array<double, 3> domain_size;
     double cutoff_radius, gravitational_constant, current_time, r0;
     std::map<std::string, std::string> boundary_conditions;
+    PullConfig out_pull_config;
+    std::vector<Particle*> pulledParticles;
 
     current_time = 0.0;
     delta_t = 0.0;
@@ -89,7 +91,8 @@ int main(int argc, char *argsv[]) {
             no_output,
             apply_membrane_forces,
             k,
-            r0
+            r0,
+            out_pull_config
         );
 
 
@@ -100,6 +103,8 @@ int main(int argc, char *argsv[]) {
 
         // generate particles
         CuboidXsdReader::readParticlesFromXml(*container, argsv[1], domain_size);
+
+        pulledParticles = CuboidXsdReader::selectPullTargets(*container, out_pull_config);
 
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error parsing XML: {}", e.what());
@@ -131,14 +136,17 @@ int main(int argc, char *argsv[]) {
         calculateX();
         container->updateContainer(left_bc, right_bc, bottom_bc, top_bc);
 
-        //calculate and apply forces
-        gCalc.applyUniformGravity(*container, {0.0, gravitational_constant, 0.0});
-        //membrane simulation
+
         if(apply_membrane_forces) {
+            gCalc.applyUniformGravity(*container, {0.0, 0.0, gravitational_constant});
             hCalc.computeForces(*container);
             ljCalc.computeRepulsiveForces(*container);
+            if(out_pull_config.present) {
+                CuboidXsdReader::applyPullForces(pulledParticles, out_pull_config, iteration);
+            }
         } else {
             //normal simulation
+            gCalc.applyUniformGravity(*container, {0.0, gravitational_constant, 0.0});
             ljCalc.computeForces(*container);
         }
 

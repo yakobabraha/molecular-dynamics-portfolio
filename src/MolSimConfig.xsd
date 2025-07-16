@@ -31,7 +31,22 @@
             <xs:element name="ApplyMembraneForces" type="xs:boolean" minOccurs="0" default="false"/>
             <xs:element name="r0" type="xs:double" minOccurs="0" default="0"/>
             <xs:element name="k" type="xs:int" minOccurs="0" default="0"/>
+            <xs:element name="Pull" type="PullType" minOccurs="0"/>
         </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="PullType">
+        <xs:sequence>
+            <xs:element name="Particle" type="PullParticleType" maxOccurs="unbounded"/>
+        </xs:sequence>
+        <xs:attribute name="forceZ"    type="xs:double"          use="required"/>
+        <xs:attribute name="startStep" type="xs:long"            use="optional" default="0"/>
+        <xs:attribute name="endStep"   type="xs:long"            use="optional" default="15000"/>
+    </xs:complexType>
+
+    <xs:complexType name="PullParticleType">
+        <xs:attribute name="i" type="xs:int" use="required"/>
+        <xs:attribute name="j" type="xs:int" use="required"/>
     </xs:complexType>
 
     <!-- Thermostat configuration -->
