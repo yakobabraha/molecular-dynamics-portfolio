@@ -13,7 +13,9 @@ add_executable(ParticleContainerTest
         ${CMAKE_SOURCE_DIR}/src/LinkedCellContainer.cpp
         ${CMAKE_SOURCE_DIR}/src/CuboidGenerator.cpp
         ${CMAKE_SOURCE_DIR}/src/Thermostat.cpp
-        GravityTest.cpp)
+        GravityTest.cpp
+        MembraneGeneratorTest.cpp
+        ${CMAKE_SOURCE_DIR}/src/MembraneGenerator.cpp)
 target_link_libraries(ParticleContainerTest gtest_main spdlog)
 
 target_include_directories(ParticleContainerTest
