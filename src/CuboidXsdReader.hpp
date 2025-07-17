@@ -46,10 +46,10 @@ public:
             ThermostatConfig& outThermostat,
             double& out_gravitational_constant,
             double start_time,
-            bool no_output,
-            bool apply_membrane_forces,
-            int k,
-            double r0,
+            bool& no_output,
+            bool& apply_membrane_forces,
+            int& k,
+            double& r0,
             PullConfig& out_Pull_Config
     );
 
@@ -67,7 +67,7 @@ public:
     static void applyPullForces(
             const std::vector<Particle*>& targets,
             const PullConfig& pullCfg,
-            size_t iteration
+            double current_time
     );
 
 

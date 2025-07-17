@@ -7,6 +7,7 @@
 
 #include <fstream>
 #include <stdexcept>
+#include <spdlog/spdlog.h>
 
 void CuboidXsdReader::readSimulationParametersFromXml(
         const std::string& filename,
@@ -18,10 +19,10 @@ void CuboidXsdReader::readSimulationParametersFromXml(
         ThermostatConfig& outThermostat,
         double& out_gravitational_constant,
         double out_start_time,
-        bool no_output,
-        bool apply_membrane_forces,
-        int k,
-        double r0,
+        bool& no_output,
+        bool& apply_membrane_forces,
+        int& k,
+        double& r0,
         PullConfig& out_pull_config
 ) {
     std::ifstream ifs(filename);
@@ -64,6 +65,11 @@ void CuboidXsdReader::readParticlesFromXml(
         std::array<double, 3> origin = {c.originX, c.originY, c.originZ};
 
         if (c.isMembrane) {
+            //sanity check
+            if (c.N1 <= 0 || c.N2 <= 0 || c.N1*c.N2 > 10000) {
+                SPDLOG_ERROR("Refusing to build a {}×{} membrane (too large!)", c.N1, c.N2);
+                throw std::runtime_error("Membrane size out of bounds");
+            }
             // generate a 2D membrane (ignore N3)
             MembraneGenerator::generateMembrane(
                     container,
@@ -137,10 +143,10 @@ std::vector<Particle*> CuboidXsdReader::selectPullTargets(
 void CuboidXsdReader::applyPullForces(
         const std::vector<Particle*>& targets,
         const PullConfig& pullCfg,
-        size_t iteration
+        double current_time
 ) {
     if (!pullCfg.present) return;
-    if (iteration < pullCfg.startStep || iteration >= pullCfg.endStep) return;
+    if (current_time < pullCfg.startStep || current_time >= pullCfg.endStep) return;
 
     for (auto* p : targets) {
         p->getF()[2] += pullCfg.forceZ;

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MolSimConfig
+        xmlns="http://tum.de/molsim"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
+
+    <!-- 1) SimulationParameters -->
+    <SimulationParameters>
+        <StartTime>0.0</StartTime>
+        <EndTime>500.0</EndTime>
+        <DeltaT>0.01</DeltaT>
+        <GravitationalConstant>-0.001</GravitationalConstant>
+        <NoOutput>false</NoOutput>
+        <ApplyMembraneForces>true</ApplyMembraneForces>
+        <r0>2.2</r0>
+        <k>300</k>
+        <Pull forceZ="0.8" startStep="0" endStep="150">
+            <Particle i="17" j="24"/>
+            <Particle i="17" j="25"/>
+            <Particle i="18" j="24"/>
+            <Particle i="18" j="25"/>
+        </Pull>
+    </SimulationParameters>
+
+    <!-- 2) (optional) Particles
+    <Particles>…</Particles> -->
+
+    <!-- 3) Cuboids -->
+    <Cuboids>
+        <Cuboid>
+            <X>15.0</X>
+            <Y>15.0</Y>
+            <Z>1.5</Z>
+            <N1>50</N1>
+            <N2>50</N2>
+            <N3>1</N3>
+            <H>2.2</H>
+            <M>1.0</M>
+            <Vx>0.0</Vx>
+            <Vy>0.0</Vy>
+            <Vz>0.0</Vz>
+            <ThermalVel>0.0</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>1</Type>
+            <IsMembrane>true</IsMembrane>
+        </Cuboid>
+    </Cuboids>
+
+    <!-- 4) (optional) Discs
+    <Discs>…</Discs> -->
+
+    <!-- 5) DomainSize -->
+    <DomainSize>
+        <X>148.0</X>
+        <Y>148.0</Y>
+        <Z>148.0</Z>
+    </DomainSize>
+
+    <!-- 6) CutoffRadius -->
+    <CutoffRadius>4.0</CutoffRadius>
+
+    <!-- 7) BoundaryConditions -->
+    <BoundaryConditions>
+        <BoundaryCondition><Direction>left</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>right</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>bottom</Direction><Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>top</Direction><Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>front</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>back</Direction><Type>periodic</Type></BoundaryCondition>
+    </BoundaryConditions>
+
+</MolSimConfig>

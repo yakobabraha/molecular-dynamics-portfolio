@@ -33,8 +33,8 @@ void MembraneGenerator::generateMembrane(ParticleContainer& container,
     }
 
     // Link neighbors (x, y, and diagonal)
-    for (int i = 0; i < width; ++i) {
-        for (int j = 0; j < height; ++j) {
+    for (int i = 0; i < width; i++) {
+        for (int j = 0; j < height; j++) {
             Particle* center = particleGrid[i][j];
             std::vector<std::pair<int, int>> neighborOffsets = {
                     {-1, 0}, {1, 0}, {0, -1}, {0, 1},     // direct
@@ -44,7 +44,7 @@ void MembraneGenerator::generateMembrane(ParticleContainer& container,
             for (auto [dx, dy] : neighborOffsets) {
                 int ni = i + dx;
                 int nj = j + dy;
-                if (ni >= 0 && ni < width && nj >= 0 && nj < height) {
+                if (ni >= 0 && ni < (width - 1) && nj >= 0 && nj < (height - 1)) {
                     center->addNeighbor(particleGrid[ni][nj]);
                 }
             }

@@ -112,6 +112,8 @@ int main(int argc, char *argsv[]) {
     }
     SPDLOG_INFO("Input parsed.");
 
+    no_output = false;
+
     if (no_output) {
         SPDLOG_INFO("[Benchmark Mode] VTK output disabled.");
     }
@@ -142,7 +144,7 @@ int main(int argc, char *argsv[]) {
             hCalc.computeForces(*container);
             ljCalc.computeRepulsiveForces(*container);
             if(out_pull_config.present) {
-                CuboidXsdReader::applyPullForces(pulledParticles, out_pull_config, iteration);
+                CuboidXsdReader::applyPullForces(pulledParticles, out_pull_config, current_time);
             }
         } else {
             //normal simulation
