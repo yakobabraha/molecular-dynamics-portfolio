@@ -44,6 +44,7 @@ void CuboidXsdReader::readSimulationParametersFromXml(
     apply_membrane_forces = reader.getApplyMembraneForces();
     k = reader.getk();
     r0 = reader.getr0();
+    out_pull_config = reader.getPullConfig();
 }
 
 
