@@ -59,6 +59,9 @@ public:
     double             getDeltaT()   const;  // <DeltaT>
     bool               getNoOutput() const;  // <NoOutput> or false if absent
     bool               getApplyMembraneForces() const;
+    bool               getApplySmoothedLJ() const;
+    double             getrl()  const;
+    double             getrc()  const;
 
 
     std::array<double, 3> getDomainSize() const;

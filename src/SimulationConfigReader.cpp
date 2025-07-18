@@ -39,11 +39,35 @@ double SimulationConfigReader::getDeltaT() const {
     return _root->SimulationParameters().DeltaT();
 }
 
+double SimulationConfigReader::getrl() const {
+    const auto& sp = _root->SimulationParameters();
+    if (sp.rl().present()) {
+        return sp.rl().get();
+    }
+    return 0.0;
+}
+
+double SimulationConfigReader::getrc() const {
+    const auto& sp = _root->SimulationParameters();
+    if (sp.rc().present()) {
+        return sp.rc().get();
+    }
+    return 0.0;
+}
+
 bool SimulationConfigReader::getNoOutput() const {
     // NoOutput is optional; use “specified()” check
     const molsim::SimulationParametersType& sp = _root->SimulationParameters();
     if (sp.NoOutput().present()) {
         return sp.NoOutput();
+    }
+    return false;
+}
+
+bool SimulationConfigReader::getApplySmoothedLJ() const {
+    const molsim::SimulationParametersType& sp = _root->SimulationParameters();
+    if (sp.ApplySmoothedLJ().present()) {
+        return sp.ApplySmoothedLJ();
     }
     return false;
 }

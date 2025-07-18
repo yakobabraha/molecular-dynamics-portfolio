@@ -50,7 +50,10 @@ public:
             bool& apply_membrane_forces,
             int& k,
             double& r0,
-            PullConfig& out_Pull_Config
+            PullConfig& out_Pull_Config,
+            bool& apply_smoothed_lj,
+            double& rl,
+            double& rc
     );
 
     static void readParticlesFromXml(

@@ -409,6 +409,36 @@ namespace molsim
     return ApplyMembraneForces_type (false);
   }
 
+  const SimulationParametersType::ApplySmoothedLJ_optional& SimulationParametersType::
+  ApplySmoothedLJ () const
+  {
+    return this->ApplySmoothedLJ_;
+  }
+
+  SimulationParametersType::ApplySmoothedLJ_optional& SimulationParametersType::
+  ApplySmoothedLJ ()
+  {
+    return this->ApplySmoothedLJ_;
+  }
+
+  void SimulationParametersType::
+  ApplySmoothedLJ (const ApplySmoothedLJ_type& x)
+  {
+    this->ApplySmoothedLJ_.set (x);
+  }
+
+  void SimulationParametersType::
+  ApplySmoothedLJ (const ApplySmoothedLJ_optional& x)
+  {
+    this->ApplySmoothedLJ_ = x;
+  }
+
+  SimulationParametersType::ApplySmoothedLJ_type SimulationParametersType::
+  ApplySmoothedLJ_default_value ()
+  {
+    return ApplySmoothedLJ_type (false);
+  }
+
   const SimulationParametersType::r0_optional& SimulationParametersType::
   r0 () const
   {
@@ -497,6 +527,66 @@ namespace molsim
   Pull (::std::auto_ptr< Pull_type > x)
   {
     this->Pull_.set (x);
+  }
+
+  const SimulationParametersType::rl_optional& SimulationParametersType::
+  rl () const
+  {
+    return this->rl_;
+  }
+
+  SimulationParametersType::rl_optional& SimulationParametersType::
+  rl ()
+  {
+    return this->rl_;
+  }
+
+  void SimulationParametersType::
+  rl (const rl_type& x)
+  {
+    this->rl_.set (x);
+  }
+
+  void SimulationParametersType::
+  rl (const rl_optional& x)
+  {
+    this->rl_ = x;
+  }
+
+  SimulationParametersType::rl_type SimulationParametersType::
+  rl_default_value ()
+  {
+    return rl_type (0.0);
+  }
+
+  const SimulationParametersType::rc_optional& SimulationParametersType::
+  rc () const
+  {
+    return this->rc_;
+  }
+
+  SimulationParametersType::rc_optional& SimulationParametersType::
+  rc ()
+  {
+    return this->rc_;
+  }
+
+  void SimulationParametersType::
+  rc (const rc_type& x)
+  {
+    this->rc_.set (x);
+  }
+
+  void SimulationParametersType::
+  rc (const rc_optional& x)
+  {
+    this->rc_ = x;
+  }
+
+  SimulationParametersType::rc_type SimulationParametersType::
+  rc_default_value ()
+  {
+    return rc_type (0.0);
   }
 
 
@@ -2039,9 +2129,12 @@ namespace molsim
     NoOutput_ (this),
     Thermostat_ (this),
     ApplyMembraneForces_ (this),
+    ApplySmoothedLJ_ (this),
     r0_ (this),
     k_ (this),
-    Pull_ (this)
+    Pull_ (this),
+    rl_ (this),
+    rc_ (this)
   {
   }
 
@@ -2057,9 +2150,12 @@ namespace molsim
     NoOutput_ (x.NoOutput_, f, this),
     Thermostat_ (x.Thermostat_, f, this),
     ApplyMembraneForces_ (x.ApplyMembraneForces_, f, this),
+    ApplySmoothedLJ_ (x.ApplySmoothedLJ_, f, this),
     r0_ (x.r0_, f, this),
     k_ (x.k_, f, this),
-    Pull_ (x.Pull_, f, this)
+    Pull_ (x.Pull_, f, this),
+    rl_ (x.rl_, f, this),
+    rc_ (x.rc_, f, this)
   {
   }
 
@@ -2075,9 +2171,12 @@ namespace molsim
     NoOutput_ (this),
     Thermostat_ (this),
     ApplyMembraneForces_ (this),
+    ApplySmoothedLJ_ (this),
     r0_ (this),
     k_ (this),
-    Pull_ (this)
+    Pull_ (this),
+    rl_ (this),
+    rc_ (this)
   {
     if ((f & ::xml_schema::flags::base) == 0)
     {
@@ -2176,6 +2275,17 @@ namespace molsim
         }
       }
 
+      // ApplySmoothedLJ
+      //
+      if (n.name () == "ApplySmoothedLJ" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!this->ApplySmoothedLJ_)
+        {
+          this->ApplySmoothedLJ_.set (ApplySmoothedLJ_traits::create (i, f, this));
+          continue;
+        }
+      }
+
       // r0
       //
       if (n.name () == "r0" && n.namespace_ () == "http://tum.de/molsim")
@@ -2208,6 +2318,28 @@ namespace molsim
         if (!this->Pull_)
         {
           this->Pull_.set (r);
+          continue;
+        }
+      }
+
+      // rl
+      //
+      if (n.name () == "rl" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!this->rl_)
+        {
+          this->rl_.set (rl_traits::create (i, f, this));
+          continue;
+        }
+      }
+
+      // rc
+      //
+      if (n.name () == "rc" && n.namespace_ () == "http://tum.de/molsim")
+      {
+        if (!this->rc_)
+        {
+          this->rc_.set (rc_traits::create (i, f, this));
           continue;
         }
       }
@@ -2250,9 +2382,12 @@ namespace molsim
       this->NoOutput_ = x.NoOutput_;
       this->Thermostat_ = x.Thermostat_;
       this->ApplyMembraneForces_ = x.ApplyMembraneForces_;
+      this->ApplySmoothedLJ_ = x.ApplySmoothedLJ_;
       this->r0_ = x.r0_;
       this->k_ = x.k_;
       this->Pull_ = x.Pull_;
+      this->rl_ = x.rl_;
+      this->rc_ = x.rc_;
     }
 
     return *this;
@@ -5061,6 +5196,19 @@ namespace molsim
       s << *i.ApplyMembraneForces ();
     }
 
+    // ApplySmoothedLJ
+    //
+    if (i.ApplySmoothedLJ ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "ApplySmoothedLJ",
+          "http://tum.de/molsim",
+          e));
+
+      s << *i.ApplySmoothedLJ ();
+    }
+
     // r0
     //
     if (i.r0 ())
@@ -5098,6 +5246,32 @@ namespace molsim
           e));
 
       s << *i.Pull ();
+    }
+
+    // rl
+    //
+    if (i.rl ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "rl",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(*i.rl ());
+    }
+
+    // rc
+    //
+    if (i.rc ())
+    {
+      ::xercesc::DOMElement& s (
+        ::xsd::cxx::xml::dom::create_element (
+          "rc",
+          "http://tum.de/molsim",
+          e));
+
+      s << ::xml_schema::as_double(*i.rc ());
     }
   }
 

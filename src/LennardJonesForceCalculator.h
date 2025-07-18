@@ -102,8 +102,6 @@ public:
      * @param rc        Cutoff radius where the potential goes to zero.
      */
     void computeSmoothedLJForces(ParticleContainer& container,
-                                 double eps,
-                                 double sigma,
                                  double rl,
                                  double rc);
 

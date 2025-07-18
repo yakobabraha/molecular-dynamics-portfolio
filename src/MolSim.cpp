@@ -60,9 +60,9 @@ int main(int argc, char *argsv[]) {
 
     // Simulation parameters from XML
     int k;
-    bool no_output, apply_membrane_forces;
+    bool no_output, apply_membrane_forces, apply_smoothed_lj;
     std::array<double, 3> domain_size;
-    double cutoff_radius, gravitational_constant, current_time, r0;
+    double cutoff_radius, gravitational_constant, current_time, r0, rl, rc;
     std::map<std::string, std::string> boundary_conditions;
     PullConfig out_pull_config;
     std::vector<Particle*> pulledParticles;
@@ -92,7 +92,10 @@ int main(int argc, char *argsv[]) {
             apply_membrane_forces,
             k,
             r0,
-            out_pull_config
+            out_pull_config,
+            apply_smoothed_lj,
+            rl,
+            rc
         );
 
 
@@ -139,7 +142,9 @@ int main(int argc, char *argsv[]) {
         container->updateContainer(left_bc, right_bc, bottom_bc, top_bc);
 
 
-        if(apply_membrane_forces) {
+        if(apply_smoothed_lj) {
+            ljCalc.computeSmoothedLJForces(*container, rl, rc);
+        } else if(apply_membrane_forces) {
             gCalc.applyUniformGravity(*container, {0.0, 0.0, gravitational_constant});
             hCalc.computeForces(*container);
             ljCalc.computeRepulsiveForces(*container);
@@ -151,6 +156,8 @@ int main(int argc, char *argsv[]) {
             gCalc.applyUniformGravity(*container, {0.0, gravitational_constant, 0.0});
             ljCalc.computeForces(*container);
         }
+
+
 
 
         size_t updated_this_step = 0;

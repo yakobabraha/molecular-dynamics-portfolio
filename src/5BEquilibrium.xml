@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MolSimConfig
+        xmlns="http://tum.de/molsim"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
+
+    <SimulationParameters>
+        <StartTime>0.0</StartTime>
+        <EndTime>150.0</EndTime>
+        <DeltaT>0.001</DeltaT>
+        <GravitationalConstant>0.0</GravitationalConstant>
+        <NoOutput>false</NoOutput>
+        <Thermostat>
+            <Tinit>0.01</Tinit>
+            <BrownianInit>false</BrownianInit>
+            <Nthermostat>40</Nthermostat>
+            <Target>3.0</Target>
+            <DeltaT>0.001</DeltaT>
+            <Gradual>false</Gradual>
+        </Thermostat>
+        <ApplyMembraneForces>false</ApplyMembraneForces>
+        <ApplySmoothedLJ>true</ApplySmoothedLJ>
+        <rl>1.9</rl>
+        <rc>2.3</rc>
+    </SimulationParameters>
+
+    <Cuboids>
+        <Cuboid>
+            <X>0.575</X>
+            <Y>0.575</Y>
+            <Z>0.575</Z>
+            <N1>8</N1>
+            <N2>8</N2>
+            <N3>8</N3>
+            <H>1.15</H>
+            <M>1.0</M>
+            <Vx>0.0</Vx>
+            <Vy>0.0</Vy>
+            <Vz>0.0</Vz>
+            <ThermalVel>0.0</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>0</Type>
+        </Cuboid>
+    </Cuboids>
+
+    <DomainSize>
+        <X>9.2</X>
+        <Y>9.2</Y>
+        <Z>9.2</Z>
+    </DomainSize>
+
+    <CutoffRadius>2.3</CutoffRadius>
+
+    <BoundaryConditions>
+        <BoundaryCondition>
+            <Direction>left</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>right</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>bottom</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>top</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>front</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>back</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+    </BoundaryConditions>
+
+</MolSimConfig>

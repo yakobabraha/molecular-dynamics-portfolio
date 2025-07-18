@@ -23,7 +23,10 @@ void CuboidXsdReader::readSimulationParametersFromXml(
         bool& apply_membrane_forces,
         int& k,
         double& r0,
-        PullConfig& out_pull_config
+        PullConfig& out_pull_config,
+        bool& apply_smoothed_lj,
+        double& rl,
+        double& rc
 ) {
     std::ifstream ifs(filename);
     if (!ifs.is_open()) {
@@ -45,6 +48,9 @@ void CuboidXsdReader::readSimulationParametersFromXml(
     k = reader.getk();
     r0 = reader.getr0();
     out_pull_config = reader.getPullConfig();
+    apply_smoothed_lj = reader.getApplySmoothedLJ();
+    rl = reader.getrl();
+    rc = reader.getrc();
 }
 
 

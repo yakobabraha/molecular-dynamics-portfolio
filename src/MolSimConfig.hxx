@@ -50,6 +50,7 @@
 #include <xsd/cxx/config.hxx>
 
 
+
 #include <xsd/cxx/pre.hxx>
 
 #include <xsd/cxx/xml/char-utf8.hxx>
@@ -590,6 +591,27 @@ namespace molsim
     static ApplyMembraneForces_type
     ApplyMembraneForces_default_value ();
 
+    // ApplySmoothedLJ
+    //
+    typedef ::xml_schema::boolean ApplySmoothedLJ_type;
+    typedef ::xsd::cxx::tree::optional< ApplySmoothedLJ_type > ApplySmoothedLJ_optional;
+    typedef ::xsd::cxx::tree::traits< ApplySmoothedLJ_type, char > ApplySmoothedLJ_traits;
+
+    const ApplySmoothedLJ_optional&
+    ApplySmoothedLJ () const;
+
+    ApplySmoothedLJ_optional&
+    ApplySmoothedLJ ();
+
+    void
+    ApplySmoothedLJ (const ApplySmoothedLJ_type& x);
+
+    void
+    ApplySmoothedLJ (const ApplySmoothedLJ_optional& x);
+
+    static ApplySmoothedLJ_type
+    ApplySmoothedLJ_default_value ();
+
     // r0
     //
     typedef ::xml_schema::double_ r0_type;
@@ -653,6 +675,48 @@ namespace molsim
     void
     Pull (::std::auto_ptr< Pull_type > p);
 
+    // rl
+    //
+    typedef ::xml_schema::double_ rl_type;
+    typedef ::xsd::cxx::tree::optional< rl_type > rl_optional;
+    typedef ::xsd::cxx::tree::traits< rl_type, char, ::xsd::cxx::tree::schema_type::double_ > rl_traits;
+
+    const rl_optional&
+    rl () const;
+
+    rl_optional&
+    rl ();
+
+    void
+    rl (const rl_type& x);
+
+    void
+    rl (const rl_optional& x);
+
+    static rl_type
+    rl_default_value ();
+
+    // rc
+    //
+    typedef ::xml_schema::double_ rc_type;
+    typedef ::xsd::cxx::tree::optional< rc_type > rc_optional;
+    typedef ::xsd::cxx::tree::traits< rc_type, char, ::xsd::cxx::tree::schema_type::double_ > rc_traits;
+
+    const rc_optional&
+    rc () const;
+
+    rc_optional&
+    rc ();
+
+    void
+    rc (const rc_type& x);
+
+    void
+    rc (const rc_optional& x);
+
+    static rc_type
+    rc_default_value ();
+
     // Constructors.
     //
     SimulationParametersType (const EndTime_type&,
@@ -691,9 +755,12 @@ namespace molsim
     NoOutput_optional NoOutput_;
     Thermostat_optional Thermostat_;
     ApplyMembraneForces_optional ApplyMembraneForces_;
+    ApplySmoothedLJ_optional ApplySmoothedLJ_;
     r0_optional r0_;
     k_optional k_;
     Pull_optional Pull_;
+    rl_optional rl_;
+    rc_optional rc_;
   };
 
   class PullType: public ::xml_schema::type
