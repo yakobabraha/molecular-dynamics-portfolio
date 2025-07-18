@@ -15,6 +15,43 @@
  */
 
 /**
+ * @brief Cubic switching function S(r²).
+ *
+ * Transitions smoothly from 1 at r ≤ rl to 0 at r ≥ rc.
+ * @param r2  Squared inter‐particle distance.
+ * @param rl  Begin smoothing at r = rl.
+ * @param rc  Cut off at r = rc.
+ * @return    The switch value S∈[0,1].
+ */
+double Smoothing(double r2, double rl, double rc);
+
+/**
+ * @brief Radial derivative dS/dr of the cubic switch.
+ * @param r   Inter‐particle distance.
+ * @param r2  Squared inter‐particle distance.
+ * @param rl  Begin smoothing at r = rl.
+ * @param rc  Cut off at r = rc.
+ * @return    dS/dr.
+ */
+double dSdr(double r, double r2, double rl, double rc);
+
+/**
+ * @brief Magnitude of the smoothed LJ force:
+ *        F(r) = -d/dr [ U_LJ(r) · S(r) ].
+ * @param r      Inter‐particle distance.
+ * @param r2     Squared inter‐particle distance.
+ * @param eps    LJ well depth ε.
+ * @param sigma  LJ zero‐crossing σ.
+ * @param rl     Begin smoothing at r = rl.
+ * @param rc     Cut off at r = rc.
+ * @return       The scalar force magnitude F≥0.
+ */
+double SmoothedLJForceMag(double r, double r2,
+                          double eps, double sigma,
+                          double rl, double rc);
+
+
+/**
  * @class LennardJonesForceCalculator
  * @brief Computes forces between particles based on the Lennard-Jones potential.
  *
@@ -46,6 +83,29 @@ public:
     /// Only the 1/r^12 term is used, and forces are applied for **all** particle pairs
     /// whose separation r < 2^(1/6)·σ.
     void computeRepulsiveForces(ParticleContainer& container);
+
+    /**
+     * @brief Compute smoothed Lennard-Jones forces with a cubic switching function.
+     *
+     * Calculates
+     * \f[
+     *   U_\text{smooth}(r) = U_\text{LJ}(r)\;S(r)\,,
+     *   \quad
+     *   F(r) = -\frac{d}{dr}\bigl[\,U_\text{LJ}(r)\,S(r)\bigr],
+     * \f]
+     * where the switch \f$S(r)\f$ transitions smoothly from 1 at \f$r_l\f$ to 0 at \f$r_c\f$.
+     *
+     * @param container The ParticleContainer holding all particles.
+     * @param eps       Depth of the LJ potential well (ε).
+     * @param sigma     Characteristic LJ distance (σ).
+     * @param rl        Radius at which smoothing begins.
+     * @param rc        Cutoff radius where the potential goes to zero.
+     */
+    void computeSmoothedLJForces(ParticleContainer& container,
+                                 double eps,
+                                 double sigma,
+                                 double rl,
+                                 double rc);
 
 private:
     double epsilon = 1.0;  ///< Depth of the potential well (ε)

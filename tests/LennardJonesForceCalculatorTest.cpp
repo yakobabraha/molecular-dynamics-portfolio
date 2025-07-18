@@ -142,3 +142,91 @@ TEST(LennardJonesMixingTest, ZeroForceAtMixedEquilibriumDistance) {
         EXPECT_NEAR(f1[d],  0.0,    epsilon_tol);
     }
 }
+
+// handy epsilon for floating‐point comparisons
+static constexpr double tol = 1e-12;
+
+TEST(SmoothingKernel, AtOrBelowRl_IsOne) {
+    double rl = 1.5, rc = 3.0;
+    // r² exactly rl²
+    EXPECT_DOUBLE_EQ(Smoothing(rl*rl, rl, rc), 1.0);
+    // r² well below rl²
+    EXPECT_DOUBLE_EQ(Smoothing(0.5*rl*rl, rl, rc), 1.0);
+}
+
+TEST(SmoothingKernel, AtOrAboveRc_IsZero) {
+    double rl = 1.0, rc = 2.5;
+    // r² exactly rc²
+    EXPECT_DOUBLE_EQ(Smoothing(rc*rc, rl, rc), 0.0);
+    // r² well above rc²
+    EXPECT_DOUBLE_EQ(Smoothing(10.0, rl, rc), 0.0);
+}
+
+TEST(SmoothingKernel, BetweenRlAndRc_IsStrictlyBetweenZeroAndOne) {
+    double rl = 1.0, rc = 3.0;
+    double r = 2.0;
+    double s = Smoothing(r*r, rl, rc);
+    EXPECT_GT(s, 0.0);
+    EXPECT_LT(s, 1.0);
+}
+
+TEST(SmoothingKernel, DerivativeAtBoundaries_IsZero) {
+    double rl = 1.2, rc = 2.8;
+    // At r = rl, dS/dr == 0
+    EXPECT_DOUBLE_EQ(dSdr(rl, rl*rl, rl, rc), 0.0);
+    // At r = rc, dS/dr == 0
+    EXPECT_DOUBLE_EQ(dSdr(rc, rc*rc, rl, rc), 0.0);
+}
+
+TEST(ForceMag, ZeroBeyondCutoff) {
+    double eps   = 1.0;
+    double sigma = 1.0;
+    double rl    = 1.0;
+    double rc    = 2.0;
+    double r     = 2.0;        // exactly at cutoff ⇒ F = 0
+    double r2    = r*r;
+    double F = SmoothedLJForceMag(r, r2, eps, sigma, rl, rc);
+    EXPECT_DOUBLE_EQ(F, 0.0);
+}
+
+TEST(ForceMag, MatchesPlainLJWhenBelowRl) {
+    double eps   = 0.8;
+    double sigma = 1.2;
+    double rl    = 2.0;
+    double rc    = 4.0;
+    double r     = 1.5;         // r < rl ⇒ smoothing=1, dS/dr=0
+    double r2    = r*r;
+
+    // compute the code‐under‐test value
+    double Fsm = SmoothedLJForceMag(r, r2, eps, sigma, rl, rc);
+
+    // plain LJ: dU/dr = 24 ε [ 2(σ/r)^12 − (σ/r)^6 ] / r
+    double inv_r2   = (sigma*sigma) / r2;
+    double inv_r6   = inv_r2*inv_r2*inv_r2;
+    double inv_r12  = inv_r6*inv_r6;
+    double dUdr     = 24.0*eps*(2.0*inv_r12 - inv_r6) / r;
+    double Fplain   = -dUdr;
+
+    EXPECT_NEAR(Fsm, Fplain, tol);
+}
+
+TEST(ForceMag, SmoothsForceMagnitudeBetweenRlAndRc) {
+    double eps   = 1.0;
+    double sigma = 1.0;
+    double rl    = 1.0;
+    double rc    = 3.0;
+    double r     = 2.0;         // between rl and rc
+    double r2    = r*r;
+
+    double Fsm    = SmoothedLJForceMag(r, r2, eps, sigma, rl, rc);
+
+    // plain LJ at same r
+    double inv_r2  = 1.0/r2;
+    double inv_r6  = inv_r2*inv_r2*inv_r2;
+    double inv_r12 = inv_r6*inv_r6;
+    double dUdr    = 24.0*eps*(2.0*inv_r12 - inv_r6)/r;
+    double Fplain  = -dUdr;
+
+    // with smoothing, |Fsm| must be strictly smaller than |Fplain|
+    EXPECT_LT(std::fabs(Fsm), std::fabs(Fplain));
+}

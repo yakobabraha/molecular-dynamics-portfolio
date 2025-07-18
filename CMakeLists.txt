@@ -36,7 +36,7 @@ list(FILTER SRC_ALL EXCLUDE REGEX ".*/main\\.cpp$|.*/MolSim\\.cpp$")
 # ─────────────────────────────────────  Kernbibliothek (einmal übersetzen)
 add_library(molsim_core STATIC ${SRC_ALL}
         src/HarmonicForceCalculator.h
-        src/HarmonicForceCalculator.cpp)
+        src/HarmonicForceCalculator.cpp src/ThermoStatsCalculator.h src/ThermoStatsCalculator.cpp)
 target_compile_features(molsim_core PUBLIC cxx_std_17)
 
 target_include_directories(molsim_core
@@ -58,7 +58,7 @@ target_compile_options(molsim_core PRIVATE
 
 # ─────────────────────────────────────  Executable
 add_executable(MolSim src/MolSim.cpp src/MolSimConfig.cxx src/outputWriter/vtk-unstructured.cpp
-        src/GravitationalForceCalculator.h src/MembraneGenerator.cpp)       # dein eigentliches main()
+        src/GravitationalForceCalculator.h src/MembraneGenerator.cpp src/ThermoStatsCalculator.h src/ThermoStatsCalculator.cpp)       # dein eigentliches main()
 target_link_libraries(MolSim PRIVATE molsim_core)
 
 # ─────────────────────────────────────  Abhängige Dritt­pakete (lokale cmake-Module)

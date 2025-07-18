@@ -82,3 +82,75 @@ void LennardJonesForceCalculator::computeRepulsiveForces(ParticleContainer& cont
         }
     });
 }
+
+// cubic switching function S(r²)
+double Smoothing(double r2, double rl, double rc) {
+    double rl2 = rl*rl, rc2 = rc*rc;
+    if (r2 <= rl2) return 1.0;
+    if (r2 >= rc2) return 0.0;
+    double r   = std::sqrt(r2);
+    double A   = (r2 - rl2);
+    double num = A*A*(3*rc - rl - 2*r);
+    double den = (rc - rl)*(rc - rl)*(rc - rl);
+    return 1.0 - num/den;
+}
+
+// radial derivative dS/dr
+double dSdr(double r, double r2, double rl, double rc) {
+    double rl2 = rl*rl, rc2 = rc*rc;
+    if (r <= rl || r2 >= rc2) return 0.0;
+    double A   = (r2 - rl2);
+    double B   = (3*rc - rl - 2*r);
+    double den = std::pow(rc - rl, 3);
+    // d/dr [A^2 * B] = 2*A*(2*r)*B + A^2*(-2)
+    double dnum = 4*r*A*B - 2*A*A;
+    return -dnum/den;
+}
+
+// force magnitude = -d/dr[U_LJ(r) · S(r)]
+double SmoothedLJForceMag(double r, double r2,
+                                 double eps, double sigma,
+                                 double rl, double rc)
+{
+    if (r2 >= rc*rc || r == 0.0) return 0.0;
+
+    // Basis-LJ: U(r) und dU/dr
+    double inv_r2  = (sigma*sigma)/(r2);
+    double inv_r6  = inv_r2*inv_r2*inv_r2;
+    double inv_r12 = inv_r6*inv_r6;
+    double Ulj     = 4.0*eps*(inv_r12 - inv_r6);
+    double dUdr    = 24.0*eps*(2.0*inv_r12 - inv_r6)/r;
+
+    // Glättung
+    double S  = Smoothing(r2, rl, rc);
+    double dS = dSdr(r, r2, rl, rc);
+
+    // F = -[U·dS/dr + S·dU/dr]
+    return -(Ulj * dS + S * dUdr);
+}
+
+
+
+void LennardJonesForceCalculator::computeSmoothedLJForces(
+        ParticleContainer& container,
+        double eps, double sigma,
+        double rl, double rc)
+{
+    container.forEachParticlePair([&](Particle& pi, Particle& pj) {
+        double dx[3], r2 = 0.0;
+        for (int d = 0; d < 3; ++d) {
+            dx[d] = pi.getX()[d] - pj.getX()[d];
+            r2   += dx[d] * dx[d];
+        }
+        double r  = std::sqrt(r2);
+        double Fm = SmoothedLJForceMag(r, r2, eps, sigma, rl, rc);
+
+        if (r > 0.0) {
+            for (int d = 0; d < 3; ++d) {
+                double f = Fm * dx[d] / r;
+                pi.getF()[d] += f;
+                pj.getF()[d] -= f;
+            }
+        }
+    });
+}
