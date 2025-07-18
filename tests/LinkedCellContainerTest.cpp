@@ -3,11 +3,15 @@
 #include "LinkedCellContainer.h"
 // tests if particles outside a not reflective domain are removed
 TEST(LinkedCellContainerTest, RemovesParticlesOutsideDomain) {
-    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
-
-    container.emplaceParticle({10.9, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);  // Outside right
-    container.emplaceParticle({-0.9, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);  // Outside left
+    LinkedCellContainer container({10.0, 10.0, 1.0}, 1.0);
+    Particle particle_outside_right = Particle({10.9, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);
+    Particle particle_outside_left = Particle({-0.9, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);
+    container.addParticle(particle_outside_right);  // Outside right
+    container.addParticle(particle_outside_left);  // Outside left
     container.emplaceParticle({5.0, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Inside
+
+    particle_outside_right.getX()[0] = 10.9;
+    particle_outside_left.getX()[0] = -0.9;
 
     container.updateContainer(BoundaryCondition::Outflow, BoundaryCondition::Outflow,
         BoundaryCondition::Outflow, BoundaryCondition::Outflow,
@@ -21,7 +25,7 @@ TEST(LinkedCellContainerTest, RemovesParticlesOutsideDomain) {
 }
 //tests if ghost particles are created for particles near the X boarder
 TEST(LinkedCellContainerTest, CreatesGhostParticlesXBoundaries) {
-    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+    LinkedCellContainer container({10.0, 10.0, 1.0}, 1.0);
 
     container.emplaceParticle({0.5, 5.0, 0.0}, {0., 0., 0.}, 1., 0, 5, 1, 0);   // Near left wall
     container.emplaceParticle({9.5, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Near right wall
@@ -38,7 +42,7 @@ TEST(LinkedCellContainerTest, CreatesGhostParticlesXBoundaries) {
 }
 //tests if ghost particles are created for particles near the Y boarder
 TEST(LinkedCellContainerTest, CreatesGhostParticlesYBoundaries) {
-    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+    LinkedCellContainer container({10.0, 10.0, 1.0}, 1.0);
 
     container.emplaceParticle({5.0, 0.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Near bottom wall
     container.emplaceParticle({5.0, 9.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Near top wall
@@ -56,7 +60,7 @@ TEST(LinkedCellContainerTest, CreatesGhostParticlesYBoundaries) {
 }
 // tests if ghost particles are (not) created/ removed with mixed boundary conditions
 TEST(LinkedCellContainerTest, MixedBoundaryConditions) {
-    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+    LinkedCellContainer container({10.0, 10.0, 1.0}, 1.0);
 
     container.emplaceParticle({0.5, 0.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);  // Lower-left corner
     container.emplaceParticle({10.9, 9.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0); // outside of side not reflective
@@ -74,7 +78,7 @@ TEST(LinkedCellContainerTest, MixedBoundaryConditions) {
 }
 // tests if mirrored particles are created in X direction
 TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInX) {
-    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+    LinkedCellContainer container({10.0, 10.0, 1.0}, 1.0);
 
     container.emplaceParticle({0.5, 5.0, 0.0}, {1., 0., 0.}, 1., 0, 5, 1, 0);   // Near left wall
     container.emplaceParticle({9.5, 5.0, 0.0}, {-1., 0., 0.}, 1., 0, 5, 1, 0); // Near right wall
@@ -90,7 +94,7 @@ TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInX) {
 }
 // tests if mirrored particles are created in y direction
 TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInY) {
-    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+    LinkedCellContainer container({10.0, 10.0, 1.0}, 1.0);
 
     container.emplaceParticle({5.0, 0.5, 0.0}, {0., 1., 0.}, 1., 0, 5, 1, 0);   // Near bottom
     container.emplaceParticle({5.0, 9.5, 0.0}, {0., -1., 0.}, 1., 0, 5, 1, 0); // Near top
@@ -108,7 +112,7 @@ TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInY) {
 // tests if mirrored particles are created + corner mirrored particles
 TEST(LinkedCellContainerTest, CreatesGhostParticlesDiagonalPeriodic)
 {
-    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+    LinkedCellContainer container({10.0, 10.0, 1.0}, 1.0);
 
     container.emplaceParticle({0.5, 0.5, 0.0}, {0., 0., 0.}, 1., 0, 5, 1, 0);
 
