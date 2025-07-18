@@ -95,7 +95,8 @@ TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
 TEST(LennardJonesForceCalculatorTest, GhostParticleDoesNotApplyForceIfTooFar) {
     LinkedCellContainer c({10.0, 10.0, 0.0}, 1.0);
     c.emplaceParticle({0.9, 5.0, 0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
-    c.updateContainer(BoundaryCondition::Reflecting, BoundaryCondition::Outflow, BoundaryCondition::Outflow, BoundaryCondition::Outflow);
+    c.updateContainer(BoundaryCondition::Reflecting, BoundaryCondition::Outflow, BoundaryCondition::Outflow,
+                    BoundaryCondition::Outflow, BoundaryCondition::Outflow, BoundaryCondition::Outflow);
     c.forEachParticle([](Particle& p){ p.getF() = {0.0,0.0,0.0}; });
 
     LennardJonesForceCalculator calc;

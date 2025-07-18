@@ -10,6 +10,7 @@ TEST(LinkedCellContainerTest, RemovesParticlesOutsideDomain) {
     container.emplaceParticle({5.0, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Inside
 
     container.updateContainer(BoundaryCondition::Outflow, BoundaryCondition::Outflow,
+        BoundaryCondition::Outflow, BoundaryCondition::Outflow,
         BoundaryCondition::Outflow, BoundaryCondition::Outflow);  // all outflow
 
     int particle_count = 0;
@@ -27,7 +28,8 @@ TEST(LinkedCellContainerTest, CreatesGhostParticlesXBoundaries) {
     container.emplaceParticle({3.0, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Not near wall
 
     container.updateContainer(BoundaryCondition::Reflecting, BoundaryCondition::Reflecting,
-        BoundaryCondition::Outflow, BoundaryCondition::Outflow);
+        BoundaryCondition::Outflow, BoundaryCondition::Outflow
+        , BoundaryCondition::Outflow, BoundaryCondition::Outflow);
     int particle_count = 0;
     container.forEachParticle([&particle_count](Particle& p) {
         particle_count++;
@@ -43,7 +45,8 @@ TEST(LinkedCellContainerTest, CreatesGhostParticlesYBoundaries) {
     container.emplaceParticle({3.0, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Not near a wall
 
     container.updateContainer(BoundaryCondition::Outflow, BoundaryCondition::Outflow,
-        BoundaryCondition::Reflecting, BoundaryCondition::Reflecting);
+        BoundaryCondition::Reflecting, BoundaryCondition::Reflecting,
+        BoundaryCondition::Outflow, BoundaryCondition::Outflow);
 
     int particle_count = 0;
     container.forEachParticle([&particle_count](Particle& p) {
@@ -59,7 +62,8 @@ TEST(LinkedCellContainerTest, MixedBoundaryConditions) {
     container.emplaceParticle({10.9, 9.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0); // outside of side not reflective
 
     container.updateContainer(BoundaryCondition::Reflecting, BoundaryCondition::Outflow,
-        BoundaryCondition::Outflow, BoundaryCondition::Reflecting);  // left & top reflective
+        BoundaryCondition::Outflow, BoundaryCondition::Reflecting,
+        BoundaryCondition::Outflow, BoundaryCondition::Outflow);  // left & top reflective
 
     int particle_count = 0;
     container.forEachParticle([&particle_count](Particle& p) {
@@ -76,6 +80,7 @@ TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInX) {
     container.emplaceParticle({9.5, 5.0, 0.0}, {-1., 0., 0.}, 1., 0, 5, 1, 0); // Near right wall
 
     container.updateContainer(BoundaryCondition::Periodic, BoundaryCondition::Periodic,
+                              BoundaryCondition::Outflow, BoundaryCondition::Outflow,
                               BoundaryCondition::Outflow, BoundaryCondition::Outflow);
     int particle_count = 0;
     container.forEachParticle([&particle_count](Particle& p) {
@@ -91,7 +96,8 @@ TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInY) {
     container.emplaceParticle({5.0, 9.5, 0.0}, {0., -1., 0.}, 1., 0, 5, 1, 0); // Near top
 
     container.updateContainer(BoundaryCondition::Outflow, BoundaryCondition::Outflow,
-                              BoundaryCondition::Periodic, BoundaryCondition::Periodic);
+                              BoundaryCondition::Periodic, BoundaryCondition::Periodic,
+                                BoundaryCondition::Outflow, BoundaryCondition::Outflow);
 
     int particle_count = 0;
     container.forEachParticle([&particle_count](Particle& p) {
@@ -108,7 +114,8 @@ TEST(LinkedCellContainerTest, CreatesGhostParticlesDiagonalPeriodic)
 
 
     container.updateContainer(BoundaryCondition::Periodic, BoundaryCondition::Periodic,
-                               BoundaryCondition::Periodic, BoundaryCondition::Periodic);
+                               BoundaryCondition::Periodic, BoundaryCondition::Periodic,
+                                BoundaryCondition::Outflow, BoundaryCondition::Outflow);
     int particle_count = 0;
     container.forEachParticle([&particle_count](Particle& p) {
         particle_count++;
@@ -135,7 +142,8 @@ TEST(LinkedCellContainerTest, DiagonalPeriodicForce) {
     container.addParticle(p2);
 
     container.updateContainer(BoundaryCondition::Periodic, BoundaryCondition::Periodic,
-        BoundaryCondition::Periodic, BoundaryCondition::Periodic);
+        BoundaryCondition::Periodic, BoundaryCondition::Periodic,
+        BoundaryCondition::Outflow, BoundaryCondition::Outflow);
 
     // Reset forces
     container.forEachParticle([](Particle& p) {

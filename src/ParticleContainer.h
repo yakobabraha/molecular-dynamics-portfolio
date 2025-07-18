@@ -43,8 +43,11 @@ public:
     /// @param right_bc  Boundary condition on the right (x+) face.
     /// @param bottom_bc Boundary condition on the bottom (y-) face.
     /// @param top_bc    Boundary condition on the top (y+) face.
+    /// @param front_bc  Boundary condition on the bottom (z+) face.
+    /// @param back_bc   Boundary condition on the top (z-) face.
     virtual void updateContainer(BoundaryCondition left_bc, BoundaryCondition right_bc,
-                                 BoundaryCondition bottom_bc, BoundaryCondition top_bc) = 0;
+                                 BoundaryCondition bottom_bc, BoundaryCondition top_bc,
+                                    BoundaryCondition front_bc, BoundaryCondition back_bc) = 0;
 
     /// @brief Delete all halo particles from the container.
     virtual void deleteHaloParticles() = 0;

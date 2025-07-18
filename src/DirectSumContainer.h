@@ -48,7 +48,8 @@ public:
 
     /// @copydoc ParticleContainer::updateContainer
     void updateContainer(BoundaryCondition left_bc, BoundaryCondition right_bc,
-                         BoundaryCondition bottom_bc, BoundaryCondition top_bc) override;
+                         BoundaryCondition bottom_bc, BoundaryCondition top_bc,
+                         BoundaryCondition front_bc, BoundaryCondition back_bc) override;
 
     /// @copydoc ParticleContainer::deleteHaloParticles
     void deleteHaloParticles() override;

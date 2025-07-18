@@ -54,7 +54,8 @@ std::vector<Particle>::iterator DirectSumContainer::end() {
  * @brief does nothing here because there are no cells (but updateContainer important for linkedCellContainer)
  */
 void DirectSumContainer::updateContainer(BoundaryCondition left_bc, BoundaryCondition right_bc,
-        BoundaryCondition bottom_bc, BoundaryCondition top_bc){}
+        BoundaryCondition bottom_bc, BoundaryCondition top_bc,
+        BoundaryCondition front_bc, BoundaryCondition back_bc){}
 /**
  * @brief does nothing here because there is no domain (but important for linkedCellContainer)
  */

@@ -9,18 +9,19 @@ class LinkedCellContainer : public ParticleContainer{
 private:
     std::vector<std::vector<Particle>> cells;
     std::array<double, 3> domain_size;
-    std::array<size_t, 2> num_cells;
-    std::array<double, 2> cell_size;
+    std::array<size_t, 3> num_cells;
+    std::array<double, 3> cell_size;
     size_t num_particles;
     double cutoff;
 
     [[nodiscard]]
-    size_t getCellIndex(size_t x, size_t y) const;
+    size_t getCellIndex(size_t x, size_t y, size_t z) const;
     [[nodiscard]]
     size_t getCellIndexForPosition(const std::array<double, 3>& pos) const;
     void updateCells();
     void createGhostParticles(BoundaryCondition left_bc, BoundaryCondition right_bc,
-        BoundaryCondition bottom_bc, BoundaryCondition top_bc);
+    BoundaryCondition bottom_bc, BoundaryCondition top_bc, BoundaryCondition front_bc,
+    BoundaryCondition back_bc);
 public:
     LinkedCellContainer(std::array<double, 3> domain_size, double cutoff);
     ~LinkedCellContainer() override = default;
@@ -32,7 +33,8 @@ public:
     size_t getParticleNum() const override;
 
     void updateContainer(BoundaryCondition left_bc, BoundaryCondition right_bc,
-        BoundaryCondition bottom_bc, BoundaryCondition top_bc) override;
+        BoundaryCondition bottom_bc, BoundaryCondition top_bc, BoundaryCondition front_bc,
+        BoundaryCondition back_bc) override;
     void deleteHaloParticles() override;
 
     void forEachParticle(const std::function<void(Particle&)>& f, bool only_normal = false) override;

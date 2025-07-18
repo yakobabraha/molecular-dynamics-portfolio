@@ -126,6 +126,8 @@ int main(int argc, char *argsv[]) {
     BoundaryCondition right_bc   = stringToBoundaryCondition(boundary_conditions["right"]);
     BoundaryCondition bottom_bc   = stringToBoundaryCondition(boundary_conditions["bottom"]);
     BoundaryCondition top_bc   = stringToBoundaryCondition(boundary_conditions["top"]);
+	BoundaryCondition back_bc     = stringToBoundaryCondition(boundary_conditions["back"]);
+	BoundaryCondition front_bc    = stringToBoundaryCondition(boundary_conditions["front"]);
 
     int iteration = 0;
 
@@ -139,7 +141,7 @@ int main(int argc, char *argsv[]) {
 
     while (current_time < end_time) {
         calculateX();
-        container->updateContainer(left_bc, right_bc, bottom_bc, top_bc);
+        container->updateContainer(left_bc, right_bc, bottom_bc, top_bc, front_bc, back_bc);
 
 
         if(apply_smoothed_lj) {
