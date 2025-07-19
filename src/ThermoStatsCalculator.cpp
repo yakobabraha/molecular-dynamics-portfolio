@@ -33,11 +33,11 @@ double ThermoStatsCalculator::computeDiffusion(ParticleContainer& container) {
         std::array<double,3> dx;
 
         for (int d = 0; d < 3; ++d) {
-            double Δ = x[d] - refPos[idx][d];
+            double delta = x[d] - refPos[idx][d];
             double L = (d==0 ? Lx : (d==1 ? Ly : Lz));
             // minimum‐image unwrapping
-            Δ -= std::round(Δ / L) * L;
-            dx[d] = Δ;
+            delta -= std::round(delta / L) * L;
+            dx[d] = delta;
             newRef[idx][d] = x[d];
         }
 
@@ -58,23 +58,33 @@ std::vector<double> ThermoStatsCalculator::computeRDF(
     std::vector<size_t> hist(nBins, 0);
 
     // accumulate pair‐wise distances
-    container.forEachParticlePair([&](Particle& pi, Particle& pj){
-        auto const& xi = pi.getX();
-        auto const& xj = pj.getX();
+    size_t i = 0;
+    container.forEachParticle([&](Particle& pi) {
+        size_t j = 0;
+        container.forEachParticle([&](Particle& pj) {
+            if (j <= i) {
+                j++;
+                return;
+            }
+            auto const& xi = pi.getX();
+            auto const& xj = pj.getX();
 
-        double dx = xi[0] - xj[0];
-        dx -= std::round(dx / Lx) * Lx;
-        double dy = xi[1] - xj[1];
-        dy -= std::round(dy / Ly) * Ly;
-        double dz = xi[2] - xj[2];
-        dz -= std::round(dz / Lz) * Lz;
+            double dx = xi[0] - xj[0];
+            dx -= std::round(dx / Lx) * Lx;
+            double dy = xi[1] - xj[1];
+            dy -= std::round(dy / Ly) * Ly;
+            double dz = xi[2] - xj[2];
+            dz -= std::round(dz / Lz) * Lz;
 
-        double r = std::sqrt(dx*dx + dy*dy + dz*dz);
-        if (r < rMax) {
-            size_t bin = static_cast<size_t>(r / dr);
-            hist[bin]++;
-        }
-    });
+            double r = std::sqrt(dx*dx + dy*dy + dz*dz);
+            if (r < rMax) {
+                size_t bin = static_cast<size_t>(r / dr);
+                hist[bin]++;
+            }
+            j++;
+        }, true);
+        i++;
+    }, true);
 
     // normalize to g(r)
     double vol = Lx * Ly * Lz;

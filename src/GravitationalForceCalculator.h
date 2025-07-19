@@ -29,15 +29,11 @@ public:
 
             double dist = std::sqrt(dist_squared);
             double dist_cubed = dist * dist * dist;
-            if (dist_cubed < 1e-12) return;
+            if (dist_cubed < 1e-12) return std::array<double, 3>{0.0, 0.0, 0.0};
 
             double factor = (p1.getM() * p2.getM()) / dist_cubed;
 
-            for (int i = 0; i < 3; ++i) {
-                double f = factor * dx[i];
-                p1.getF()[i] += f;
-                p2.getF()[i] -= f;
-            }
+            return std::array<double, 3>{factor * dx[0], factor * dx[1], factor * dx[2]};
         });
     }
 

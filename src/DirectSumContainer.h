@@ -59,5 +59,5 @@ public:
                          bool only_normal = false) override;
 
     /// @copydoc ParticleContainer::forEachParticlePair
-    void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) override;
+    void forEachParticlePair(const std::function<std::array<double, 3>(Particle&, Particle&)>& f) override;
 };
