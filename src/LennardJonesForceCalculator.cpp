@@ -134,32 +134,32 @@ void LennardJonesForceCalculator::computeSmoothedLJForces(
         double rl,
         double rc)
 {
-    container.forEachParticlePair([&](Particle& pi, Particle& pj) {
-        // 1) mixing rules per pair
-        const double sigma_i = pi.getSigma();
-        const double sigma_j = pj.getSigma();
-        const double eps_i   = pi.getEpsilon();
-        const double eps_j   = pj.getEpsilon();
-        const double sigma_ij= 0.5 * (sigma_i + sigma_j);
-        const double eps_ij  = std::sqrt(eps_i * eps_j);
+    // 1) Clear previous forces
+    container.forEachParticle([](Particle& p){
+        p.getF().fill(0.0);
+    });
 
-        // 2) displacement & squared distance
+    // 2) Now apply smoothed‐LJ per pair
+    container.forEachParticlePair([&](Particle& pi, Particle& pj) {
+        // mixing rules
+        const double sigma_ij = 0.5 * (pi.getSigma() + pj.getSigma());
+        const double eps_ij   = std::sqrt(pi.getEpsilon() * pj.getEpsilon());
+
+        // displacement & squared distance
         double dx[3], r2 = 0.0;
         for (int d = 0; d < 3; ++d) {
             dx[d] = pi.getX()[d] - pj.getX()[d];
             r2   += dx[d] * dx[d];
         }
         double r = std::sqrt(r2);
-        // 3) call the smoothed‐LJ force mag with mixed ε,σ
-        double Fm = SmoothedLJForceMag(r, r2, eps_ij, sigma_ij, rl, rc);
+        if (r < 1e-12) return;
 
-        // 4) apply if inside cutoff
-        if (r > 1e-12) {
-            for (int d = 0; d < 3; ++d) {
-                double f = Fm * dx[d] / r;
-                pi.getF()[d] += f;
-                pj.getF()[d] -= f;
-            }
+        // compute force magnitude and apply
+        double Fm = SmoothedLJForceMag(r, r2, eps_ij, sigma_ij, rl, rc);
+        for (int d = 0; d < 3; ++d) {
+            double f = Fm * dx[d] / r;
+            pi.getF()[d]  += f;
+            pj.getF()[d]  -= f;
         }
     });
 }

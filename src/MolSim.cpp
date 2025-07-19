@@ -99,13 +99,13 @@ int main(int argc, char *argsv[]) {
         );
 
 
-        thermostat.brownianKick(*container);
-
         // initialize container
         container = std::make_unique<LinkedCellContainer>(domain_size, cutoff_radius);
 
         // generate particles
         CuboidXsdReader::readParticlesFromXml(*container, argsv[1], domain_size);
+
+        thermostat.brownianKick(*container);
 
         pulledParticles = CuboidXsdReader::selectPullTargets(*container, out_pull_config);
 
@@ -226,8 +226,8 @@ void calculateX() {
     for (int i = 0; i < 3; i++) {
       p.getX()[i] += p.getV()[i] * delta_t +  delta_t * delta_t * 0.5 * p.getF()[i] / p.getM();
     }
-    p.getOldF() = p.getF()  ;
-    p.getF() = {0};
+    p.getOldF() = p.getF();
+    p.getF().fill(0.0);
   });
 }
 /**
