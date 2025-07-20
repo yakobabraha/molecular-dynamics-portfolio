@@ -112,19 +112,19 @@ TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInY) {
 // tests if mirrored particles are created + corner mirrored particles
 TEST(LinkedCellContainerTest, CreatesGhostParticlesDiagonalPeriodic)
 {
-    LinkedCellContainer container({10.0, 10.0, 1.0}, 1.0);
+    LinkedCellContainer container({10.0, 10.0, 10.0}, 1.0);
 
-    container.emplaceParticle({0.5, 0.5, 0.0}, {0., 0., 0.}, 1., 0, 5, 1, 0);
+    container.emplaceParticle({0.5, 0.5, 0.5}, {0., 0., 0.}, 1., 0, 5, 1, 0);
 
 
     container.updateContainer(BoundaryCondition::Periodic, BoundaryCondition::Periodic,
                                BoundaryCondition::Periodic, BoundaryCondition::Periodic,
-                                BoundaryCondition::Outflow, BoundaryCondition::Outflow);
+                                BoundaryCondition::Periodic, BoundaryCondition::Periodic);
     int particle_count = 0;
     container.forEachParticle([&particle_count](Particle& p) {
         particle_count++;
     });
-    EXPECT_GE(particle_count, 4);  // 1 original + 3 ghost
+    EXPECT_GE(particle_count, 8);  // 1 original + 26 ghost
 }
 // tests if periodic force is applied (diagonally)
 TEST(LinkedCellContainerTest, DiagonalPeriodicForce) {

@@ -19,6 +19,7 @@ TEST(DirectSumContainerTest, ForEachParticlePair) {
     {
         p1.getX()[0] += 1;
         p2.getX()[0] += 1;
+        return std::array<double, 3>{};
     });
     for (auto it = container.getParticles().begin(); it != container.getParticles().end(); ++it)
     {
