@@ -5,6 +5,10 @@
 #pragma once
 #include "ParticleContainer.h"
 
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+
 class LinkedCellContainer : public ParticleContainer{
 private:
     std::vector<std::vector<Particle>> cells;
@@ -14,6 +18,10 @@ private:
     size_t num_particles;
     double cutoff;
     int parallel_strategy;
+
+#ifdef _OPENMP
+    std::vector<omp_lock_t> cellLocks;
+#endif
 
     [[nodiscard]]
     size_t getCellIndex(size_t x, size_t y, size_t z) const;

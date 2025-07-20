@@ -8,6 +8,10 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
+#ifdef _OPENMP
+#include <omp.h>
+#endif
+
 LinkedCellContainer::LinkedCellContainer(std::array<double, 3> domain_size, double cutoff, int parallel_strategy)
     : domain_size(domain_size), cutoff(cutoff), parallel_strategy(parallel_strategy){
     num_particles = 0;
@@ -30,6 +34,18 @@ LinkedCellContainer::LinkedCellContainer(std::array<double, 3> domain_size, doub
     }
 
     cells.resize(num_cells[0] * num_cells[1] * num_cells[2]);
+
+    if (parallel_strategy > 0) {
+#ifdef _OPENMP
+        if (parallel_strategy == 2 && cellLocks.empty()) {
+            cellLocks.resize(cells.size());
+            for (auto& lock : cellLocks) {
+                omp_init_lock(&lock);
+            }
+        }
+    SPDLOG_INFO("Number of threads: {}", omp_get_max_threads());
+#endif
+    }
 }
 
 size_t LinkedCellContainer::getCellIndex(size_t x, size_t y, size_t z) const {
@@ -371,7 +387,7 @@ void LinkedCellContainer::forEachParticlePair(
     const std::function<std::array<double, 3>(Particle&, Particle&)>& f
 )
 {
-    // parallelStrategy 0 = serial, 1 = buffer, 2 = lock
+    // parallel_strategy 0 = serial, 1 = buffer, 2 = lock
     /*
     Neighbors "forward" to avoid double computation: (2D)
     [N] [N] [N]
@@ -391,19 +407,10 @@ void LinkedCellContainer::forEachParticlePair(
 #endif
     //Strategy 1: Local buffers
     std::vector<std::unordered_map<Particle*, std::array<double, 3>>> localBuffers(maxThreads);
-    // Strategy 2: Cell Locks (initialize)
-    if (parallel_strategy == 2) {
-#ifdef _OPENMP
-        if (cellLocks.empty()) {
-            cellLocks.resize(cells.size());
-            for (auto& lock : cellLocks) {
-                omp_init_lock(&lock);
-            }
-        }
-#endif
-    }
+    // Strategy 2: Cell Locks (initialize in the constructor)
 
-#pragma omp parallel for collapse(3) schedule(dynamic) if(parallelStrategy > 0)
+
+#pragma omp parallel for collapse(3) schedule(dynamic) if(parallel_strategy > 0)
 	for (size_t z = 0; z < num_cells[2]; ++z) {
         for (size_t y = 0; y < num_cells[1]; ++y) {
             for (size_t x = 0; x < num_cells[0]; ++x) {
@@ -418,7 +425,7 @@ void LinkedCellContainer::forEachParticlePair(
 #endif
                 if (parallel_strategy == 2) {
 #ifdef _OPENMP
-                    omp_set_lock(&cellLocks[thisCellIdx]);
+                    omp_set_lock(&cellLocks[thisIdx]);
 #endif
                 }
 				// 1. Pairs in the same cell

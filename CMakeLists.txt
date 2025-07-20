@@ -78,3 +78,12 @@ if(CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
         target_link_options(${tgt} PRIVATE -pg)
     endforeach()
 endif()
+
+#───────────────────────────────────── OpenMP
+find_package(OpenMP)
+
+if(OpenMP_CXX_FOUND)
+    message(STATUS "OpenMP found – enabling parallelization")
+    target_link_libraries(MolSim PRIVATE OpenMP::OpenMP_CXX)
+    target_link_libraries(molsim_core PRIVATE OpenMP::OpenMP_CXX)
+endif()

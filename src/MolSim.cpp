@@ -99,7 +99,7 @@ int main(int argc, char *argsv[]) {
         );
 
 
-        int parallel_strategy = 2;
+        int parallel_strategy = 1;
 
         // initialize container
         container = std::make_unique<LinkedCellContainer>(domain_size, cutoff_radius, parallel_strategy);
