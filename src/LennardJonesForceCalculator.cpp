@@ -28,7 +28,7 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
 
         // Ghost-particle cutoff check
         bool isGhost = (pi.getState() == 1 || pj.getState() == 1);
-        if (isGhost && r_squared >= rep_cut2) return;
+        if (isGhost && r_squared >= rep_cut2) return std::array<double, 3>{0.0, 0.0, 0.0};
 
         // Compute inverse distances
         const double inv_r2   = 1.0 / r_squared;
@@ -39,12 +39,7 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
         // LJ scalar factor
         const double scalar   = 24.0 * eps_ij * inv_r2 * (2.0 * inv_r12 - inv_r6);
 
-        // Apply forces (Newton's third law)
-        for (int d = 0; d < 3; ++d) {
-            const double f_comp = scalar * r_ij[d];
-            if (pi.getState() != 1) pi.getF()[d] += f_comp;
-            if (pj.getState() != 1) pj.getF()[d] -= f_comp;
-        }
+        return std::array<double, 3>{scalar * r_ij[0], scalar * r_ij[1], scalar * r_ij[2]};
     });
 }
 
@@ -65,7 +60,7 @@ void LennardJonesForceCalculator::computeRepulsiveForces(ParticleContainer& cont
         // 3) Repulsive cutoff squared: (2^(1/6)*σ)^2 == 2^(1/3)*σ^2
         double sigma2   = sigma_ij * sigma_ij;
         double rc2      = 1.2599210498948732 * sigma2;  // ≈2^(1/3)*σ²
-        if (r2 >= rc2) return;  // no force beyond cutoff
+        if (r2 >= rc2) return std::array<double, 3>{0.0, 0.0, 0.0};  // no force beyond cutoff
 
         // 4) Repulsive‐only force magnitude: derivative of (σ/r)^12
         double inv_r2  = 1.0 / r2;
@@ -74,12 +69,8 @@ void LennardJonesForceCalculator::computeRepulsiveForces(ParticleContainer& cont
         double inv_r12 = inv_r6 * inv_r6;           // (σ/r)^12
         double scalar  = 48.0 * eps_ij * inv_r2 * inv_r12;  //  d/dr of (σ/r)^12
 
-        // 5) Apply forces (Newton’s 3rd law)
-        for (int d = 0; d < 3; ++d) {
-            double f = scalar * dx[d];
-            pi.getF()[d] += f;
-            pj.getF()[d] -= f;
-        }
+
+        return std::array<double, 3>{scalar * dx[0], scalar * dx[1], scalar * dx[2]};
     });
 }
 
@@ -134,12 +125,6 @@ void LennardJonesForceCalculator::computeSmoothedLJForces(
         double rl,
         double rc)
 {
-    // 1) Clear previous forces
-    container.forEachParticle([](Particle& p){
-        p.getF().fill(0.0);
-    });
-
-    // 2) Now apply smoothed‐LJ per pair
     container.forEachParticlePair([&](Particle& pi, Particle& pj) {
         // mixing rules
         const double sigma_ij = 0.5 * (pi.getSigma() + pj.getSigma());
@@ -152,14 +137,16 @@ void LennardJonesForceCalculator::computeSmoothedLJForces(
             r2   += dx[d] * dx[d];
         }
         double r = std::sqrt(r2);
-        if (r < 1e-12) return;
+        if (r < 1e-12) return std::array<double, 3>{0.0, 0.0, 0.0};;
 
         // compute force magnitude and apply
         double Fm = SmoothedLJForceMag(r, r2, eps_ij, sigma_ij, rl, rc);
-        for (int d = 0; d < 3; ++d) {
-            double f = Fm * dx[d] / r;
-            pi.getF()[d]  += f;
-            pj.getF()[d]  -= f;
+
+        // 4) apply if inside cutoff
+        if (r > 1e-12) {
+            return std::array<double, 3>{Fm * dx[0] / r, Fm * dx[1] / r, Fm * dx[2] / r};
+        } else {
+            return std::array<double, 3>{0.0, 0.0, 0.0};
         }
     });
 }

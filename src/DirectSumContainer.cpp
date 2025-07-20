@@ -72,13 +72,15 @@ void DirectSumContainer::forEachParticle(const std::function<void(Particle&)>& f
 }
 
 
-/**
- * @brief applies given function to all particle pairs
- */
-void DirectSumContainer::forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) {
+/// @copydoc ParticleContainer::forEachParticlePair
+void DirectSumContainer::forEachParticlePair(const std::function<std::array<double, 3>(Particle&, Particle&)>& f) {
     for (size_t i = 0; i < particles.size(); ++i) {
         for (size_t j = i + 1; j < particles.size(); ++j) {
-            f(particles[i], particles[j]);
+            auto force = f(particles[i], particles[j]);
+            for (int d = 0; d < 3; d++) {
+                particles[i].getF()[d] += force[d];
+                particles[j].getF()[d] -= force[d];
+            }
         }
     }
 }

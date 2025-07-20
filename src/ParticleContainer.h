@@ -59,10 +59,10 @@ public:
     virtual void forEachParticle(const std::function<void(Particle&)>& f,
                                  bool only_normal = false) = 0;
 
-    /// @brief Apply a function to every unique pair of particles.
+    /// @brief Apply a force function to every unique pair of particles.
     ///
-    /// @param f A function taking two Particle& references.
-    virtual void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) = 0;
+    /// @param f A function taking two Particle& references returning the force.
+    virtual void forEachParticlePair(const std::function<std::array<double, 3>(Particle&, Particle&)>& f) = 0;
 };
 
 #endif // PARTICLECONTAINER_H

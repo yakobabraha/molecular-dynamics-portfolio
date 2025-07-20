@@ -29,8 +29,8 @@
             <M>1.0</M>
             <Vx>0.0</Vx><Vy>-10.0</Vy><Vz>0.0</Vz>
             <ThermalVel>0.1</ThermalVel>
-            <Sigma>5.0</Sigma>
-            <Epsilon>1.0</Epsilon>
+            <Sigma>1.0</Sigma>
+            <Epsilon>5.0</Epsilon>
             <Type>0</Type>
         </Cuboid>
         <Cuboid>
@@ -40,8 +40,8 @@
             <M>1.0</M>
             <Vx>0.0</Vx><Vy>10.0</Vy><Vz>5.0</Vz>
             <ThermalVel>0.1</ThermalVel>
-            <Sigma>5.0</Sigma>
-            <Epsilon>1.0</Epsilon>
+            <Sigma>1.0</Sigma>
+            <Epsilon>5.0</Epsilon>
             <Type>1</Type>
         </Cuboid>
         <Cuboid>
@@ -51,8 +51,8 @@
             <M>1.0</M>
             <Vx>10.0</Vx><Vy>0.0</Vy><Vz>0.0</Vz>
             <ThermalVel>0.1</ThermalVel>
-            <Sigma>5.0</Sigma>
-            <Epsilon>1.0</Epsilon>
+            <Sigma>1.0</Sigma>
+            <Epsilon>5.0</Epsilon>
             <Type>2</Type>
         </Cuboid>
         <Cuboid>
@@ -62,9 +62,31 @@
             <M>1.0</M>
             <Vx>-10.0</Vx><Vy>0.0</Vy><Vz>0.0</Vz>
             <ThermalVel>0.1</ThermalVel>
-            <Sigma>5.0</Sigma>
-            <Epsilon>1.0</Epsilon>
+            <Sigma>1.0</Sigma>
+            <Epsilon>5.0</Epsilon>
             <Type>3</Type>
+        </Cuboid>
+        <Cuboid>
+            <X>3.0</X><Y>3.0</Y><Z>3.0</Z>
+            <N1>1</N1><N2>1</N2><N3>1</N3>
+            <H>1.1225</H>
+            <M>1.0</M>
+            <Vx>-5.0</Vx><Vy>-5.0</Vy><Vz>-5.0</Vz>
+            <ThermalVel>0.1</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>5.0</Epsilon>
+            <Type>4</Type>
+        </Cuboid>
+        <Cuboid>
+            <X>9.0</X><Y>3.0</Y><Z>3.0</Z>
+            <N1>1</N1><N2>1</N2><N3>1</N3>
+            <H>1.1225</H>
+            <M>1.0</M>
+            <Vx>0.0</Vx><Vy>-5.0</Vy><Vz>-5.0</Vz>
+            <ThermalVel>0.1</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>5.0</Epsilon>
+            <Type>5</Type>
         </Cuboid>
     </Cuboids>
 
