@@ -13,6 +13,7 @@ private:
     std::array<double, 3> cell_size;
     size_t num_particles;
     double cutoff;
+    int parallel_strategy;
 
     [[nodiscard]]
     size_t getCellIndex(size_t x, size_t y, size_t z) const;
@@ -23,7 +24,7 @@ private:
     BoundaryCondition bottom_bc, BoundaryCondition top_bc, BoundaryCondition front_bc,
     BoundaryCondition back_bc);
 public:
-    LinkedCellContainer(std::array<double, 3> domain_size, double cutoff);
+    LinkedCellContainer(std::array<double, 3> domain_size, double cutoff, int parallel_strategy);
     ~LinkedCellContainer() override = default;
 
     void addParticle(const Particle& p) override;

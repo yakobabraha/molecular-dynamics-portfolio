@@ -93,7 +93,7 @@ TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
 
 //Tests that no forces are applied if too far away from ghost particle
 TEST(LennardJonesForceCalculatorTest, GhostParticleDoesNotApplyForceIfTooFar) {
-    LinkedCellContainer c({10.0, 10.0, 1.0}, 1.0);
+    LinkedCellContainer c({10.0, 10.0, 1.0}, 1.0, 0);
     c.emplaceParticle({0.9, 5.0, 0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
     c.updateContainer(BoundaryCondition::Reflecting, BoundaryCondition::Outflow, BoundaryCondition::Outflow,
                     BoundaryCondition::Outflow, BoundaryCondition::Outflow, BoundaryCondition::Outflow);

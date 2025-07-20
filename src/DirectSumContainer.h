@@ -14,7 +14,7 @@ class DirectSumContainer : public ParticleContainer {
 private:
     /// Internal storage of particles.
     std::vector<Particle> particles;
-
+    int parallel_strategy;
 public:
     DirectSumContainer() = default;
     ~DirectSumContainer() override = default;

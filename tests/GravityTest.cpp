@@ -68,7 +68,7 @@ TEST(GravitationalForceCalculatorTest, GravityAddsToLJForce) {
 TEST(GravitationalForceCalculatorTest, AppliesGravityInLinkedCellContainer) {
     constexpr std::array<double, 3> domainSize = {10.0, 10.0, 10.0};
     constexpr double cutoff = 1.0;
-    LinkedCellContainer container(domainSize, cutoff);
+    LinkedCellContainer container(domainSize, cutoff, 0);
 
     Particle p({1, 1, 1}, {0, 0, 0}, 1.5, 1, 1.0, 1.0, 0); // normal state particle
     container.emplaceParticle(p.getX(), p.getV(), p.getM(), p.getType(),

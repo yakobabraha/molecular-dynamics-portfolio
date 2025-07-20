@@ -8,8 +8,8 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-LinkedCellContainer::LinkedCellContainer(std::array<double, 3> domain_size, double cutoff)
-    : domain_size(domain_size), cutoff(cutoff) {
+LinkedCellContainer::LinkedCellContainer(std::array<double, 3> domain_size, double cutoff, int parallel_strategy)
+    : domain_size(domain_size), cutoff(cutoff), parallel_strategy(parallel_strategy){
     num_particles = 0;
     num_cells = {
         static_cast<size_t>(std::floor(domain_size[0] / cutoff)),
@@ -367,8 +367,11 @@ void LinkedCellContainer::forEachParticle(const std::function<void(Particle&)>& 
 }
 
 /// @copydoc ParticleContainer::forEachParticlePair
-void LinkedCellContainer::forEachParticlePair(const std::function<std::array<double, 3>(Particle&, Particle&)>& f)
+void LinkedCellContainer::forEachParticlePair(
+    const std::function<std::array<double, 3>(Particle&, Particle&)>& f
+)
 {
+    // parallelStrategy 0 = serial, 1 = buffer, 2 = lock
     /*
     Neighbors "forward" to avoid double computation: (2D)
     [N] [N] [N]
@@ -380,18 +383,56 @@ void LinkedCellContainer::forEachParticlePair(const std::function<std::array<dou
         {0, 0, 1}, {1, 0, 1}, {1, 1, 1}, {0, 1, 1},
         {-1, 1, 1}, {-1, 0, 1}, {-1, -1, 1}, {0, -1, 1}, {1, -1, 1}
     };
+
+#if defined(_OPENMP)
+    int maxThreads = omp_get_max_threads();
+#else
+    int maxThreads = 1;
+#endif
+    //Strategy 1: Local buffers
+    std::vector<std::unordered_map<Particle*, std::array<double, 3>>> localBuffers(maxThreads);
+    // Strategy 2: Cell Locks (initialize)
+    if (parallel_strategy == 2) {
+#ifdef _OPENMP
+        if (cellLocks.empty()) {
+            cellLocks.resize(cells.size());
+            for (auto& lock : cellLocks) {
+                omp_init_lock(&lock);
+            }
+        }
+#endif
+    }
+
+#pragma omp parallel for collapse(3) schedule(dynamic) if(parallelStrategy > 0)
 	for (size_t z = 0; z < num_cells[2]; ++z) {
         for (size_t y = 0; y < num_cells[1]; ++y) {
             for (size_t x = 0; x < num_cells[0]; ++x) {
-                auto& cell = cells[getCellIndex(x, y, z)];
+
+                int thisIdx = getCellIndex(x, y, z);
+                auto& cell = cells[thisIdx];
                 if (cell.empty()) continue;
+#ifdef _OPENMP
+                int tid = omp_get_thread_num();
+#else
+                int tid = 0;
+#endif
+                if (parallel_strategy == 2) {
+#ifdef _OPENMP
+                    omp_set_lock(&cellLocks[thisCellIdx]);
+#endif
+                }
 				// 1. Pairs in the same cell
                 for (size_t i = 0; i < cell.size(); ++i) {
                     for (size_t j = i + 1; j < cell.size(); ++j) {
                         auto force = f(cell[i], cell[j]);
                         for (int d = 0; d < 3; ++d) {
-                            cell[i].getF()[d] += force[d];
-                            cell[j].getF()[d] -= force[d];
+                            if (parallel_strategy == 1) {
+                                localBuffers[tid][&cell[i]][d] += force[d];
+                                localBuffers[tid][&cell[j]][d] -= force[d];
+                            } else {
+                                cell[i].getF()[d] += force[d];
+                                cell[j].getF()[d] -= force[d];
+                            }
                         }
                     }
                 }
@@ -404,16 +445,48 @@ void LinkedCellContainer::forEachParticlePair(const std::function<std::array<dou
                         nz >= static_cast<int>(num_cells[2]))
                         continue;
 
-                    auto& neighbor = cells[getCellIndex(nx, ny, nz)];
+                    int neighborIdx = getCellIndex(nx, ny, nz);
+                    auto& neighbor = cells[neighborIdx];
+
+                    if (parallel_strategy == 2) {
+#ifdef _OPENMP
+                        omp_set_lock(&cellLocks[neighborIdx]);
+#endif
+                    }
                     for (auto& p1 : cell) {
                         for (auto& p2 : neighbor) {
                             auto force = f(p1, p2);
                             for (int d = 0; d < 3; ++d) {
-                                p1.getF()[d] += force[d];
-                                p2.getF()[d] -= force[d];
+                                if (parallel_strategy == 1) {
+                                    localBuffers[tid][&p1][d] += force[d];
+                                    localBuffers[tid][&p2][d] -= force[d];
+                                } else {
+                                    p1.getF()[d] += force[d];
+                                    p2.getF()[d] -= force[d];
+                                }
                             }
                         }
                     }
+                    if (parallel_strategy == 2) {
+#ifdef _OPENMP
+                        omp_unset_lock(&cellLocks[neighborIdx]);
+#endif
+                    }
+                }
+                if (parallel_strategy == 2) {
+#ifdef _OPENMP
+                    omp_unset_lock(&cellLocks[thisIdx]);
+#endif
+                }
+            }
+        }
+    }
+    // strategy 1: Apply localBuffers
+    if (parallel_strategy == 1) {
+        for (int tid = 0; tid < maxThreads; ++tid) {
+            for (auto& [p, fvec] : localBuffers[tid]) {
+                for (int d = 0; d < 3; ++d) {
+                    p->getF()[d] += fvec[d];
                 }
             }
         }

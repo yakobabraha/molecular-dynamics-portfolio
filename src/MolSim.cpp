@@ -75,7 +75,7 @@ int main(int argc, char *argsv[]) {
     try {
         // Create container first
         // We need to extract domain and cutoff first, so use a temporary dummy
-        LinkedCellContainer dummy({1.0, 1.0, 1.0}, 1.0);
+        LinkedCellContainer dummy({1.0, 1.0, 1.0}, 1.0, 0);
         container = std::make_unique<LinkedCellContainer>(dummy);
 
 
@@ -99,8 +99,10 @@ int main(int argc, char *argsv[]) {
         );
 
 
+        int parallel_strategy = 2;
+
         // initialize container
-        container = std::make_unique<LinkedCellContainer>(domain_size, cutoff_radius);
+        container = std::make_unique<LinkedCellContainer>(domain_size, cutoff_radius, parallel_strategy);
 
         // generate particles
         CuboidXsdReader::readParticlesFromXml(*container, argsv[1], domain_size);

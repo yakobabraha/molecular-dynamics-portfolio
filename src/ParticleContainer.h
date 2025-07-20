@@ -62,6 +62,7 @@ public:
     /// @brief Apply a force function to every unique pair of particles.
     ///
     /// @param f A function taking two Particle& references returning the force.
+    /// @param parallelStrategy parallelizing strategy 0 = serial, 1 = buffer, 2 = lock
     virtual void forEachParticlePair(const std::function<std::array<double, 3>(Particle&, Particle&)>& f) = 0;
 };
 
