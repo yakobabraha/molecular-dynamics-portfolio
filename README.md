@@ -23,9 +23,10 @@ make
 ```
 
 ## Run Instructions
-After building the project, you can run the simulation using:
+After building the project, you can run the simulation in src:
 ```bash
-./MolSim src/<config.xml> 
+cd src
+../build/MolSim <config.xml> 
 ```
 For example:
 ```bash
