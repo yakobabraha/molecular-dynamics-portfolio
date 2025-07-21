@@ -1,9 +1,8 @@
 cmake_minimum_required(VERSION 3.10)
-
-# ─────────────────────────────────────  Projekt-Metadaten
+# ─────────────────────────────────────  Project-Metadata
 project(PSEMolDyn_GroupA VERSION 0.0.1 LANGUAGES CXX)
 
-# ─────────────────────────────────────  Logging-Level aus CMake-Cache
+# ─────────────────────────────────────  Logging-Level from CMake-Cache
 set(LOG_LEVEL_LIST TRACE DEBUG INFO WARN ERROR CRITICAL OFF)
 set(LOG_LEVEL INFO CACHE STRING "spdlog logging level")
 set_property(CACHE LOG_LEVEL PROPERTY STRINGS ${LOG_LEVEL_LIST})
@@ -13,27 +12,27 @@ if(LOG_LEVEL_INDEX EQUAL -1)
 endif()
 add_compile_definitions(SPDLOG_ACTIVE_LEVEL=${LOG_LEVEL_INDEX})
 
-# ─────────────────────────────────────  Standard-Einstellungen
+# ─────────────────────────────────────  Default settings
 set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "Debug;Release;RelWithDebInfo;MinSizeRel")
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
 endif()
 
-# ─────────────────────────────────────  XSD-Runtime (zur Header-Version des xsd-Compilers)
-set(XSD_RUNTIME_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libs/libxsd/usr/local/include)   # ← hier liegt xsd/*
+# ─────────────────────────────────────  XSD-Runtime (for header-version of xsd-compiler)
+set(XSD_RUNTIME_DIR ${CMAKE_CURRENT_SOURCE_DIR}/libs/libxsd/usr/local/include)   # ← xsd/*
 if(NOT EXISTS ${XSD_RUNTIME_DIR}/xsd)
     message(FATAL_ERROR "XSD runtime headers not found in ${XSD_RUNTIME_DIR}.")
 endif()
 
-# ─────────────────────────────────────  Quell­dateien
+# ─────────────────────────────────────  Source­files
 file(GLOB_RECURSE SRC_ALL CONFIGURE_DEPENDS
         ${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp
         )
 
-# main() soll *nicht* in der Objekt-Bibliothek landen:
+# main() should *not* be in the object library:
 list(FILTER SRC_ALL EXCLUDE REGEX ".*/main\\.cpp$|.*/MolSim\\.cpp$")
 
-# ─────────────────────────────────────  Kernbibliothek (einmal übersetzen)
+# ───────────────────────────────────── core library
 add_library(molsim_core STATIC ${SRC_ALL}
         src/HarmonicForceCalculator.h
         src/HarmonicForceCalculator.cpp src/ThermoStatsCalculator.h src/ThermoStatsCalculator.cpp)
@@ -44,10 +43,17 @@ target_include_directories(molsim_core
         ${CMAKE_CURRENT_SOURCE_DIR}/src
         ${XSD_RUNTIME_DIR}                    # xsd/… Runtime-Header
         )
-
+find_package(XercesC)
+if (XercesC_FOUND)
+    message(STATUS "XercesC found through find_package.")
+    set(XERCES_LIB XercesC::XercesC)
+else()
+    message(WARNING "XercesC not through find_package found. Used linking with 'xerces-c'.")
+    set(XERCES_LIB xerces-c)
+endif()
 target_link_libraries(molsim_core
         PUBLIC
-        xerces-c
+        ${XERCES_LIB}
         spdlog::spdlog
         )
 
@@ -61,9 +67,9 @@ add_executable(MolSim src/MolSim.cpp src/MolSimConfig.cxx src/outputWriter/vtk-u
         src/GravitationalForceCalculator.h src/MembraneGenerator.cpp src/ThermoStatsCalculator.h src/ThermoStatsCalculator.cpp)       # dein eigentliches main()
 target_link_libraries(MolSim PRIVATE molsim_core)
 
-# ─────────────────────────────────────  Abhängige Dritt­pakete (lokale cmake-Module)
+# ─────────────────────────────────────  dependent Third­packets (local cmake-modules)
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/modules)
-include(spdlog)           # installiert spdlog::spdlog
+include(spdlog)           # install spdlog::spdlog
 include(doxygen)
 include(fetchGoogleTest)
 
