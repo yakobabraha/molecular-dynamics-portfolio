@@ -6,10 +6,10 @@
 
     <!-- Global simulation parameters -->
     <SimulationParameters>
-        <EndTime>10</EndTime>
+        <EndTime>0.5</EndTime>
         <DeltaT>0.0005</DeltaT>
         <GravitationalConstant>-12.44</GravitationalConstant>
-        <NoOutput>true</NoOutput>
+        <NoOutput>false</NoOutput>
         <Thermostat>
             <Tinit>40.0</Tinit>
             <BrownianInit>true</BrownianInit>

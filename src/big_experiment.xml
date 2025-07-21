@@ -12,7 +12,7 @@
         <NoOutput>false</NoOutput>
         <Thermostat>
             <Tinit>40.0</Tinit>
-            <BrownianInit>false</BrownianInit>
+            <BrownianInit>true</BrownianInit>
             <Nthermostat>1000</Nthermostat>
         </Thermostat>
     </SimulationParameters>
@@ -51,7 +51,7 @@
         <X>300.0</X><Y>54.0</Y><Z>1.0</Z>
     </DomainSize>
 
-    <CutoffRadius>2.5</CutoffRadius>
+    <CutoffRadius>3.0</CutoffRadius>
 
     <BoundaryConditions>
         <BoundaryCondition><Direction>left</Direction><Type>periodic</Type></BoundaryCondition>
