@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MolSimConfig
+        xmlns="http://tum.de/molsim"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
+
+    <!-- Global simulation parameters -->
+    <SimulationParameters>
+        <EndTime>2</EndTime>
+        <DeltaT>0.0005</DeltaT>
+        <GravitationalConstant>9.81</GravitationalConstant>
+        <NoOutput>false</NoOutput>
+        <Thermostat>
+            <Tinit>1.2</Tinit>
+            <BrownianInit>true</BrownianInit>
+            <Nthermostat>5</Nthermostat>
+            <Target>2.5</Target>
+            <DeltaT>0.1</DeltaT>
+            <Gradual>true</Gradual>
+        </Thermostat>
+    </SimulationParameters>
+
+    <!-- Cuboid definitions -->
+    <Cuboids>
+        <Cuboid>
+            <X>1.0</X>
+            <Y>1.0</Y>
+            <Z>1.0</Z>
+            <N1>1</N1>
+            <N2>1</N2>
+            <N3>1</N3>
+            <H>1.0</H>
+            <M>1.0</M>
+            <Vx>10.0</Vx>
+            <Vy>0.0</Vy>
+            <Vz>0.0</Vz>
+            <ThermalVel>0.3</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>0.5</Epsilon>
+            <Type>0</Type>
+        </Cuboid>
+        <Cuboid>
+            <X>10.0</X>
+            <Y>1.0</Y>
+            <Z>1.0</Z>
+            <N1>1</N1>
+            <N2>1</N2>
+            <N3>1</N3>
+            <H>1.5</H>
+            <M>2.0</M>
+            <Vx>-10</Vx>
+            <Vy>0.2</Vy>
+            <Vz>0.0</Vz>
+            <ThermalVel>0.4</ThermalVel>
+            <Sigma>1.2</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>1</Type>
+        </Cuboid>
+    </Cuboids>
+
+    <!-- Disc definitions (optional) -->
+    <Discs>
+        <Disc>
+            <CenterX>5.0</CenterX>
+            <CenterY>5.0</CenterY>
+            <Radius>-1</Radius>
+            <H>1.0</H>
+            <M>0.8</M>
+            <Vx>0.0</Vx>
+            <Vy>-0.2</Vy>
+            <ThermalVel>0.2</ThermalVel>
+            <Sigma>1.1</Sigma>
+            <Epsilon>0.7</Epsilon>
+            <Type>2</Type>
+        </Disc>
+        <Disc>
+            <CenterX>2.5</CenterX>
+            <CenterY>7.5</CenterY>
+            <Radius>-1</Radius>
+            <H>1.0</H>
+            <M>1.5</M>
+            <Vx>0.1</Vx>
+            <Vy>0.1</Vy>
+            <ThermalVel>0.3</ThermalVel>
+            <Sigma>0.9</Sigma>
+            <Epsilon>0.6</Epsilon>
+            <Type>0</Type>
+        </Disc>
+    </Discs>
+
+    <!-- Domain size -->
+    <DomainSize>
+        <X>20.0</X>
+        <Y>20.0</Y>
+        <Z>10.0</Z>
+    </DomainSize>
+
+    <!-- Interaction cutoff -->
+    <CutoffRadius>2.5</CutoffRadius>
+
+    <!-- Boundary conditions -->
+    <BoundaryConditions>
+        <BoundaryCondition>
+            <Direction>left</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>right</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>bottom</Direction>
+            <Type>reflecting</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>top</Direction>
+            <Type>reflecting</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>front</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+        <BoundaryCondition>
+            <Direction>back</Direction>
+            <Type>periodic</Type>
+        </BoundaryCondition>
+    </BoundaryConditions>
+
+</MolSimConfig>

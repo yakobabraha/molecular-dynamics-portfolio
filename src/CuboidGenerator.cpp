@@ -11,7 +11,10 @@ void CuboidGenerator::generateCuboid(ParticleContainer& container,
                                      double h,
                                      double m,
                                      const std::array<double, 3>& baseVelocity,
-                                     double thermalVel) {
+                                     double thermalVel,
+                                     double sigma,
+                                     double epsilon,
+                                     int type) {
 
     for (int i = 0; i < dimensions[0]; ++i) {
         for (int j = 0; j < dimensions[1]; ++j) {
@@ -31,11 +34,11 @@ void CuboidGenerator::generateCuboid(ParticleContainer& container,
                 std::array<double, 3> v = {
                         baseVelocity[0] + thermal[0],
                         baseVelocity[1] + thermal[1],
-                        baseVelocity[2] + thermal[2]
+                        baseVelocity[2] + thermal[2],
                 };
 
                 // Insert particle
-                container.emplaceParticle(x, v, m, 0); // type = 0
+                container.emplaceParticle(x, v, m, type, sigma, epsilon, 0); // state = 0
             }
         }
     }

@@ -1,50 +1,157 @@
+#include "LennardJonesForceCalculator.h"
 #include "gtest/gtest.h"
 #include "LinkedCellContainer.h"
 // tests if particles outside a not reflective domain are removed
 TEST(LinkedCellContainerTest, RemovesParticlesOutsideDomain) {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({10.9, 5.0, 0.0}, {0., 0., 0.}, 1., 0);  // Outside right
-    container.emplaceParticle({-0.9, 5.0, 0.0}, {0., 0., 0.}, 1., 0);  // Outside left
-    container.emplaceParticle({5.0, 5.0, 0.0}, {0., 0., 0.}, 1., 0);   // Inside
+    container.emplaceParticle({10.9, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);  // Outside right
+    container.emplaceParticle({-0.9, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);  // Outside left
+    container.emplaceParticle({5.0, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Inside
 
-    container.updateContainer(false, false, false, false);  // all outflow
+    container.updateContainer(BoundaryCondition::Outflow, BoundaryCondition::Outflow,
+        BoundaryCondition::Outflow, BoundaryCondition::Outflow);  // all outflow
 
-    EXPECT_EQ(container.getParticleNum(), 1);  // Only one remains
+    int particle_count = 0;
+    container.forEachParticle([&particle_count](Particle& p) {
+        particle_count++;
+    });
+    EXPECT_EQ(particle_count, 1);  // Only one remains
 }
 //tests if ghost particles are created for particles near the X boarder
 TEST(LinkedCellContainerTest, CreatesGhostParticlesXBoundaries) {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({0.5, 5.0, 0.0}, {0., 0., 0.}, 1., 0);   // Near left wall
-    container.emplaceParticle({9.5, 5.0, 0.0}, {0., 0., 0.}, 1., 0);   // Near right wall
-    container.emplaceParticle({3.0, 5.0, 0.0}, {0., 0., 0.}, 1., 0);   // Not near wall
+    container.emplaceParticle({0.5, 5.0, 0.0}, {0., 0., 0.}, 1., 0, 5, 1, 0);   // Near left wall
+    container.emplaceParticle({9.5, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Near right wall
+    container.emplaceParticle({3.0, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Not near wall
 
-    container.updateContainer(true, true, false, false);
-
-    EXPECT_GE(container.getParticleNum(), 5);  // 2 real + 2 ghost + 1 real
+    container.updateContainer(BoundaryCondition::Reflecting, BoundaryCondition::Reflecting,
+        BoundaryCondition::Outflow, BoundaryCondition::Outflow);
+    int particle_count = 0;
+    container.forEachParticle([&particle_count](Particle& p) {
+        particle_count++;
+    });
+    EXPECT_GE(particle_count, 5);  // 2 real + 2 ghost + 1 real
 }
 //tests if ghost particles are created for particles near the Y boarder
 TEST(LinkedCellContainerTest, CreatesGhostParticlesYBoundaries) {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({5.0, 0.5, 0.0}, {0., 0., 0.}, 1., 0);   // Near bottom wall
-    container.emplaceParticle({5.0, 9.5, 0.0}, {0., 0., 0.}, 1., 0);   // Near top wall
-    container.emplaceParticle({3.0, 5.0, 0.0}, {0., 0., 0.}, 1., 0);   // Not near a wall
+    container.emplaceParticle({5.0, 0.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Near bottom wall
+    container.emplaceParticle({5.0, 9.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Near top wall
+    container.emplaceParticle({3.0, 5.0, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);   // Not near a wall
 
-    container.updateContainer(false, false, true, true);
+    container.updateContainer(BoundaryCondition::Outflow, BoundaryCondition::Outflow,
+        BoundaryCondition::Reflecting, BoundaryCondition::Reflecting);
 
-    EXPECT_GE(container.getParticleNum(), 5);  // 2 real + 2 ghost + 1 real
+    int particle_count = 0;
+    container.forEachParticle([&particle_count](Particle& p) {
+        particle_count++;
+    });
+    EXPECT_GE(particle_count, 5);  // 2 real + 2 ghost + 1 real
 }
 // tests if ghost particles are (not) created/ removed with mixed boundary conditions
 TEST(LinkedCellContainerTest, MixedBoundaryConditions) {
     LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    container.emplaceParticle({0.5, 0.5, 0.0}, {0., 0., 0.}, 1., 0);  // Lower-left corner
-    container.emplaceParticle({10.9, 9.5, 0.0}, {0., 0., 0.}, 1., 0); // outside of side not reflective
+    container.emplaceParticle({0.5, 0.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0);  // Lower-left corner
+    container.emplaceParticle({10.9, 9.5, 0.0}, {0., 0., 0.}, 1., 5, 1, 0, 0); // outside of side not reflective
 
-    container.updateContainer(true, false, false, true);  // left & top reflective
+    container.updateContainer(BoundaryCondition::Reflecting, BoundaryCondition::Outflow,
+        BoundaryCondition::Outflow, BoundaryCondition::Reflecting);  // left & top reflective
 
-    EXPECT_GE(container.getParticleNum(), 2);  // original + 1 ghost - outside particle
+    int particle_count = 0;
+    container.forEachParticle([&particle_count](Particle& p) {
+        particle_count++;
+    });
+    EXPECT_GE(particle_count, 2);  // original + 1 ghost - outside particle
 
+}
+// tests if mirrored particles are created in X direction
+TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInX) {
+    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+
+    container.emplaceParticle({0.5, 5.0, 0.0}, {1., 0., 0.}, 1., 0, 5, 1, 0);   // Near left wall
+    container.emplaceParticle({9.5, 5.0, 0.0}, {-1., 0., 0.}, 1., 0, 5, 1, 0); // Near right wall
+
+    container.updateContainer(BoundaryCondition::Periodic, BoundaryCondition::Periodic,
+                              BoundaryCondition::Outflow, BoundaryCondition::Outflow);
+    int particle_count = 0;
+    container.forEachParticle([&particle_count](Particle& p) {
+        particle_count++;
+    });
+    EXPECT_GE(particle_count, 4);  // 2 real + 2 ghost
+}
+// tests if mirrored particles are created in y direction
+TEST(LinkedCellContainerTest, PeriodicBoundaryCreatesGhostsInY) {
+    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+
+    container.emplaceParticle({5.0, 0.5, 0.0}, {0., 1., 0.}, 1., 0, 5, 1, 0);   // Near bottom
+    container.emplaceParticle({5.0, 9.5, 0.0}, {0., -1., 0.}, 1., 0, 5, 1, 0); // Near top
+
+    container.updateContainer(BoundaryCondition::Outflow, BoundaryCondition::Outflow,
+                              BoundaryCondition::Periodic, BoundaryCondition::Periodic);
+
+    int particle_count = 0;
+    container.forEachParticle([&particle_count](Particle& p) {
+        particle_count++;
+    });
+    EXPECT_GE(particle_count, 4);  // 2 original + 2 ghost
+}
+// tests if mirrored particles are created + corner mirrored particles
+TEST(LinkedCellContainerTest, CreatesGhostParticlesDiagonalPeriodic)
+{
+    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+
+    container.emplaceParticle({0.5, 0.5, 0.0}, {0., 0., 0.}, 1., 0, 5, 1, 0);
+
+
+    container.updateContainer(BoundaryCondition::Periodic, BoundaryCondition::Periodic,
+                               BoundaryCondition::Periodic, BoundaryCondition::Periodic);
+    int particle_count = 0;
+    container.forEachParticle([&particle_count](Particle& p) {
+        particle_count++;
+    });
+    EXPECT_GE(particle_count, 4);  // 1 original + 3 ghost
+}
+// tests if periodic force is applied (diagonally)
+TEST(LinkedCellContainerTest, DiagonalPeriodicForce) {
+    std::array<double, 3> domainSize = {10.0, 10.0, 1.0};
+
+    double cutoff = 1.0;
+    double epsilon = 1.0;
+    double sigma = 1.0;
+
+    LinkedCellContainer container(domainSize, cutoff);
+    LennardJonesForceCalculator forceCalculator;
+
+    // particle in bottom-left corner
+    Particle p1({0.1, 0.1}, {0.0, 0.0}, 1.0, sigma, epsilon, 0, 0);
+    // particle in top-right corner, diagonally across
+    Particle p2({9.9, 9.9}, {0.0, 0.0}, 1.0, sigma, epsilon, 0, 0);
+
+    container.addParticle(p1);
+    container.addParticle(p2);
+
+    container.updateContainer(BoundaryCondition::Periodic, BoundaryCondition::Periodic,
+        BoundaryCondition::Periodic, BoundaryCondition::Periodic);
+
+    // Reset forces
+    container.forEachParticle([](Particle& p) {
+        p.getF() = {0.0, 0.0, 0.0};
+    });
+
+    forceCalculator.computeForces(container);
+
+    // Check if force was applied
+    bool force_not_applied = true;
+    container.forEachParticle([&](Particle& p) {
+        auto f = p.getF();
+        if (std::abs(f[0]) > 1e-6 || std::abs(f[1]) > 1e-6) {
+            force_not_applied = false;
+        }
+    });
+
+    EXPECT_FALSE(force_not_applied);
 }

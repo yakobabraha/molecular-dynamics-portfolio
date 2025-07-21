@@ -38,26 +38,38 @@ private:
    */
   double m;
 
+ /**
+  * Lennard Jones parameters of the particle
+  */
+
+  double sigma;
+  double epsilon;
+
   /**
    * Type of the particle. Use it for whatever you want (e.g. to separate
    * molecules belonging to different bodies, matters, and so on)
    */
   int type;
 
+  /**
+   * State of the particle: 0 normal 1 ghost 2 mirrored (periodic)
+   */
+  int state;
+
 public:
-  explicit Particle(int type = 0);
+  explicit Particle(int type = 0, int state = 0);
 
   Particle(const Particle &other);
 
   Particle(
       // for visualization, we need always 3 coordinates
       // -> in case of 2d, we use only the first and the second
-      std::array<double, 3> x_arg, std::array<double, 3> v_arg, double m_arg,
-      int type = 0);
+      std::array<double, 3> x_arg, std::array<double, 3> v_arg, double m_arg, double sigma_in, double epsilon_in,
+      int type = 0, int state = 0);
 
   virtual ~Particle();
 
-  // removed const so particles are not read only anymore (relevant for calculations in MolSim)
+
   std::array<double, 3> &getX();
 
   std::array<double, 3> &getV();
@@ -65,6 +77,12 @@ public:
   std::array<double, 3> &getF();
 
   std::array<double, 3> &getOldF();
+
+
+  double getSigma() const;
+
+  double getEpsilon() const;
+
   const std::array<double, 3>& getX() const;
 
   const std::array<double, 3>& getV() const;
@@ -73,9 +91,13 @@ public:
 
   const std::array<double, 3>& getOldF() const;
 
+  double &getM();
+
   double getM() const;
 
   int getType() const;
+
+  int getState() const;
 
   bool operator==(Particle &other);
 

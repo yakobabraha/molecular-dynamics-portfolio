@@ -40,6 +40,22 @@ public:
             }
         });
     }
+
+/**
+     * @brief Static method that applies a uniform gravitational force F = m * g to each particle
+     * @param container The particle container
+     * @param g_vector The gravitational acceleration vector (e.g., {0.0, -9.81, 0.0})
+     */
+    static void applyUniformGravity(ParticleContainer& container, const std::array<double, 3>& g_vector) {
+        container.forEachParticle([&g_vector](Particle& p) {
+            auto &F = p.getF();
+            for (int i = 0; i < 3; ++i) {
+                F[i] += p.getM() * g_vector[i];
+            }
+        });
+    }
+
+
 };
 
 #endif // GRAVITATIONALFORCECALCULATOR_H

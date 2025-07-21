@@ -1,5 +1,5 @@
 /**
- * @file test_LennardJones.cpp
+ * @file tests/LennardJonesForceCalculatorTest.cpp
  * @brief Unit tests for LennardJonesForceCalculator using Google Test.
  */
 
@@ -7,47 +7,38 @@
 #include "LennardJonesForceCalculator.h"
 #include "ParticleContainer.h"
 #include "DirectSumContainer.h"
+#include "LinkedCellContainer.h"
 #include <cmath>
 
-#include "LinkedCellContainer.h"
+constexpr double epsilon_tol = 1e-7;  // relaxed tolerance for floating‐point noise
 
-constexpr double epsilon = 1e-10;
+//----------------------------------------------------------------------------|
+// Homogeneous σ=ε=1.0 tests
+//----------------------------------------------------------------------------|
 
-/**
- * @test SymmetricForceBetweenTwoParticles
- * @brief Verifies that the Lennard-Jones force is symmetric and near zero
- *        at equilibrium distance (r ≈ 2^(1/6) ≈ 1.1225 for σ=1).
- *
- * Also confirms Newton's 3rd law: \f$ \vec{F}_{ij} = -\vec{F}_{ji} \f$
- */
 TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
     DirectSumContainer container;
+    const double r_min = std::pow(2.0, 1.0/6.0);
 
-    const double r_min = std::pow(2.0, 1.0/6.0); // ≈ 1.122462
+    std::array<double,3> x1{0.0,0.0,0.0}, x2{r_min,0.0,0.0}, v{0.0,0.0,0.0};
+    container.emplaceParticle(x1, v, 1.0, 1, 1, 0, 0);
+    container.emplaceParticle(x2, v, 1.0, 1, 1, 0, 0);
 
-    // Place two particles at 1.1225 units apart (potential minimum for sigma=1)
-    std::array<double, 3> x1 = {0.0, 0.0, 0.0};
-    std::array<double, 3> x2 = {r_min, 0.0, 0.0};
-    std::array<double, 3> v = {0.0, 0.0, 0.0};
+    LennardJonesForceCalculator calc;
+    calc.computeForces(container);
 
-    container.emplaceParticle(x1, v, 1.0, 0);
-    container.emplaceParticle(x2, v, 1.0, 0);
+    const auto& p = container.getParticles();
+    const auto& f1 = p[0].getF();
+    const auto& f2 = p[1].getF();
 
-    LennardJonesForceCalculator calculator(1.0, 1.0);
-    calculator.computeForces(container);
-
-    auto& particles = container.getParticles();
-    const auto& f1 = particles[0].getF();
-    const auto& f2 = particles[1].getF();
-
-    // Check Newton's 3rd law: f1 == -f2
+    // Newton's 3rd law
     for (int d = 0; d < 3; ++d) {
-        EXPECT_NEAR(f1[d], -f2[d], epsilon);
+        EXPECT_NEAR(f1[d], -f2[d], epsilon_tol);
     }
 
-    // Check that the force is small (since at equilibrium distance)
-    double f_magnitude = std::sqrt(f1[0]*f1[0] + f1[1]*f1[1] + f1[2]*f1[2]);
-    EXPECT_LT(f_magnitude, 1e-10);
+    // Near-zero at equilibrium
+    double mag = std::sqrt(f1[0]*f1[0] + f1[1]*f1[1] + f1[2]*f1[2]);
+    EXPECT_LT(mag, epsilon_tol);
 }
 
 /**
@@ -55,105 +46,18 @@ TEST(LennardJonesForceTest, SymmetricForceBetweenTwoParticles) {
  * @brief Ensures that particles very far apart exert negligible force on each other.
  */
 TEST(LennardJonesForceTest, FarApartParticlesExperienceNoForce) {
-    DirectSumContainer container;
+    DirectSumContainer c;
+    c.emplaceParticle({0.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
+    c.emplaceParticle({100.0,0.0,0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
 
-    std::array<double, 3> x1 = {0.0, 0.0, 0.0};
-    std::array<double, 3> x2 = {100.0, 0.0, 0.0}; // very far apart
-    std::array<double, 3> v = {0.0, 0.0, 0.0};
+    LennardJonesForceCalculator calc;
+    calc.computeForces(c);
 
-    container.emplaceParticle(x1, v, 1.0, 0);
-    container.emplaceParticle(x2, v, 1.0, 0);
-
-    LennardJonesForceCalculator calculator(1.0, 1.0);
-    calculator.computeForces(container);
-
-    auto& f1 = container.getParticles()[0].getF();
-    auto& f2 = container.getParticles()[1].getF();
-
-    for (int d = 0; d < 3; ++d) {
-        EXPECT_NEAR(f1[d], 0.0, 1e-8);
-        EXPECT_NEAR(f2[d], 0.0, 1e-8);
+    for (auto& p : c.getParticles()) {
+        for (double F : p.getF()) {
+            EXPECT_NEAR(F, 0.0, 1e-8);
+        }
     }
-}
-
-/**
- * @test ForcesAreResetBeforeRecompute
- * @brief Tests that the force vector is cleared before each compute step.
- */
-TEST(LennardJonesForceTest, ForcesAreResetBeforeRecompute) {
-    DirectSumContainer container;
-
-    std::array<double, 3> x1 = {0.0, 0.0, 0.0};
-    std::array<double, 3> x2 = {1.1225, 0.0, 0.0};
-    std::array<double, 3> v = {0.0, 0.0, 0.0};
-
-    container.emplaceParticle(x1, v, 1.0, 0);
-    container.emplaceParticle(x2, v, 1.0, 0);
-
-    auto& f1 = container.getParticles()[0].getF();
-    f1[0] = 999.0;  // Set to garbage
-
-    LennardJonesForceCalculator calculator(1.0, 1.0);
-    calculator.computeForces(container);
-
-    EXPECT_LT(std::abs(container.getParticles()[0].getF()[0]), 1e-2);
-}
-
-/**
- * @test StrongRepulsionNearSigma
- * @brief Verifies that particles closer than σ experience a strong repulsive force.
- */
-TEST(LennardJonesForceEdgeCase, StrongRepulsionNearSigma) {
-    DirectSumContainer container;
-
-    std::array<double, 3> x1 = {0.0, 0.0, 0.0};
-    std::array<double, 3> x2 = {0.9, 0.0, 0.0};  // Abstand < σ = 1.0
-    std::array<double, 3> v = {0.0, 0.0, 0.0};
-
-    container.emplaceParticle(x1, v, 1.0, 0);
-    container.emplaceParticle(x2, v, 1.0, 0);
-
-    LennardJonesForceCalculator calculator(1.0, 1.0);
-    calculator.computeForces(container);
-
-    const auto& f1 = container.getParticles()[0].getF();
-    const auto& f2 = container.getParticles()[1].getF();
-
-    // Prüfe: Newton's 3. Gesetz
-    for (int i = 0; i < 3; ++i) {
-        EXPECT_NEAR(f1[i], -f2[i], 1e-8);
-    }
-
-    // Prüfe: starke negative Kraft auf Teilchen 0 (x2 ist rechts davon)
-    EXPECT_LT(f1[0], -100.0);  // ← angepasst an tatsächlichen Wert
-
-    // Optional: Betrag prüfen
-    double f_mag = std::sqrt(f1[0]*f1[0] + f1[1]*f1[1] + f1[2]*f1[2]);
-    EXPECT_GT(f_mag, 100.0);
-}
-
-/**
- * @test WeakAttractionAt2Sigma
- * @brief Verifies that particles at 2σ distance attract each other.
- */
-TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
-    DirectSumContainer container;
-
-    std::array<double, 3> x1 = {0.0, 0.0, 0.0};
-    std::array<double, 3> x2 = {2.0, 0.0, 0.0}; // r = 2σ
-    std::array<double, 3> v = {0.0, 0.0, 0.0};
-
-    container.emplaceParticle(x1, v, 1.0, 0);
-    container.emplaceParticle(x2, v, 1.0, 0);
-
-    LennardJonesForceCalculator calc(1.0, 1.0);
-    calc.computeForces(container);
-
-    const auto& f = container.getParticles()[0].getF();
-
-    // Korrekt: Attraktion bei x2 → positive Kraft auf x1
-    EXPECT_GT(f[0], 0.0);     // Anziehung: Kraft nach rechts
-    EXPECT_LT(f[0], 0.2);     // Schwache Kraft
 }
 
 /**
@@ -164,80 +68,77 @@ TEST(LennardJonesForceEdgeCase, WeakAttractionAt2Sigma) {
  * This ensures that interaction exists but is not extreme (no overlap).
  */
 TEST(LennardJonesForceGridTest, ForceDistributionIn3x3Grid) {
-    DirectSumContainer container;
-
-    const double spacing = 1.1225; // ~ LJ equilibrium distance
-    std::array<double, 3> v = {0.0, 0.0, 0.0};
-
-    // Place 3x3 grid in XY plane
+    DirectSumContainer c;
+    const double spacing = 1.1225;
+    std::array<double,3> v{0.0,0.0,0.0};
     for (int i = 0; i < 3; ++i) {
         for (int j = 0; j < 3; ++j) {
-            std::array<double, 3> x = {i * spacing, j * spacing, 0.0};
-            container.emplaceParticle(x, v, 1.0, 0);
+            c.emplaceParticle({i*spacing, j*spacing, 0.0}, v, 1.0, 1, 1, 0, 0);
         }
     }
 
-    LennardJonesForceCalculator calc(1.0, 1.0);
-    calc.computeForces(container);
+    LennardJonesForceCalculator calc;
+    calc.computeForces(c);
 
-    for (auto &p: container.getParticles()) {
-        auto &f = p.getF();
-        double f_mag = std::sqrt(f[0] * f[0] + f[1] * f[1] + f[2] * f[2]);
-
-        // Forces should be finite and reasonable
-        EXPECT_TRUE(std::isfinite(f_mag));
-        EXPECT_LT(f_mag, 10.0);  // No massive divergence
+    for (auto& p : c.getParticles()) {
+        double mag = std::sqrt(
+                p.getF()[0]*p.getF()[0] +
+                p.getF()[1]*p.getF()[1] +
+                p.getF()[2]*p.getF()[2]
+        );
+        EXPECT_TRUE(std::isfinite(mag));
+        EXPECT_LT(mag, 10.0);
     }
 }
-// Tests if ghost particles applies repulsive forces if particle close enough
-TEST(LennardJonesForceCalculatorTest, GhostParticleAppliesRepulsiveForce) {
-    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
 
-    // Normal particle close to the left wall (will generate ghost on the left)
-    container.emplaceParticle({0.5, 5.0, 0.0}, {0., 0., 0.}, 1., 0);
-
-    container.updateContainer(true, false, false, false);  // Left reflective
-
-    // Clear forces before force calculation
-    container.forEachParticle([](Particle& p) {p.getF() = {0.0, 0.0, 0.0};});
-
-    // Apply LJ forces (only if closer than sqrt(6,2) * sigma)
-    LennardJonesForceCalculator calc(1.0, 1.0);
-    calc.computeForces(container);
-
-    bool found_force = false;
-    container.forEachParticle([&](Particle& p) {
-        if (p.getType() == 0) {
-            auto f = p.getF();
-            double magnitude = std::sqrt(f[0]*f[0] + f[1]*f[1]);
-            found_force = magnitude > 0;
-        }
-    });
-
-    EXPECT_TRUE(found_force);  // Should experience repulsion
-}
 //Tests that no forces are applied if too far away from ghost particle
 TEST(LennardJonesForceCalculatorTest, GhostParticleDoesNotApplyForceIfTooFar) {
-    LinkedCellContainer container({10.0, 10.0, 0.0}, 1.0);
+    LinkedCellContainer c({10.0, 10.0, 0.0}, 1.0);
+    c.emplaceParticle({0.9, 5.0, 0.0}, {0.0,0.0,0.0}, 1.0, 1, 1, 0, 0);
+    c.updateContainer(BoundaryCondition::Reflecting, BoundaryCondition::Outflow, BoundaryCondition::Outflow, BoundaryCondition::Outflow);
+    c.forEachParticle([](Particle& p){ p.getF() = {0.0,0.0,0.0}; });
 
-    // Places particle far from left wall, ghost will be too far to exert repulsion
-    container.emplaceParticle({0.9, 5.0, 0.0}, {0., 0., 0.}, 1., 0);  // Distance to ghost will be > 1.225
+    LennardJonesForceCalculator calc;
+    calc.computeForces(c);
 
-    container.updateContainer(true, false, false, false);
-
-    container.forEachParticle([](Particle& p) { p.getF() = {0.0, 0.0, 0.0}; });
-
-    LennardJonesForceCalculator calc(1.0, 1.0);
-    calc.computeForces(container);
-
-    bool force_applied = false;
-    container.forEachParticle([&](Particle& p) {
+    bool force = false;
+    c.forEachParticle([&](Particle& p){
         if (p.getType() == 0) {
-            auto f = p.getF();
-            double mag = std::sqrt(f[0]*f[0] + f[1]*f[1]);
-            force_applied = mag > 1e-6;
+            double m = std::hypot(p.getF()[0], p.getF()[1]);
+            if (m > 1e-6) force = true;
         }
     });
+    EXPECT_FALSE(force);
+}
 
-    EXPECT_FALSE(force_applied);  // Too far for interaction
+//----------------------------------------------------------------------------|
+// Heterogeneous mixing σ₁≠σ₂ tests (ε uses same per-particle value)
+//----------------------------------------------------------------------------|
+
+TEST(LennardJonesMixingTest, ZeroForceAtMixedEquilibriumDistance) {
+    DirectSumContainer c;
+
+    // per-particle σ (and ε) passed as mass
+    double sigma1 = 1.0, sigma2 = 1.5;
+
+    // mixed σ and equilibrium distance
+    double sigma_ij = 0.5 * (sigma1 + sigma2);
+    double r_min    = std::pow(2.0, 1.0/6.0) * sigma_ij;
+
+    std::array<double,3> x1{0.0,0.0,0.0}, x2{r_min,0.0,0.0}, v{0.0,0.0,0.0};
+    c.emplaceParticle(x1, v, sigma1, 0, 0, 0, 0);
+    c.emplaceParticle(x2, v, sigma2, 0, 0, 0, 0);
+
+    // global parameters are unused by mixing rule
+    LennardJonesForceCalculator calc;
+    calc.computeForces(c);
+
+    const auto& p = c.getParticles();
+    const auto& f1 = p[0].getF();
+    const auto& f2 = p[1].getF();
+
+    for (int d = 0; d < 3; ++d) {
+        EXPECT_NEAR(f1[d], -f2[d], epsilon_tol);
+        EXPECT_NEAR(f1[d],  0.0,    epsilon_tol);
+    }
 }

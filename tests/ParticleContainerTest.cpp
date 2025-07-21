@@ -5,10 +5,10 @@
 // Check that forEachParticlePair applies function for all pairs one time
 TEST(DirectSumContainerTest, ForEachParticlePair) {
     DirectSumContainer container;
-    const Particle p1({}, {}, {}, 0);
-    const Particle p2({}, {}, {}, 1);
-    const Particle p3({}, {}, {}, 2);
-    const Particle p4({}, {}, {}, 3);
+    const Particle p1({}, {}, 0, 5, 0.5, 0);
+    const Particle p2({}, {}, 1, 5, 0.5, 0);
+    const Particle p3({}, {}, 2, 5, 0.5, 0);
+    const Particle p4({}, {}, 3, 5, 0.5, 0);
     container.addParticle(p1);
     container.addParticle(p2);
     container.addParticle(p3);

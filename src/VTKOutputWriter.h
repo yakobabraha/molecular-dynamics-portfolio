@@ -22,7 +22,7 @@ public:
         container.forEachParticle([&writer](const Particle &p)
         {
             writer.plotParticle(p);
-        });
+        }, true);
 
         writer.writeFile(out_name, iteration);
     }

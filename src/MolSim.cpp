@@ -1,17 +1,18 @@
-#include "CuboidFileReader.h"
 #include "ParticleContainer.h"
 #include "VTKOutputWriter.h"
 #include "LennardJonesForceCalculator.h"
 #include "CuboidXsdReader.hpp"
+#include "Thermostat.h"
+#include "GravitationalForceCalculator.h"
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
 #include <iostream>
 #include <chrono>
 
-#include "DirectSumContainer.h"
 #include "LinkedCellContainer.h"
-
+#include "BoundaryCondition.h"
+#include "CheckpointWriter.h"
 
 /**** forward declaration of the calculation functions ****/
 
@@ -38,7 +39,6 @@ void setupLogger();
 
 
 
-constexpr double start_time = 0;
 double end_time;
 double delta_t;
 
@@ -63,8 +63,13 @@ int main(int argc, char *argsv[]) {
 
     // Simulation parameters from XML
     std::array<double, 3> domain_size;
-    double cutoff_radius;
+    double cutoff_radius, gravitational_constant, current_time;
     std::map<std::string, std::string> boundary_conditions;
+
+    current_time = 0.0;
+    delta_t = 0.0;
+    ThermostatConfig thermostatConfig;                       // bleibt gültig
+    VelocityScalingThermostat thermostat{thermostatConfig};
 
     try {
         // Create container first
@@ -72,13 +77,20 @@ int main(int argc, char *argsv[]) {
         LinkedCellContainer dummy({1.0, 1.0, 1.0}, 1.0);
         container = std::make_unique<LinkedCellContainer>(dummy);
 
+
         // reads only parameters
         CuboidXsdReader::readSimulationParametersFromXml(
             argsv[1],
             end_time, delta_t,
             domain_size, cutoff_radius,
-            boundary_conditions
+            boundary_conditions,
+            thermostatConfig,
+            gravitational_constant,
+            current_time
         );
+
+
+        thermostat.brownianKick(*container);
 
         // initialize container
         container = std::make_unique<LinkedCellContainer>(domain_size, cutoff_radius);
@@ -90,30 +102,64 @@ int main(int argc, char *argsv[]) {
         SPDLOG_ERROR("Error parsing XML: {}", e.what());
         return 1;
     }
+    SPDLOG_INFO("Input parsed.");
+    //Boundaries
+    BoundaryCondition left_bc   = stringToBoundaryCondition(boundary_conditions["left"]);
+    BoundaryCondition right_bc   = stringToBoundaryCondition(boundary_conditions["right"]);
+    BoundaryCondition bottom_bc   = stringToBoundaryCondition(boundary_conditions["bottom"]);
+    BoundaryCondition top_bc   = stringToBoundaryCondition(boundary_conditions["top"]);
 
-    // Reflective boundaries
-    bool is_left_reflective   = (boundary_conditions["left"]   == "reflecting");
-    bool is_right_reflective  = (boundary_conditions["right"]  == "reflecting");
-    bool is_bottom_reflective = (boundary_conditions["bottom"] == "reflecting");
-    bool is_top_reflective    = (boundary_conditions["top"]    == "reflecting");
-
-    double current_time = 0.0;
     int iteration = 0;
 
     auto sim_start = std::chrono::high_resolution_clock::now();
 
+    size_t total_particle_updates = 0;
+
+    LennardJonesForceCalculator ljCalc;
+    GravitationalForceCalculator gCalc;
+
     while (current_time < end_time) {
         calculateX();
-        container->updateContainer(is_left_reflective, is_right_reflective,
-                                   is_bottom_reflective, is_top_reflective);
-        std::unique_ptr<ForceCalculator> force = std::make_unique<LennardJonesForceCalculator>(5, 1);
-        force->computeForces(*container);
+        container->updateContainer(left_bc, right_bc, bottom_bc, top_bc);
+
+        //calculate and apply forces
+        gCalc.applyUniformGravity(*container, {0.0, gravitational_constant, 0.0});
+        ljCalc.computeForces(*container);
+
+        size_t updated_this_step = 0;
+        container->forEachParticle([&](const Particle &p) {
+            if (p.getState() == 0) {  // assuming 0 = real particle
+                updated_this_step++;
+            }
+        });
+        total_particle_updates += updated_this_step;
+
+
+        //calculate and apply velocities
         calculateV();
+        thermostat(*container, iteration);
 
         iteration++;
-        if (output_enabled && iteration % 10 == 0) {
+        if (output_enabled && iteration % 30 == 0) {
             std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
             writer->writeOutput(*container, iteration);
+        }
+        if (output_enabled && iteration % 10000 == 0)
+        {
+            std::string filename = "Checkpoint_" + std::to_string(iteration) + ".xml";
+            CheckpointWriter::writeCheckpointXML(
+                    *container,
+                    current_time,
+                    end_time,
+                    delta_t,
+                    gravitational_constant,
+                    thermostatConfig,       // ← pass the ThermostatConfig you populated
+                    domain_size,
+                    cutoff_radius,
+                    boundary_conditions,
+                    filename
+            );
+
         }
 
         SPDLOG_TRACE("Iteration {} finished.", iteration);
@@ -123,7 +169,10 @@ int main(int argc, char *argsv[]) {
     auto sim_end = std::chrono::high_resolution_clock::now();
     std::chrono::duration<double> elapsed = sim_end - sim_start;
 
-    SPDLOG_INFO("Simulation runtime: {} seconds", elapsed.count());
+    std::cout << "Simulation runtime: " << elapsed.count() << "seconds" << std::endl;
+    double updates_per_second = total_particle_updates / elapsed.count();
+    SPDLOG_INFO("Total molecule updates: {}", total_particle_updates);
+    SPDLOG_INFO("Molecule updates per second: {}", updates_per_second);
     SPDLOG_INFO("Output {}. Terminating...", (output_enabled ? "enabled" : "disabled"));
     return 0;
 }
@@ -135,13 +184,14 @@ int main(int argc, char *argsv[]) {
 void calculateX() {
   container->forEachParticle([](Particle &p)
   {
-    if (p.getType() == 1) {
+    if (p.getState() == 1) {
       return; //dont bother with ghost particles
     }
     for (int i = 0; i < 3; i++) {
       p.getX()[i] += p.getV()[i] * delta_t +  delta_t * delta_t * 0.5 * p.getF()[i] / p.getM();
     }
     p.getOldF() = p.getF()  ;
+    p.getF() = {0};
   });
 }
 /**

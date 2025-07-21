@@ -3,7 +3,9 @@
 #include <vector>
 #include <istream>
 #include <memory>
-#include "MolSimConfig.hpp"
+#include <limits>
+#include "MolSimConfig.hxx"
+#include "Thermostat.h"
 
 /// Plain data struct matching CuboidType in the XSD
 struct Cuboid {
@@ -12,6 +14,9 @@ struct Cuboid {
     double h, m;
     double vx, vy, vz;
     double thermalVel;
+    double sigma;
+    double epsilon;
+    int type;
 };
 
 struct Disc {
@@ -23,7 +28,11 @@ struct Disc {
     double vx;
     double vy;
     double thermalVel;
+    double sigma;
+    double epsilon;
+    int type;
 };
+
 
 
 /// Reads the MolSimConfig XML using XSD tree mapping.
@@ -47,6 +56,16 @@ public:
     /// Get a vector of Cuboid structs—one per <Cuboid> element
     std::vector<Cuboid> getCuboids()  const;
     std::vector<Disc> getDiscs() const;
+    /// Returns the list of checkpoint‐particles as simulation‐ready Particle objects
+    std::vector<Particle> getParticles() const;
+
+    ThermostatConfig getThermostatConfig() const;
+
+    /// Returns the gravitational constant G as read from the XML (0 if omitted)
+    double getGravitationalConstant() const;
+
+    /// Returns the optional simulation start time (0.0 if not present)
+    double getStartTime() const;
 
 private:
     // Underlying root pointer (auto_ptr or unique_ptr depending on XSD version)

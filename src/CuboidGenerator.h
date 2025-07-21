@@ -26,6 +26,9 @@ public:
                                double h,
                                double m,
                                const std::array<double, 3>& baseVelocity,
-                               double thermalVel);
+                               double thermalVel,
+                               double sigma,
+                               double epsilon,
+                               int type);
 };
 

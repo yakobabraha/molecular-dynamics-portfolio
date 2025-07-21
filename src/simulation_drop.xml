@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<MolSimConfig
+        xmlns="http://tum.de/molsim"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://tum.de/molsim MolSimConfig.xsd">
+
+    <!-- Equilibration run until t = 15 -->
+    <SimulationParameters>
+        <EndTime>15.0</EndTime>
+        <DeltaT>0.0005</DeltaT>
+        <GravitationalConstant>-12.44</GravitationalConstant>
+        <NoOutput>false</NoOutput>
+        <Thermostat>
+            <Tinit>0.5</Tinit>
+            <BrownianInit>false</BrownianInit>
+            <Nthermostat>1000</Nthermostat>
+        </Thermostat>
+    </SimulationParameters>
+
+    <!-- Single liquid cuboid -->
+    <Cuboids>
+        <Cuboid>
+            <X>1.5</X>
+            <Y>2.0</Y>
+            <Z>0.0</Z>
+            <N1>250</N1>
+            <N2>50</N2>
+            <N3>1</N3>
+            <H>1.2</H>
+            <M>1.0</M>
+            <Vx>0.0</Vx>
+            <Vy>0.0</Vy>
+            <Vz>0.0</Vz>
+            <ThermalVel>0.0</ThermalVel>
+            <Sigma>1.2</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>0</Type>
+        </Cuboid>
+    </Cuboids>
+
+    <!-- 2D domain size 303 × 180 (unit depth) -->
+    <DomainSize>
+        <X>303.0</X>
+        <Y>180.0</Y>
+        <Z>1.0</Z>
+    </DomainSize>
+
+    <!-- cutoff = 2.5 × σ = 2.5 × 1.2 = 3.0 -->
+    <CutoffRadius>3.0</CutoffRadius>
+
+    <!-- reflective on all four sides -->
+    <BoundaryConditions>
+        <BoundaryCondition><Direction>left</Direction>   <Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>right</Direction>  <Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>bottom</Direction> <Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>top</Direction>    <Type>reflecting</Type></BoundaryCondition>
+    </BoundaryConditions>
+</MolSimConfig>

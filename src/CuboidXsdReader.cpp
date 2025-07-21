@@ -3,6 +3,8 @@
 #include "SimulationConfigReader.hpp"
 #include "CuboidGenerator.h"
 #include "DiscGenerator.hpp"
+#include "Thermostat.h"
+#include "LinkedCellContainer.h"
 
 #include <fstream>
 #include <stdexcept>
@@ -13,7 +15,10 @@ void CuboidXsdReader::readSimulationParametersFromXml(
     double& outDeltaT,
     std::array<double, 3>& outDomainSize,
     double& outCutoffRadius,
-    std::map<std::string, std::string>& outBoundaryConditions
+    std::map<std::string, std::string>& outBoundaryConditions,
+    ThermostatConfig& outThermostat,
+    double& out_gravitational_constant,
+    double out_start_time
 ) {
     std::ifstream ifs(filename);
     if (!ifs.is_open()) {
@@ -27,6 +32,10 @@ void CuboidXsdReader::readSimulationParametersFromXml(
     outDomainSize = reader.getDomainSize();
     outCutoffRadius = reader.getCutoffRadius();
     outBoundaryConditions = reader.getBoundaryConditions();
+    outThermostat        = reader.getThermostatConfig();
+    out_gravitational_constant = reader.getGravitationalConstant();
+    out_start_time = reader.getStartTime();
+
 }
 
 void CuboidXsdReader::readParticlesFromXml(
@@ -48,7 +57,7 @@ void CuboidXsdReader::readParticlesFromXml(
         std::array<double, 3> baseV = {c.vx, c.vy, c.vz};
 
         CuboidGenerator::generateCuboid(container, origin, dimensions,
-                                        c.h, c.m, baseV, c.thermalVel);
+                                        c.h, c.m, baseV, c.thermalVel, c.sigma, c.epsilon, c.type);
     }
 
     std::vector<Disc> discs = reader.getDiscs();
@@ -57,6 +66,11 @@ void CuboidXsdReader::readParticlesFromXml(
         std::array<double, 2> baseV = {d.vx, d.vy};
 
         DiscGenerator::generateDisc(container, center, d.radius,
-                                    d.h, d.m, baseV, d.thermalVel);
+                                    d.h, d.m, baseV, d.thermalVel, d.sigma, d.epsilon, d.type);
+    }
+
+    std::vector<Particle> particles = reader.getParticles();
+    for (const auto& p : particles) {
+        container.addParticle(p);
     }
 }

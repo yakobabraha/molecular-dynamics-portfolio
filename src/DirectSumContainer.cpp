@@ -14,8 +14,8 @@ void DirectSumContainer::addParticle(const Particle& p) {
  * @brief emplace a particle in container
  * @return void
  */
-void DirectSumContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type) {
-    particles.emplace_back(x, v, m, type);
+void DirectSumContainer::emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type, double sigma, double epsilon, int state) {
+    particles.emplace_back(x, v, m, sigma, epsilon, type, state);
 }
 /*
  *@return number of particles
@@ -52,13 +52,16 @@ std::vector<Particle>::iterator DirectSumContainer::end() {
 /**
  * @brief does nothing here because there are no cells (but updateContainer important for linkedCellContainer)
  */
-void DirectSumContainer::updateContainer(bool is_left_reflective, bool is_right_reflective,
-    bool is_bottom_reflective, bool is_top_reflective){}
-
+void DirectSumContainer::updateContainer(BoundaryCondition left_bc, BoundaryCondition right_bc,
+        BoundaryCondition bottom_bc, BoundaryCondition top_bc){}
+/**
+ * @brief does nothing here because there is no domain (but important for linkedCellContainer)
+ */
+void DirectSumContainer::deleteHaloParticles(){}
 /**
  * @brief applies given function to all particles
 */
-void DirectSumContainer::forEachParticle(const std::function<void(Particle&)>& f)
+void DirectSumContainer::forEachParticle(const std::function<void(Particle&)>& f, bool only_normal)
 {
     for(Particle& p : particles)
     {

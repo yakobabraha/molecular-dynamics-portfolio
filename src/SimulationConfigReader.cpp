@@ -4,6 +4,7 @@
 #include <xsd/cxx/tree/exceptions.hxx>
 #include <stdexcept>
 #include <array>
+#include <limits>
 
 
 using namespace xsd::cxx::tree;  // for parse<>
@@ -67,7 +68,9 @@ std::map<std::string, std::string> SimulationConfigReader::getBoundaryConditions
 
 std::vector<Cuboid> SimulationConfigReader::getCuboids() const {
     std::vector<Cuboid> out;
-    const molsim::CuboidListType& list = _root->Cuboids();
+    if (!_root->Cuboids().present()) return out;
+
+    const molsim::CuboidListType& list = _root->Cuboids().get();
 
     for (const molsim::CuboidType& ct : list.Cuboid()) {
         Cuboid c;
@@ -83,6 +86,9 @@ std::vector<Cuboid> SimulationConfigReader::getCuboids() const {
         c.vy         = ct.Vy();
         c.vz         = ct.Vz();
         c.thermalVel = ct.ThermalVel();
+        c.sigma      = ct.Sigma();
+        c.epsilon    = ct.Epsilon();
+        c.type = ct.Type();
         out.push_back(c);
     }
     return out;
@@ -103,7 +109,93 @@ std::vector<Disc> SimulationConfigReader::getDiscs() const {
         disc.vx      = d.Vx();
         disc.vy      = d.Vy();
         disc.thermalVel = d.ThermalVel();
+        disc.sigma = d.Sigma();
+        disc.epsilon = d.Epsilon();
+        disc.type = d.Type();
         out.push_back(disc);
     }
     return out;
+}
+
+std::vector<Particle> SimulationConfigReader::getParticles() const {
+    std::vector<Particle> out;
+    // Particles() is an optional<ParticleListType>
+    if (! _root->Particles().present())
+        return out;
+
+    const auto& list = _root->Particles().get();
+    for (const auto& pxml : list.Particle()) {
+        // build a Particle from the XML fields
+        std::array<double,3> pos  = { pxml.X(),  pxml.Y(),  pxml.Z() };
+        std::array<double,3> vel  = { pxml.Vx(), pxml.Vy(), pxml.Vz() };
+        double mass = pxml.Mass();
+        int type = static_cast<int>(pxml.Type());
+        int state = pxml.State();
+        double sigma = pxml.Sigma();
+        double epsilon = pxml.Epsilon();
+        Particle p(pos, vel, mass, sigma, epsilon, type, state);
+
+        // restore forces
+        p.getF()[0]    = pxml.Fx();
+        p.getF()[1]    = pxml.Fy();
+        p.getF()[2]    = pxml.Fz();
+        p.getOldF()[0] = pxml.OldFx();
+        p.getOldF()[1] = pxml.OldFy();
+        p.getOldF()[2] = pxml.OldFz();
+
+
+        out.push_back(std::move(p));
+    }
+    return out;
+}
+
+
+ThermostatConfig SimulationConfigReader::getThermostatConfig() const
+{
+    ThermostatConfig cfg;                     // Default-Werte (alle 0/NaN)
+
+    const auto& sp = _root->SimulationParameters();
+    if (!sp.Thermostat().present())           // <Thermostat/> fehlt → fertig
+        return cfg;
+
+    const auto& th = sp.Thermostat().get();
+
+    /* -------- optionale Felder sauber abfragen -------- */
+    if (th.Tinit().present())                 // <Tinit>
+        cfg.T_init = th.Tinit().get();        //  ^^^^^^^^^  Wert herausziehen
+
+    if (th.Target().present())                // <Target>   (T_target)
+        cfg.T_target = th.Target().get();
+
+    if (th.DeltaT().present())                // <DeltaT>
+        cfg.dT_max = th.DeltaT().get();
+
+    if (th.Gradual().present())               // <Gradual> (bool)
+        cfg.gradual = th.Gradual().get();
+
+    if (th.BrownianInit().present())          // <BrownianInit> (bool)
+        cfg.brownianInit = th.BrownianInit().get();
+
+    /* -------- required Element -------- */
+    cfg.n_step = static_cast<int>(th.Nthermostat()); // <Nthermostat>
+
+    return cfg;
+}
+
+double SimulationConfigReader::getGravitationalConstant() const {
+    const auto& sp = _root->SimulationParameters();
+    // If element was explicitly present, use it; otherwise default(0) kicks in
+    if (sp.GravitationalConstant().present())
+        return sp.GravitationalConstant().get();
+    // Not present → default="0" from the schema
+    return 0.0;
+}
+
+double SimulationConfigReader::getStartTime() const {
+    const auto& sp = _root->SimulationParameters();
+    if (sp.StartTime().present()) {
+        return sp.StartTime().get();
+    }
+    // default="0" in XSD also means if omitted, semantic zero:
+    return 0.0;
 }

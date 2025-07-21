@@ -11,7 +11,8 @@
     <xs:complexType name="MolSimConfigType">
         <xs:sequence>
             <xs:element name="SimulationParameters" type="SimulationParametersType"/>
-            <xs:element name="Cuboids" type="CuboidListType"/>
+            <xs:element name="Particles"            type="ParticleListType"    minOccurs="0"/>
+            <xs:element name="Cuboids" type="CuboidListType" minOccurs="0"/>
             <xs:element name="Discs" type="DiscListType" minOccurs="0"/>
             <xs:element name="DomainSize" type="Vector3DType"/>
             <xs:element name="CutoffRadius" type="xs:double"/>
@@ -22,9 +23,24 @@
     <!-- Global simulation parameters -->
     <xs:complexType name="SimulationParametersType">
         <xs:sequence>
+            <xs:element name="StartTime" type="xs:double" minOccurs="0" default="0"/>
             <xs:element name="EndTime" type="xs:double"/>
             <xs:element name="DeltaT" type="xs:double"/>
+            <xs:element name="GravitationalConstant" type="xs:double" minOccurs="0" default="0"/>
             <xs:element name="NoOutput" type="xs:boolean" minOccurs="0"/>
+            <xs:element name="Thermostat" type="ThermostatType" minOccurs="0"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- ─────────────────────────────────────────────── Thermostat -->
+    <xs:complexType name="ThermostatType">
+        <xs:sequence>
+            <xs:element name="Tinit"        type="xs:double"           minOccurs="0"/>
+            <xs:element name="BrownianInit" type="xs:boolean"          minOccurs="0"/>
+            <xs:element name="Nthermostat"  type="xs:positiveInteger"/>
+            <xs:element name="Target"       type="xs:double"           minOccurs="0"/>
+            <xs:element name="DeltaT"       type="xs:double"           minOccurs="0"/>
+            <xs:element name="Gradual"      type="xs:boolean"          minOccurs="0"/>
         </xs:sequence>
     </xs:complexType>
 
@@ -52,6 +68,9 @@
             <xs:element name="Vy" type="xs:double"/>
             <xs:element name="Vz" type="xs:double"/>
             <xs:element name="ThermalVel" type="xs:double"/>
+            <xs:element name="Sigma" type="xs:double"/>
+            <xs:element name="Epsilon" type="xs:double"/>
+            <xs:element name="Type" type="xs:int"/>
         </xs:sequence>
     </xs:complexType>
 
@@ -87,12 +106,45 @@
             <xs:element name="Vx" type="xs:double"/>
             <xs:element name="Vy" type="xs:double"/>
             <xs:element name="ThermalVel" type="xs:double"/>
+            <xs:element name="Sigma" type="xs:double"/>
+            <xs:element name="Epsilon" type="xs:double"/>
+            <xs:element name="Type" type="xs:int"/>
         </xs:sequence>
     </xs:complexType>
 
     <xs:complexType name="DiscListType">
         <xs:sequence>
             <xs:element name="Disc" type="DiscType" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Neu: Stored‐Particle für Checkpoint -->
+    <xs:complexType name="ParticleType">
+        <xs:sequence>
+            <xs:element name="Type"   type="xs:int"/>
+            <xs:element name="Mass"   type="xs:double"/>
+            <xs:element name="X"      type="xs:double"/>
+            <xs:element name="Y"      type="xs:double"/>
+            <xs:element name="Z"      type="xs:double"/>
+            <xs:element name="Vx"     type="xs:double"/>
+            <xs:element name="Vy"     type="xs:double"/>
+            <xs:element name="Vz"     type="xs:double"/>
+            <xs:element name="Fx"     type="xs:double"/>
+            <xs:element name="Fy"     type="xs:double"/>
+            <xs:element name="Fz"     type="xs:double"/>
+            <xs:element name="OldFx"  type="xs:double"/>
+            <xs:element name="OldFy"  type="xs:double"/>
+            <xs:element name="OldFz"  type="xs:double"/>
+            <xs:element name="State"  type="xs:int"/>
+            <xs:element name="Sigma"  type="xs:double"/>
+            <xs:element name="Epsilon"  type="xs:double"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <!-- Liste von ParticleType -->
+    <xs:complexType name="ParticleListType">
+        <xs:sequence>
+            <xs:element name="Particle" type="ParticleType" maxOccurs="unbounded"/>
         </xs:sequence>
     </xs:complexType>
 

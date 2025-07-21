@@ -3,33 +3,60 @@
 //
 
 #pragma once
+
 #include "ParticleContainer.h"
 
-class DirectSumContainer : public ParticleContainer{
+/// @brief A simple particle container that stores all particles in a single flat vector.
+///
+/// This class implements the direct sum method, meaning all pairwise interactions are computed
+/// without spatial decomposition. Suitable for small particle counts due to O(n²) complexity.
+class DirectSumContainer : public ParticleContainer {
 private:
-    std::vector<Particle>  particles;
+    /// Internal storage of particles.
+    std::vector<Particle> particles;
+
 public:
     DirectSumContainer() = default;
     ~DirectSumContainer() override = default;
 
+    /// @copydoc ParticleContainer::addParticle
     void addParticle(const Particle& p) override;
-    void emplaceParticle(std::array<double,3> x, std::array<double,3> v, double m, int type) override;
 
+    /// @copydoc ParticleContainer::emplaceParticle
+    void emplaceParticle(std::array<double, 3> x, std::array<double, 3> v,
+                         double m, int type, double sigma, double epsilon, int state) override;
+
+    /// @copydoc ParticleContainer::getParticleNum
+    [[nodiscard]]
     size_t getParticleNum() const override;
 
+    /// @brief Get a reference to the internal vector of particles.
+    /// @return Reference to particle vector.
     std::vector<Particle>& getParticles();
+
+    /// @brief Get a const reference to the internal vector of particles.
+    /// @return Const reference to particle vector.
     const std::vector<Particle>& getParticles() const;
 
+    /// @brief Returns an iterator to the beginning of the particle list.
+    /// @return Iterator to first particle.
     std::vector<Particle>::iterator begin();
+
+    /// @brief Returns an iterator to the end of the particle list.
+    /// @return Iterator past the last particle.
     std::vector<Particle>::iterator end();
 
-    void updateContainer(bool is_left_reflective, bool is_right_reflective,
-    bool is_bottom_reflective, bool is_top_reflective) override;
+    /// @copydoc ParticleContainer::updateContainer
+    void updateContainer(BoundaryCondition left_bc, BoundaryCondition right_bc,
+                         BoundaryCondition bottom_bc, BoundaryCondition top_bc) override;
 
-    void forEachParticle(const std::function<void(Particle&)>& f) override;
+    /// @copydoc ParticleContainer::deleteHaloParticles
+    void deleteHaloParticles() override;
+
+    /// @copydoc ParticleContainer::forEachParticle
+    void forEachParticle(const std::function<void(Particle&)>& f,
+                         bool only_normal = false) override;
+
+    /// @copydoc ParticleContainer::forEachParticlePair
     void forEachParticlePair(const std::function<void(Particle&, Particle&)>& f) override;
 };
-
-
-
-

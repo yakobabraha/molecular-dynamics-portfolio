@@ -1,0 +1,7 @@
+Name: libxsd
+Version: 4.2.0
+Description: XML Schema to C++ data binding compiler runtime library
+URL: https://www.codesynthesis.com/products/xsd/
+Cflags: -I${pcfiledir}/../../include
+Libs: -L${pcfiledir}/..
+Libs.private:

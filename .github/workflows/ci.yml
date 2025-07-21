@@ -33,7 +33,7 @@ jobs:
       - name: Run Main Program
         run: |
           cd src
-          ../build/MolSim test.xml
+          ../build/MolSim pipeline-example.xml
 
       - name: Run Unit Tests
         run: |
