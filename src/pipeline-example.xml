@@ -6,8 +6,8 @@
 
     <!-- Global simulation parameters -->
     <SimulationParameters>
-        <StartTime>0</StartTime>
-        <EndTime>1.0</EndTime>
+        <StartTime>0.0</StartTime>
+        <EndTime>0.005</EndTime>
         <DeltaT>0.0005</DeltaT>
         <GravitationalConstant>-12.44</GravitationalConstant>
         <NoOutput>false</NoOutput>
@@ -15,51 +15,53 @@
             <Tinit>40.0</Tinit>
             <BrownianInit>false</BrownianInit>
             <Nthermostat>1000</Nthermostat>
-            <!-- no Target, no Gradual -->
         </Thermostat>
     </SimulationParameters>
 
-    <!-- Two liquids as simple “cuboids” of particles -->
+    <!-- Two liquids as cuboids in 3D -->
     <Cuboids>
         <!-- Liquid 1 -->
         <Cuboid>
-            <X>0.6</X><Y>2.0</Y><Z>0.0</Z>
-            <N1>2</N1><N2>2</N2><N3>1</N3>
+            <X>0.6</X><Y>0.6</Y><Z>0.6</Z>
+            <N1>3</N1><N2>3</N2><N3>3</N3>
             <H>1.2</H>
             <M>1.0</M>
             <Vx>0.0</Vx><Vy>0.0</Vy><Vz>0.0</Vz>
             <ThermalVel>0.0</ThermalVel>
-            <Sigma>1.0</Sigma>
+            <Sigma>1.2</Sigma>
             <Epsilon>1.0</Epsilon>
             <Type>0</Type>
         </Cuboid>
 
         <!-- Liquid 2 -->
         <Cuboid>
-            <X>0.6</X><Y>19.0</Y><Z>0.0</Z>
-            <N1>1</N1><N2>1</N2><N3>1</N3>
+            <X>0.6</X><Y>24.6</Y><Z>0.6</Z>
+            <N1>3</N1><N2>3</N2><N3>3</N3>
             <H>1.2</H>
             <M>2.0</M>
             <Vx>0.0</Vx><Vy>0.0</Vy><Vz>0.0</Vz>
             <ThermalVel>0.0</ThermalVel>
-            <Sigma>1.0</Sigma>
+            <Sigma>1.1</Sigma>
             <Epsilon>1.0</Epsilon>
             <Type>1</Type>
         </Cuboid>
     </Cuboids>
 
-    <!-- 2D domain is 63 × 36 (Z thickness = 1) -->
+    <!-- 3D domain -->
     <DomainSize>
-        <X>63.0</X><Y>36.0</Y><Z>1.0</Z>
+        <X>60.0</X><Y>60.0</Y><Z>60.0</Z>
     </DomainSize>
 
-    <CutoffRadius>2.5</CutoffRadius>
+    <CutoffRadius>3.6</CutoffRadius> <!-- 3.0 * σ1 = 3.6 -->
 
-    <!-- simply periodic in X, reflective in Y -->
+    <!-- Periodic boundaries in all directions -->
     <BoundaryConditions>
         <BoundaryCondition><Direction>left</Direction><Type>periodic</Type></BoundaryCondition>
         <BoundaryCondition><Direction>right</Direction><Type>periodic</Type></BoundaryCondition>
-        <BoundaryCondition><Direction>bottom</Direction><Type>reflecting</Type></BoundaryCondition>
-        <BoundaryCondition><Direction>top</Direction><Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>bottom</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>top</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>front</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>back</Direction><Type>periodic</Type></BoundaryCondition>
     </BoundaryConditions>
+
 </MolSimConfig>
