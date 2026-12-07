@@ -3,30 +3,34 @@
 #include "HarmonicForceCalculator.h"
 #include <cmath>
 #include <array>
+#include <unordered_map>
 
 HarmonicForceCalculator::HarmonicForceCalculator(double k_, double r0_)
         : k(k_), r0(r0_)
 { }
 
 void HarmonicForceCalculator::computeForces(ParticleContainer& container) {
-    // 1) Clear any old forces
-    container.forEachParticle([](Particle& p){
-        p.getF().fill(0.0);
-    });
+    std::unordered_map<Particle::MembraneId, Particle*> particles;
+    container.forEachParticle([&](Particle& p) {
+        if (p.getMembraneId() != 0) {
+            particles.emplace(p.getMembraneId(), &p);
+        }
+    }, true);
 
-    // 2) Walk each particle's neighbor list
-    container.forEachParticle([this](Particle& pi){
-        Particle* piPtr = &pi;
-        for (Particle* pj : pi.getNeighbors()) {
-            if (!pj) continue;
-            // only handle each unordered pair once
-            if (piPtr > pj) continue;
+    for (const auto& [id, particle] : particles) {
+        Particle& pi = *particle;
+        for (Particle::MembraneId neighbor_id : pi.getNeighborIds()) {
+            if (neighbor_id <= id) continue;
+
+            const auto neighbor = particles.find(neighbor_id);
+            if (neighbor == particles.end()) continue;
+            Particle& pj = *neighbor->second;
 
             // compute displacement and distance
             std::array<double,3> dx;
             double r2 = 0.0;
             for (int d = 0; d < 3; ++d) {
-                dx[d] = pj->getX()[d] - pi.getX()[d];
+                dx[d] = pj.getX()[d] - pi.getX()[d];
                 r2   += dx[d]*dx[d];
             }
             double r = std::sqrt(r2);
@@ -34,7 +38,7 @@ void HarmonicForceCalculator::computeForces(ParticleContainer& container) {
 
             // choose rest length (√2·r0 for diagonals)
             double rest = r0;
-            if (pi.isDiagonalNeighbor(*pj)) rest *= std::sqrt(2.0);
+            if (pi.isDiagonalNeighbor(pj)) rest *= std::sqrt(2.0);
 
             // spring force magnitude
             double factor = k * (r - rest) / r;
@@ -43,8 +47,8 @@ void HarmonicForceCalculator::computeForces(ParticleContainer& container) {
             for (int d = 0; d < 3; ++d) {
                 double f = factor * dx[d];
                 pi.getF()[d]  += f;
-                pj->getF()[d] -= f;
+                pj.getF()[d] -= f;
             }
         }
-    });
+    }
 }

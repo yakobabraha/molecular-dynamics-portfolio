@@ -11,7 +11,7 @@
         <Cuboid>
             <X>20.0</X>
             <Y>20.0</Y>
-            <Z>0.0</Z>
+            <Z>1.5</Z>
             <N1>100</N1>
             <N2>20</N2>
             <N3>1</N3>
@@ -21,11 +21,14 @@
             <Vy>0.0</Vy>
             <Vz>0.0</Vz>
             <ThermalVel>0.0</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>0</Type>
         </Cuboid>
         <Cuboid>
             <X>70.0</X>
             <Y>60.0</Y>
-            <Z>0.0</Z>
+            <Z>1.5</Z>
             <N1>20</N1>
             <N2>20</N2>
             <N3>1</N3>
@@ -35,26 +38,16 @@
             <Vy>-10.0</Vy>
             <Vz>0.0</Vz>
             <ThermalVel>0.0</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>0</Type>
         </Cuboid>
     </Cuboids>
-
-    <Discs>
-        <Disc>
-            <CenterX>0.0</CenterX>
-            <CenterY>0.0</CenterY>
-            <Radius>-1</Radius>
-            <H>1.0</H>
-            <M>1.0</M>
-            <Vx>0.0</Vx>
-            <Vy>-10.0</Vy>
-            <ThermalVel>0.0</ThermalVel>
-        </Disc>
-    </Discs>
 
     <DomainSize>
         <X>180.0</X>
         <Y>90.0</Y>
-        <Z>1.0</Z>
+        <Z>3.0</Z>
     </DomainSize>
 
     <CutoffRadius>3.0</CutoffRadius>

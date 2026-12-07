@@ -89,6 +89,5 @@ public:
     int getk() const;
 
 private:
-    // Underlying root pointer (auto_ptr or unique_ptr depending on XSD version)
     std::unique_ptr<molsim::MolSimConfigType> _root;
 };

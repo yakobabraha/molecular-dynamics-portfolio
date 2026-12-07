@@ -94,7 +94,7 @@ std::vector<double> ThermoStatsCalculator::computeRDF(
     for (size_t b = 0; b < nBins; ++b) {
         double r1 = b * dr;
         double r2 = r1 + dr;
-        double shellVol = (4.0/3.0) * M_PI * (std::pow(r2,3) - std::pow(r1,3));
+        double shellVol = (4.0/3.0) * std::acos(-1.0) * (std::pow(r2,3) - std::pow(r1,3));
         double norm = static_cast<double>(N) * rho * shellVol;
         if (norm > 0.0) {
             g[b] = static_cast<double>(hist[b]) / norm;

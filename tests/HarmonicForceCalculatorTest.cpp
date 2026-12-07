@@ -1,78 +1,91 @@
-// tests/HarmonicForceCalculatorTest.cpp
-
 #include <gtest/gtest.h>
-#include "HarmonicForceCalculator.h"
+
 #include "DirectSumContainer.h"
-#include "Particle.h"
+#include "HarmonicForceCalculator.h"
+#include "LinkedCellContainer.h"
+#include "MembraneGenerator.h"
 
-// helper to create two particles and connect them as neighbors
-void link(Particle& a, Particle& b) {
-    a.addNeighbor(&b);
-    b.addNeighbor(&a);
+static void addSpringPair(DirectSumContainer& container, const std::array<double, 3>& position,
+                          int neighbor_row) {
+    container.emplaceParticle({0, 0, 0}, {0, 0, 0}, 1.0, 0, 1.0, 1.0, 0);
+    container.emplaceParticle(position, {0, 0, 0}, 1.0, 0, 1.0, 1.0, 0);
+
+    auto& particles = container.getParticles();
+    particles[0].setMembraneGridPosition(0, 0);
+    particles[1].setMembraneGridPosition(1, neighbor_row);
+    particles[0].addNeighbor(particles[1]);
+    particles[1].addNeighbor(particles[0]);
 }
 
-// Test: direct x-axis spring stretched
 TEST(HarmonicForceCalculatorTest, DirectSpringStretched) {
-double r0 = 1.0;
-double delta = 0.2;
-double k = 5.0;
+    const double r0 = 1.0;
+    const double delta = 0.2;
+    const double k = 5.0;
+    DirectSumContainer container;
+    addSpringPair(container, {r0 + delta, 0, 0}, 0);
 
-DirectSumContainer container;
+    HarmonicForceCalculator calc(k, r0);
+    calc.computeForces(container);
 
-Particle& p0 = container.emplaceParticle({0, 0, 0}, {0, 0, 0}, 1.0, 0, 1.0, 1.0, 0);
-Particle& p1 = container.emplaceParticle({r0 + delta, 0, 0}, {0, 0, 0}, 1.0, 0, 1.0, 1.0, 0);
-
-link(p0, p1);
-
-HarmonicForceCalculator calc(k, r0);
-calc.computeForces(container);
-
-EXPECT_NEAR(p0.getF()[0],  k * delta, 1e-12);
-EXPECT_NEAR(p1.getF()[0], -k * delta, 1e-12);
-EXPECT_NEAR(p0.getF()[1], 0.0, 1e-12);
-EXPECT_NEAR(p0.getF()[2], 0.0, 1e-12);
+    const auto& particles = container.getParticles();
+    EXPECT_NEAR(particles[0].getF()[0], k * delta, 1e-12);
+    EXPECT_NEAR(particles[1].getF()[0], -k * delta, 1e-12);
+    EXPECT_DOUBLE_EQ(particles[0].getF()[1], 0.0);
+    EXPECT_DOUBLE_EQ(particles[0].getF()[2], 0.0);
 }
 
-// Test: diagonal spring at equilibrium (no force expected)
 TEST(HarmonicForceCalculatorTest, DiagonalSpringEquilibrium) {
-double r0 = 1.5;
-double k = 2.0;
-double sqrt2 = std::sqrt(2.0);
-double dist = r0 * sqrt2;
+    const double r0 = 1.5;
+    DirectSumContainer container;
+    addSpringPair(container, {r0, r0, 0}, 1);
 
-DirectSumContainer container;
+    HarmonicForceCalculator calc(2.0, r0);
+    calc.computeForces(container);
 
-Particle& p0 = container.emplaceParticle({0, 0, 0}, {0, 0, 0}, 1.0, 0, 1.0, 1.0, 0);
-Particle& p1 = container.emplaceParticle({r0, r0, 0}, {0, 0, 0}, 1.0, 0, 1.0, 1.0, 0);
-
-link(p0, p1);
-
-HarmonicForceCalculator calc(k, r0);
-calc.computeForces(container);
-
-EXPECT_NEAR(p0.getF()[0], 0.0, 1e-12);
-EXPECT_NEAR(p0.getF()[1], 0.0, 1e-12);
-EXPECT_NEAR(p0.getF()[2], 0.0, 1e-12);
+    const auto& particles = container.getParticles();
+    for (const Particle& p : particles) {
+        for (double force : p.getF()) {
+            EXPECT_NEAR(force, 0.0, 1e-12);
+        }
+    }
 }
 
-// Test: diagonal spring stretched
 TEST(HarmonicForceCalculatorTest, DiagonalSpringStretched) {
-double r0 = 1.0;
-double delta = 0.2;
-double k = 3.0;
+    const double r0 = 1.0;
+    const double delta = 0.2;
+    const double k = 3.0;
+    DirectSumContainer container;
+    addSpringPair(container, {r0 + delta, r0 + delta, 0}, 1);
 
-DirectSumContainer container;
+    HarmonicForceCalculator calc(k, r0);
+    calc.computeForces(container);
 
-Particle& p0 = container.emplaceParticle({0, 0, 0}, {0, 0, 0}, 1.0, 0, 1.0, 1.0, 0);
-Particle& p1 = container.emplaceParticle({r0 + delta, r0 + delta, 0}, {0, 0, 0}, 1.0, 0, 1.0, 1.0, 0);
+    const auto& particles = container.getParticles();
+    for (int axis : {0, 1}) {
+        EXPECT_NEAR(particles[0].getF()[axis], k * delta, 1e-12);
+        EXPECT_NEAR(particles[1].getF()[axis], -k * delta, 1e-12);
+    }
+}
 
-link(p0, p1);
+TEST(HarmonicForceCalculatorTest, PreservesBondsAndPriorForcesAfterCellUpdate) {
+    LinkedCellContainer container({10.0, 10.0, 10.0}, 2.0, 0);
+    MembraneGenerator::generateMembrane(container, {1.0, 2.0, 2.0}, 2, 1, 1.0, 1.0, 1.0, 1.0, 0);
+    container.forEachParticle([](Particle& p) {
+        if (p.getMembraneGridPosition().first == 1) {
+            p.getX()[0] = 4.5;
+        }
+        p.getF()[1] = -2.0;
+    });
 
-HarmonicForceCalculator calc(k, r0);
-calc.computeForces(container);
+    const auto outflow = BoundaryCondition::Outflow;
+    container.updateContainer(outflow, outflow, outflow, outflow, outflow, outflow);
+    HarmonicForceCalculator calculator(5.0, 1.0);
+    calculator.computeForces(container);
 
-EXPECT_GT(std::abs(p0.getF()[0]), 0.0);
-EXPECT_GT(std::abs(p0.getF()[1]), 0.0);
-EXPECT_LT(p1.getF()[0], 0.0);
-EXPECT_LT(p1.getF()[1], 0.0);
+    ASSERT_EQ(container.getParticleNum(), 2u);
+    container.forEachParticle([](const Particle& p) {
+        const double expected = p.getMembraneGridPosition().first == 0 ? 12.5 : -12.5;
+        EXPECT_DOUBLE_EQ(p.getF()[0], expected);
+        EXPECT_DOUBLE_EQ(p.getF()[1], -2.0);
+    }, true);
 }

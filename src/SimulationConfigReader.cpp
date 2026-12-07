@@ -59,7 +59,7 @@ bool SimulationConfigReader::getNoOutput() const {
     // NoOutput is optional; use “specified()” check
     const molsim::SimulationParametersType& sp = _root->SimulationParameters();
     if (sp.NoOutput().present()) {
-        return sp.NoOutput();
+        return sp.NoOutput().get();
     }
     return false;
 }
@@ -82,7 +82,8 @@ double SimulationConfigReader::getCutoffRadius() const {
 }
 
 std::map<std::string, std::string> SimulationConfigReader::getBoundaryConditions() const {
-    std::map<std::string, std::string> result;
+    // Older planar inputs specify only the X and Y faces.
+    std::map<std::string, std::string> result{{"front", "outflow"}, {"back", "outflow"}};
     const auto& bcList = _root->BoundaryConditions().BoundaryCondition();
     for (const auto& bc : bcList) {
         result[bc.Direction()] = bc.Type();
@@ -205,7 +206,7 @@ ThermostatConfig SimulationConfigReader::getThermostatConfig() const
         cfg.brownianInit = th.BrownianInit().get();
 
     /* -------- required Element -------- */
-    cfg.n_step = static_cast<int>(th.Nthermostat()); // <Nthermostat>
+    cfg.n_step = static_cast<std::size_t>(th.Nthermostat()); // <Nthermostat>
 
     return cfg;
 }

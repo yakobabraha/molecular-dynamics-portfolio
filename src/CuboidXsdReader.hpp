@@ -45,7 +45,7 @@ public:
             std::map<std::string,std::string>& outBoundaryConditions,
             ThermostatConfig& outThermostat,
             double& out_gravitational_constant,
-            double start_time,
+            double& start_time,
             bool& no_output,
             bool& apply_membrane_forces,
             int& k,
@@ -62,13 +62,8 @@ public:
             const std::array<double, 3>& domainSize
     );
 
-    static std::vector<Particle*> selectPullTargets(
-            ParticleContainer& container,
-            const PullConfig& pullCfg
-    );
-
     static void applyPullForces(
-            const std::vector<Particle*>& targets,
+            ParticleContainer& container,
             const PullConfig& pullCfg,
             double current_time
     );

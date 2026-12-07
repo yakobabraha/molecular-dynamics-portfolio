@@ -39,3 +39,10 @@ target_include_directories(ParticleContainerTest
 
 include(GoogleTest)
 gtest_discover_tests(ParticleContainerTest)
+
+add_test(NAME MolSim.CliConfiguration
+    COMMAND "${CMAKE_COMMAND}"
+        "-DPROGRAM=$<TARGET_FILE:MolSim>"
+        "-DSCHEMA=${PROJECT_SOURCE_DIR}/src/MolSimConfig.xsd"
+        "-DCASE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/simulation-cli"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/SimulationCliTest.cmake")

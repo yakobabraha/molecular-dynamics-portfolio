@@ -5,83 +5,63 @@ Bachelor Practical Course at TUM – Scientific Computing: Molecular Dynamics
 
 This project simulates particle interactions using molecular dynamics methods in C++.
 
-## Dependencies
+## Quick start on Ubuntu
 
-Make sure the following dependencies are installed before building:
+Install a C++17 compiler, CMake 3.16 or later, Git, and Xerces-C. CMake downloads the pinned spdlog and GoogleTest dependencies on the first configure. OpenMP 3.0 or later enables parallel force calculation.
 
-- CMake (>= 3.10)
-- C++17 compatible compiler (GCC ≥ 9 recommended for full standard support)
-- Xerces-C (`libxerces-c-dev`)
-
-## Build Instructions
-To compile the project, run:
 ```bash
-mkdir build # prepare build Folder
-cd build
-cmake ..
-make 
+sudo apt install build-essential cmake git libxerces-c-dev
+cmake -S . -B build -DBUILD_DOCS=OFF
+cmake --build build --parallel
+(cd build && ctest --output-on-failure)
+(cd src && OMP_NUM_THREADS=2 ../build/MolSim pipeline-example.xml)
 ```
 
-## Run Instructions
-After building the project, you can run the simulation in src:
+Open the resulting `src/MD_vtk_*.vtu` series in ParaView to view the particles. Run from `src/` so Xerces can find the XML schema.
+
+For a benchmark without visualization or checkpoints, pass `--no-output` or set `<NoOutput>true</NoOutput>` in the input.
+
 ```bash
-cd src
-../build/MolSim <config.xml> 
-```
-For example:
-```bash
-cd src
-../build/MolSim pipeline-example.xml 
+(cd src && OMP_NUM_THREADS=2 ../build/MolSim pipeline-example.xml --no-output)
 ```
 
-You can also run the simulation in benchmarking mode, which disables all VTK output using:
-```bash
-cd src
-../build/MolSim pipeline-example.xml --no-output
-```
+Lennard-Jones runs write a restart XML every 10,000 steps when output is enabled. Run MolSim with that XML to resume from its saved time. Membrane runs currently write VTK frames only.
 
 ## XML Input Format
-The XML configuration file must follow the MolSimConfig.xsd schema. It includes:
+XML configurations follow `src/MolSimConfig.xsd`. See `src/pipeline-example.xml` for a 3D example with two cuboids and periodic boundaries.
 
--Simulation parameters: End time, time step, output settings.
+- Simulation parameters include the end time, time step, thermostat, and output settings.
+- Initial conditions can define cuboids, discs, or individual particles.
+- The domain specifies its size, the interaction cutoff, and the condition for each of its six faces. In older planar inputs, omitted front and back faces default to outflow.
 
--Cuboids: 3D blocks of particles defined by origin, dimensions, spacing, etc.
+The checked-in configuration bindings can be regenerated with CodeSynthesis XSD 4.2.0. Use C++11 mode to match the VTK bindings.
 
--Discs (optional): 2D circular regions of particles with thermal motion.
-
--Domain settings: Domain size, cutoff radius.
-
--Boundary conditions: Specify per-direction reflective or outflow behavior.
-
-Refer to MolSimConfig.xsd and provided example files under input/ for guidance.
+```bash
+xsd cxx-tree --std c++11 --generate-serialization \
+  --namespace-map http://tum.de/molsim=molsim --output-dir src src/MolSimConfig.xsd
+```
 
 ## Documentation (Doxygen)
 ### Enabling Documentation
 The documentation generation is optional and can be controlled via CMake.
 ```bash
 # By default, BUILD_DOCS is enabled. You can explicitly enable it:
-cmake -DBUILD_DOCS=ON ..
+cmake -S . -B build -DBUILD_DOCS=ON
 ```
 If Doxygen is not installed or if you don't need the documentation:
 ```bash
-cmake -DBUILD_DOCS=OFF ..
+cmake -S . -B build -DBUILD_DOCS=OFF
 ```
 ### Generating Documentation
-Once the build files are configured, you can generate the documentation by running the following command in the build directory:
+Once the build files are configured, you can generate the documentation by running:
 ```bash
-make doc_doxygen
+cmake --build build --target doc_doxygen
 ```
 This will generate the documentation in the doxys_documentation/ folder.
-
-## Testing
-After building, you can run all our tests using: 
-```bash
-ctest
-```
 
 ## Logging
 You can control which messages are printed by choosing a log level via:
 ```bash
-cmake -DLOG_LEVEL=TRACE ..
+cmake -S . -B build -DLOG_LEVEL=TRACE
 ```
 TRACE is detailed, you can also choose DEBUG, INFO (default, for benchmarking), WARN, ERROR, CRITICAL and OFF

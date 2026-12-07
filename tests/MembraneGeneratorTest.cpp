@@ -16,6 +16,18 @@ static std::map<std::pair<int,int>, Particle*> buildGridMap(ParticleContainer& c
     return grid;
 }
 
+static void expectSymmetricBonds(const std::map<std::pair<int, int>, Particle*>& grid,
+                                 const Particle& particle) {
+    for (Particle::MembraneId neighbor_id : particle.getNeighborIds()) {
+        const auto neighbor = std::find_if(grid.begin(), grid.end(), [neighbor_id](const auto& entry) {
+            return entry.second->getMembraneId() == neighbor_id;
+        });
+        ASSERT_NE(neighbor, grid.end());
+        const auto& bonds = neighbor->second->getNeighborIds();
+        EXPECT_NE(std::find(bonds.begin(), bonds.end(), particle.getMembraneId()), bonds.end());
+    }
+}
+
 // Test 2x2 membrane: all four are corners and should have 3 neighbors each.
 TEST(MembraneGeneratorTest, TwoByTwoNeighborCounts) {
     DirectSumContainer container;
@@ -28,16 +40,10 @@ TEST(MembraneGeneratorTest, TwoByTwoNeighborCounts) {
     for (auto& entry : grid) {
         Particle* p = entry.second;
         // Each of the 4 corner particles in a 2x2 grid has exactly 3 neighbors.
-        EXPECT_EQ(p->getNeighbors().size(), 3u) << "Particle at (" << entry.first.first
+        EXPECT_EQ(p->getNeighborIds().size(), 3u) << "Particle at (" << entry.first.first
                                                 << "," << entry.first.second
                                                 << ") should have 3 neighbors.";
-        // Check symmetry: each neighbor must list this particle as well
-        for (Particle* n : p->getNeighbors()) {
-            auto& neighList = n->getNeighbors();
-            EXPECT_NE(std::find(neighList.begin(), neighList.end(), p), neighList.end())
-                                << "Neighbor relationship not symmetric for particles at ("
-                                << entry.first.first << "," << entry.first.second << ")";
-        }
+        expectSymmetricBonds(grid, *p);
     }
 }
 
@@ -61,14 +67,10 @@ TEST(MembraneGeneratorTest, ThreeByThreeNeighborCounts) {
         else if (isEdge)   expected = 5;
         else               expected = 8;
 
-        EXPECT_EQ(p->getNeighbors().size(), expected)
+        EXPECT_EQ(p->getNeighborIds().size(), expected)
                             << "Particle at (" << i << "," << j << ") has wrong neighbor count.";
 
-        // Symmetry
-        for (Particle* n : p->getNeighbors()) {
-            auto& neighList = n->getNeighbors();
-            EXPECT_NE(std::find(neighList.begin(), neighList.end(), p), neighList.end());
-        }
+        expectSymmetricBonds(grid, *p);
     }
 }
 

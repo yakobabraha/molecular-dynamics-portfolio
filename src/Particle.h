@@ -8,10 +8,14 @@
 #pragma once
 
 #include <array>
-#include <vector>
+#include <cstdint>
 #include <string>
+#include <utility>
+#include <vector>
 
 class Particle {
+public:
+  using MembraneId = std::uint64_t;
 
 private:
   /**
@@ -34,10 +38,9 @@ private:
    */
   std::array<double, 3> old_f;
 
- /**
-  * Neighbors of the particle
-  */
- std::vector<Particle*> neighbors;
+  // IDs follow membrane particles through cell rebuilds. Zero denotes a free particle.
+  MembraneId membrane_id = 0;
+  std::vector<MembraneId> neighbor_ids;
 
   /**
    * Mass of this particle
@@ -69,7 +72,10 @@ private:
 public:
   explicit Particle(int type = 0, int state = 0);
 
-  Particle(const Particle &other);
+  Particle(const Particle&) = default;
+  Particle(Particle&&) noexcept = default;
+  Particle& operator=(const Particle&) = default;
+  Particle& operator=(Particle&&) noexcept = default;
 
   Particle(
       // for visualization, we need always 3 coordinates
@@ -117,15 +123,10 @@ public:
 
   std::pair<int, int> getMembraneGridPosition() const;
 
- void addNeighbor(Particle* p);
-
- const std::vector<Particle*>& getNeighbors() const;
-
- std::vector<Particle*>& getNeighbors();
-
- void clearNeighbors();
-
- bool isDiagonalNeighbor(const Particle& other) const;
+  MembraneId getMembraneId() const;
+  void addNeighbor(const Particle& particle);
+  const std::vector<MembraneId>& getNeighborIds() const;
+  bool isDiagonalNeighbor(const Particle& other) const;
 };
 
 std::ostream &operator<<(std::ostream &stream, Particle &p);

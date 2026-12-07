@@ -5,6 +5,7 @@
 #include "Particle.h"
 
 #include <map>
+#include <unordered_set>
 
 void MembraneGenerator::generateMembrane(ParticleContainer& container,
                                          const std::array<double, 3>& origin,
@@ -15,7 +16,7 @@ void MembraneGenerator::generateMembrane(ParticleContainer& container,
                                          double sigma,
                                          double epsilon,
                                          int type) {
-    // --- PHASE 1: insert all particles, tag (i,j) on each ---
+    std::unordered_set<Particle::MembraneId> membrane_ids;
     for (int i = 0; i < width; ++i) {
         for (int j = 0; j < height; ++j) {
             std::array<double,3> pos {{
@@ -27,18 +28,17 @@ void MembraneGenerator::generateMembrane(ParticleContainer& container,
 
             Particle& p = container.emplaceParticle(pos, vel, mass, type, sigma, epsilon, 0);
             p.setMembraneGridPosition(i, j);
+            membrane_ids.insert(p.getMembraneId());
         }
     }
 
     // --- PHASE 2: build a map from (i,j) to Particle* after all insertions ---
     std::map<std::pair<int,int>, Particle*> grid;
-    container.forEachParticle([&](Particle& p){
-        auto [i,j] = p.getMembraneGridPosition();
-        // only include the ones we just tagged
-        if (i >= 0 && i < width && j >= 0 && j < height) {
-            grid[{i,j}] = &p;
+    container.forEachParticle([&](Particle& p) {
+        if (membrane_ids.count(p.getMembraneId())) {
+            grid[p.getMembraneGridPosition()] = &p;
         }
-    });
+    }, true);
 
     // --- PHASE 3: link each particle to its 8 neighbors if present ---
     static const std::pair<int,int> OFFSETS[] = {
@@ -51,7 +51,7 @@ void MembraneGenerator::generateMembrane(ParticleContainer& container,
         for (auto [dx,dy] : OFFSETS) {
             auto it = grid.find({i+dx, j+dy});
             if (it != grid.end()) {
-                center->addNeighbor(it->second);
+                center->addNeighbor(*it->second);
             }
         }
     }

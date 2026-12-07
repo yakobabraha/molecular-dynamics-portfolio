@@ -100,18 +100,12 @@
 
     <!-- Boundary conditions -->
     <BoundaryConditions>
-        <BoundaryCondition>
-            <Direction>X</Direction>
-            <Type>Periodic</Type>
-        </BoundaryCondition>
-        <BoundaryCondition>
-            <Direction>Y</Direction>
-            <Type>Reflective</Type>
-        </BoundaryCondition>
-        <BoundaryCondition>
-            <Direction>Z</Direction>
-            <Type>Open</Type>
-        </BoundaryCondition>
+        <BoundaryCondition><Direction>left</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>right</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>bottom</Direction><Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>top</Direction><Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>front</Direction><Type>outflow</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>back</Direction><Type>outflow</Type></BoundaryCondition>
     </BoundaryConditions>
 
 </MolSimConfig>

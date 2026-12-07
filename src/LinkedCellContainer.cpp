@@ -2,8 +2,10 @@
 // Created by yakob on 04.06.2025.
 //
 #include "LinkedCellContainer.h"
+#include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <limits>
 #include <stdexcept>
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
@@ -15,24 +17,26 @@
 LinkedCellContainer::LinkedCellContainer(std::array<double, 3> domain_size, double cutoff, int parallel_strategy)
     : domain_size(domain_size), cutoff(cutoff), parallel_strategy(parallel_strategy){
     num_particles = 0;
-    num_cells = {
-        static_cast<size_t>(std::floor(domain_size[0] / cutoff)),
-        static_cast<size_t>(std::floor(domain_size[1] / cutoff)),
-    	static_cast<size_t>(std::floor(domain_size[2] / cutoff))
-    };
-    cell_size = {
-        domain_size[0] / num_cells[0],
-        domain_size[1] / num_cells[1],
-		domain_size[2] / num_cells[2]
-    };
-    num_cells[0]+= 2; // add hallo layers
-    num_cells[1]+= 2; // add hallo layers in y direction
-	num_cells[2] += 2;
-
-    if (num_cells[0] == 0 || num_cells[1] == 0 || num_cells[2] == 0) {
-        throw std::invalid_argument("Too few cells in one dimension!");
+    if (!std::isfinite(cutoff) || cutoff <= 0.0) {
+        throw std::invalid_argument("Cutoff radius must be positive and finite.");
     }
 
+    for (std::size_t axis = 0; axis < domain_size.size(); ++axis) {
+        const double length = domain_size[axis];
+        const double count = std::floor(length / cutoff);
+        if (!std::isfinite(length) || length <= 0.0 ||
+            count > std::numeric_limits<int>::max() - 2) {
+            throw std::invalid_argument("Invalid domain dimensions for the cutoff radius.");
+        }
+
+        // A thin domain still needs one interior cell along each axis.
+        const auto interior_cells = static_cast<std::size_t>(std::max(1.0, count));
+        cell_size[axis] = length / interior_cells;
+        num_cells[axis] = interior_cells + 2;
+    }
+    if (num_cells[2] > cells.max_size() / num_cells[0] / num_cells[1]) {
+        throw std::length_error("Linked-cell grid is too large.");
+    }
     cells.resize(num_cells[0] * num_cells[1] * num_cells[2]);
 
     if (parallel_strategy > 0) {
@@ -134,12 +138,12 @@ void LinkedCellContainer::updateCells() {
     for (auto& p : allParticles) {
         try {
             size_t index = getCellIndexForPosition(p.getX());
-            cells[index].push_back(std::move(p));
             if (p.getX()[0] >= 0 && p.getX()[0] < domain_size[0] &&
         		p.getX()[1] >= 0 && p.getX()[1] < domain_size[1] &&
 				p.getX()[2] >= 0 && p.getX()[2] < domain_size[2]) {
                 num_particles++;
             }
+            cells[index].push_back(std::move(p));
         } catch (const std::out_of_range& e) {
             // skip this particle
         }
@@ -410,7 +414,9 @@ void LinkedCellContainer::forEachParticlePair(
     // Strategy 2: Cell Locks (initialize in the constructor)
 
 
+#ifdef _OPENMP
 #pragma omp parallel for collapse(3) schedule(dynamic) if(parallel_strategy > 0)
+#endif
 	for (size_t z = 0; z < num_cells[2]; ++z) {
         for (size_t y = 0; y < num_cells[1]; ++y) {
             for (size_t x = 0; x < num_cells[0]; ++x) {

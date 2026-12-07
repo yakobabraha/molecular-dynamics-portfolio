@@ -11,7 +11,7 @@
     <Cuboids>
         <Cuboid>
             <X>0.0</X>
-            <Y>0.0</Y>
+            <Y>1.0</Y>
             <Z>0.0</Z>
             <N1>2</N1>
             <N2>2</N2>
@@ -22,6 +22,9 @@
             <Vy>0.0</Vy>
             <Vz>0.0</Vz>
             <ThermalVel>0.0</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>0</Type>
         </Cuboid>
     </Cuboids>
 
@@ -35,6 +38,9 @@
             <Vx>0.0</Vx>
             <Vy>0.0</Vy>
             <ThermalVel>0.0</ThermalVel>
+            <Sigma>1.0</Sigma>
+            <Epsilon>1.0</Epsilon>
+            <Type>0</Type>
         </Disc>
     </Discs>
 
@@ -47,18 +53,12 @@
     <CutoffRadius>1.0</CutoffRadius>
 
     <BoundaryConditions>
-        <BoundaryCondition>
-            <Direction>X</Direction>
-            <Type>periodic</Type>
-        </BoundaryCondition>
-        <BoundaryCondition>
-            <Direction>Y</Direction>
-            <Type>reflecting</Type>
-        </BoundaryCondition>
-        <BoundaryCondition>
-            <Direction>Z</Direction>
-            <Type>outflow</Type>
-        </BoundaryCondition>
+        <BoundaryCondition><Direction>left</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>right</Direction><Type>periodic</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>bottom</Direction><Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>top</Direction><Type>reflecting</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>front</Direction><Type>outflow</Type></BoundaryCondition>
+        <BoundaryCondition><Direction>back</Direction><Type>outflow</Type></BoundaryCondition>
     </BoundaryConditions>
 
 </MolSimConfig>

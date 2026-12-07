@@ -7,8 +7,13 @@
 #include <spdlog/spdlog.h>
 #include <spdlog/sinks/stdout_color_sinks.h>
 
-#include <iostream>
+#include <algorithm>
 #include <chrono>
+#include <cmath>
+#include <iostream>
+#include <limits>
+#include <stdexcept>
+#include <string_view>
 
 #include "LinkedCellContainer.h"
 #include "BoundaryCondition.h"
@@ -49,9 +54,9 @@ int main(int argc, char *argsv[]) {
     setupLogger();
     SPDLOG_INFO("Hello from MolSim for PSE!");
 
-    if (argc != 2) {
+    if (argc < 2 || argc > 3 || (argc == 3 && std::string_view(argsv[2]) != "--no-output")) {
         SPDLOG_ERROR("Invalid arguments.");
-        SPDLOG_INFO("Usage: ./MolSim <config.xml>");
+        SPDLOG_INFO("Usage: ./MolSim <config.xml> [--no-output]");
         return 1;
     }
 
@@ -65,23 +70,14 @@ int main(int argc, char *argsv[]) {
     double cutoff_radius, gravitational_constant, current_time, r0, rl, rc;
     std::map<std::string, std::string> boundary_conditions;
     PullConfig out_pull_config;
-    std::vector<Particle*> pulledParticles;
 
     current_time = 0.0;
     delta_t = 0.0;
     ThermostatConfig thermostatConfig;
-    VelocityScalingThermostat thermostat{thermostatConfig};
 
     try {
-        // Create container first
-        // We need to extract domain and cutoff first, so use a temporary dummy
-        LinkedCellContainer dummy({1.0, 1.0, 1.0}, 1.0, 0);
-        container = std::make_unique<LinkedCellContainer>(dummy);
-
-
-        // reads only parameters
         CuboidXsdReader::readSimulationParametersFromXml(
-            argsv[1],
+            xmlFile,
             end_time, delta_t,
             domain_size, cutoff_radius,
             boundary_conditions,
@@ -99,17 +95,19 @@ int main(int argc, char *argsv[]) {
         );
 
 
-        int parallel_strategy = 1;
+        if (!std::isfinite(current_time) || current_time < 0 ||
+            !std::isfinite(end_time) || !std::isfinite(delta_t) || delta_t <= 0 ||
+            std::max(current_time, end_time) / delta_t >= std::numeric_limits<int>::max() - 1) {
+            throw std::invalid_argument("Invalid simulation time range or time step.");
+        }
 
-        // initialize container
+#ifdef _OPENMP
+        constexpr int parallel_strategy = 1;
+#else
+        constexpr int parallel_strategy = 0;
+#endif
         container = std::make_unique<LinkedCellContainer>(domain_size, cutoff_radius, parallel_strategy);
-
-        // generate particles
-        CuboidXsdReader::readParticlesFromXml(*container, argsv[1], domain_size);
-
-        thermostat.brownianKick(*container);
-
-        pulledParticles = CuboidXsdReader::selectPullTargets(*container, out_pull_config);
+        CuboidXsdReader::readParticlesFromXml(*container, xmlFile, domain_size);
 
     } catch (const std::exception& e) {
         SPDLOG_ERROR("Error parsing XML: {}", e.what());
@@ -117,7 +115,11 @@ int main(int argc, char *argsv[]) {
     }
     SPDLOG_INFO("Input parsed.");
 
-    no_output = false;
+    const VelocityScalingThermostat thermostat{thermostatConfig};
+    if (current_time == 0.0) {
+        thermostat.brownianKick(*container);
+    }
+    no_output = no_output || argc == 3;
 
     if (no_output) {
         SPDLOG_INFO("[Benchmark Mode] VTK output disabled.");
@@ -131,7 +133,9 @@ int main(int argc, char *argsv[]) {
 	BoundaryCondition back_bc     = stringToBoundaryCondition(boundary_conditions["back"]);
 	BoundaryCondition front_bc    = stringToBoundaryCondition(boundary_conditions["front"]);
 
-    int iteration = 0;
+    const double start_time = current_time;
+    const int first_iteration = static_cast<int>(std::llround(start_time / delta_t));
+    int iteration = first_iteration;
 
     auto sim_start = std::chrono::high_resolution_clock::now();
 
@@ -152,9 +156,7 @@ int main(int argc, char *argsv[]) {
             gCalc.applyUniformGravity(*container, {0.0, 0.0, gravitational_constant});
             hCalc.computeForces(*container);
             ljCalc.computeRepulsiveForces(*container);
-            if(out_pull_config.present) {
-                CuboidXsdReader::applyPullForces(pulledParticles, out_pull_config, current_time);
-            }
+            CuboidXsdReader::applyPullForces(*container, out_pull_config, current_time);
         } else {
             //normal simulation
             gCalc.applyUniformGravity(*container, {0.0, gravitational_constant, 0.0});
@@ -175,14 +177,14 @@ int main(int argc, char *argsv[]) {
 
         //calculate and apply velocities
         calculateV();
+        ++iteration;
         thermostat(*container, iteration);
-
-        iteration++;
+        current_time = std::fma(iteration - first_iteration, delta_t, start_time);
         if (!no_output && iteration % 30 == 0) {
             std::unique_ptr<OutputWriter> writer = std::make_unique<VTKOutputWriter>();
             writer->writeOutput(*container, iteration);
         }
-        if (!no_output && iteration % 10000 == 0)
+        if (!no_output && !apply_membrane_forces && iteration % 10000 == 0)
         {
             std::string filename = "Checkpoint_" + std::to_string(iteration) + ".xml";
             CheckpointWriter::writeCheckpointXML(
@@ -192,6 +194,9 @@ int main(int argc, char *argsv[]) {
                     delta_t,
                     gravitational_constant,
                     thermostatConfig,
+                    apply_smoothed_lj,
+                    rl,
+                    rc,
                     domain_size,
                     cutoff_radius,
                     boundary_conditions,
@@ -201,7 +206,6 @@ int main(int argc, char *argsv[]) {
         }
 
         SPDLOG_TRACE("Iteration {} finished.", iteration);
-        current_time += delta_t;
     }
 
     auto sim_end = std::chrono::high_resolution_clock::now();

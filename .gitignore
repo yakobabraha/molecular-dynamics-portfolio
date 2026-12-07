@@ -41,3 +41,7 @@
 
 # This rule ignores the documentation
 /doxys_documentation/
+
+# Simulation output
+MD_vtk_*.vtu
+Checkpoint_*.xml

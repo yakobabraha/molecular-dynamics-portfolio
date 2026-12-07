@@ -14,7 +14,7 @@ void VelocityScalingThermostat::brownianKick(ParticleContainer& c) const {
         for (std::size_t d = 0; d < dim; ++d) {
             p.getV()[d] = v[d];
         }
-    });
+    }, true);
 
     // 2) Compute actual resulting temperature
     double T_cur = currentTemperature(c);
@@ -26,19 +26,21 @@ void VelocityScalingThermostat::brownianKick(ParticleContainer& c) const {
         for (std::size_t d = 0; d < dim; ++d) {
             p.getV()[d] *= beta;
         }
-    });
+    }, true);
 }
 
 
 double VelocityScalingThermostat::currentTemperature(ParticleContainer& c) const {
     double E = 0.0;
+    std::size_t count = 0;
     c.forEachParticle([&](const Particle& p) {
         E += 0.5 * p.getM() * (p.getV()[0]*p.getV()[0] +
                                p.getV()[1]*p.getV()[1] +
                                p.getV()[2]*p.getV()[2]);
-    });
+        ++count;
+    }, true);
     constexpr int dim = 3;
-    return (2.0 * E) / (dim * c.getParticleNum());
+    return count == 0 ? 0.0 : (2.0 * E) / (dim * count);
 }
 
 void VelocityScalingThermostat::operator()(ParticleContainer& c, std::size_t step) const {
@@ -55,5 +57,5 @@ void VelocityScalingThermostat::operator()(ParticleContainer& c, std::size_t ste
     const double beta = std::sqrt(T_tar / T_cur);
     c.forEachParticle([&](Particle& p) {
         for (int d = 0; d < 3; ++d) p.getV()[d] *= beta;
-    });
+    }, true);
 }
