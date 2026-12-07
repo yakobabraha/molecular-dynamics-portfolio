@@ -5,25 +5,41 @@ Bachelor Practical Course at TUM – Scientific Computing: Molecular Dynamics
 
 This project simulates particle interactions using molecular dynamics methods in C++.
 
-## Quick start on Ubuntu
+## Quick start
 
-Install a C++17 compiler, CMake 3.16 or later, Git, and Xerces-C. CMake downloads the pinned spdlog and GoogleTest dependencies on the first configure. OpenMP 3.0 or later enables parallel force calculation.
+Install a C++17 compiler, CMake 3.16 or later, Git, and Xerces-C. CMake downloads the pinned spdlog and GoogleTest dependencies on the first configure. OpenMP 3.0 or later enables parallel force calculation. The simulator runs serially when a compatible OpenMP toolchain is unavailable.
+
+### Linux
+
+On Ubuntu, install the dependencies with `sudo apt install build-essential cmake git libxerces-c-dev`. Then run these commands from the repository root.
 
 ```bash
-sudo apt install build-essential cmake git libxerces-c-dev
 cmake -S . -B build -DBUILD_DOCS=OFF
 cmake --build build --parallel
 (cd build && ctest --output-on-failure)
 (cd src && OMP_NUM_THREADS=2 ../build/MolSim pipeline-example.xml)
 ```
 
+### Windows
+
+Install the Visual Studio C++ toolchain and a matching Xerces-C build. If CMake cannot locate Xerces-C, pass `-DXercesC_INCLUDE_DIR` and `-DXercesC_LIBRARY_RELEASE` with the paths to its include directory and release library. For a shared build of Xerces-C, add the directory containing its DLL to `PATH`.
+
+Run these commands from the repository root in PowerShell. Use the CMake generator for your installed Visual Studio version. This example uses Visual Studio 2019.
+
+```powershell
+cmake -S . -B build -G 'Visual Studio 16 2019' -A x64 -DBUILD_DOCS=OFF
+cmake --build build --config Release --parallel
+Push-Location build
+ctest -C Release --output-on-failure
+Pop-Location
+Push-Location src
+..\build\Release\MolSim.exe pipeline-example.xml
+Pop-Location
+```
+
 Open the resulting `src/MD_vtk_*.vtu` series in ParaView to view the particles. Run from `src/` so Xerces can find the XML schema.
 
-For a benchmark without visualization or checkpoints, pass `--no-output` or set `<NoOutput>true</NoOutput>` in the input.
-
-```bash
-(cd src && OMP_NUM_THREADS=2 ../build/MolSim pipeline-example.xml --no-output)
-```
+For a benchmark without visualization or checkpoints, append `--no-output` to the run command or set `<NoOutput>true</NoOutput>` in the input.
 
 Lennard-Jones runs write a restart XML every 10,000 steps when output is enabled. Run MolSim with that XML to resume from its saved time. Membrane runs currently write VTK frames only.
 
