@@ -2,12 +2,17 @@ name: Continuous Integration
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
   pull_request:
     branches: [ main ]
 
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: 4
+      OMP_DYNAMIC: 'FALSE'
 
     steps:
       - name: Checkout code
@@ -33,7 +38,7 @@ jobs:
       - name: Run Main Program
         run: |
           cd src
-          ../build/MolSim pipeline-example.xml
+          ../build/MolSim pipeline-example.xml --no-output
 
       - name: Run Unit Tests
         run: |

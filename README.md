@@ -1,9 +1,46 @@
 # Molecular Dynamics Simulation
 
-Bachelor Practical Course at TUM – Scientific Computing: Molecular Dynamics  
-**Group A**
+A C++17 molecular dynamics simulator for short-range particle interactions, developed in a two-person team for the Scientific Computing bachelor practical course at TUM. 
 
-This project simulates particle interactions using molecular dynamics methods in C++.
+## Key features
+
+- **3D linked-cell algorithm:** partitions the simulation domain into cells, visits unique neighboring pairs and applies a distance cutoff to avoid unnecessary interactions.
+- **Force models:** Lennard-Jones, smoothed Lennard-Jones, uniform gravity and harmonic membrane bonds.
+- **Boundary conditions:** outflow, reflective ghost particles and periodic boundaries, including edge and corner images.
+- **OpenMP parallelization:** thread-local force accumulation and cell-level locking; a serial strategy provides a reference implementation.
+- **Simulation workflow:** velocity-Verlet integration, velocity-scaling thermostat, XML input, VTK visualization and restart checkpoints for Lennard-Jones simulations.
+- **Automated verification:** GoogleTest unit tests and CLI integration tests, with a GitHub Actions CI workflow.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    XML[XML configuration] --> Parser[Configuration and particle generation]
+    Parser --> Container[3D linked-cell container]
+    Container --> Step[Simulation time step]
+    Step --> Position[Update positions and boundaries]
+    Position --> Forces[Compute pair forces]
+    Forces --> Velocity[Update velocities and thermostat]
+    Velocity --> Step
+    Velocity --> Writer[VTK / checkpoint output]
+```
+
+The linked-cell grid limits candidate interactions to the current cell and 13 forward neighbors in three dimensions. At fixed particle density and cutoff radius, this avoids the quadratic all-pairs search used by the direct-sum reference. The OpenMP buffer strategy accumulates forces per thread and reduces them after the parallel loop; the locking strategy protects shared cell updates.
+
+## Performance evaluation
+
+Use the same input, compiler settings and hardware for every thread count. Disable visualization and checkpoint output to measure simulation runtime rather than file I/O. The executable currently selects thread-local force buffers when OpenMP is available and the serial strategy otherwise. The cell-lock implementation is available in the linked-cell container and is exercised by the tests.
+
+On an OpenMP-enabled Linux build, run from `src/`:
+
+```bash
+for threads in 1 2 4 8 16; do
+  echo "Threads: $threads"
+  OMP_NUM_THREADS=$threads OMP_DYNAMIC=FALSE ../build/MolSim contest_parallel.xml --no-output
+done
+```
+
+Repeat runs and report the median simulation runtime, molecule updates per second and speedup relative to the one-thread baseline. Results depend on input size, compiler, processor and the chosen parallel strategy. The checked-in benchmark configuration uses two 50 x 20 x 50 particle cuboids.
 
 ## Quick start
 
