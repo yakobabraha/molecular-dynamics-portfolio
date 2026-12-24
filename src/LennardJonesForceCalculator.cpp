@@ -30,6 +30,10 @@ void LennardJonesForceCalculator::computeForces(ParticleContainer& container) {
         bool isGhost = (pi.getState() == 1 || pj.getState() == 1);
         if (isGhost && r_squared >= rep_cut2) return std::array<double, 3>{0.0, 0.0, 0.0};
 
+        // The LJ potential is singular at coincident positions. Ignore an
+        // exactly coincident pair to avoid contaminating forces with NaN.
+        if (r_squared == 0.0) return std::array<double, 3>{0.0, 0.0, 0.0};
+
         // Compute inverse distances
         const double inv_r2   = 1.0 / r_squared;
         const double x        = sigma2 * inv_r2;
@@ -60,7 +64,7 @@ void LennardJonesForceCalculator::computeRepulsiveForces(ParticleContainer& cont
         // 3) Repulsive cutoff squared: (2^(1/6)*σ)^2 == 2^(1/3)*σ^2
         double sigma2   = sigma_ij * sigma_ij;
         double rc2      = 1.2599210498948732 * sigma2;  // ≈2^(1/3)*σ²
-        if (r2 >= rc2) return std::array<double, 3>{0.0, 0.0, 0.0};  // no force beyond cutoff
+        if (r2 == 0.0 || r2 >= rc2) return std::array<double, 3>{0.0, 0.0, 0.0};  // no force beyond cutoff or at coincident positions
 
         // 4) Repulsive‐only force magnitude: derivative of (σ/r)^12
         double inv_r2  = 1.0 / r2;
@@ -109,7 +113,7 @@ double SmoothedLJForceMag(double r, double r2,
     double inv_r6  = inv_r2*inv_r2*inv_r2;
     double inv_r12 = inv_r6*inv_r6;
     double Ulj     = 4.0*eps*(inv_r12 - inv_r6);
-    double dUdr    = 24.0*eps*(2.0*inv_r12 - inv_r6)/r;
+    double dUdr    = 24.0*eps*(inv_r6 - 2.0*inv_r12)/r;
 
     double S  = Smoothing(r2, rl, rc);
     double dS = dSdr(r, r2, rl, rc);

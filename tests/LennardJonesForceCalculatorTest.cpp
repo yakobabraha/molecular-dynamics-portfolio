@@ -201,11 +201,11 @@ TEST(ForceMag, MatchesPlainLJWhenBelowRl) {
     // compute the code‐under‐test value
     double Fsm = SmoothedLJForceMag(r, r2, eps, sigma, rl, rc);
 
-    // plain LJ: dU/dr = 24 ε [ 2(σ/r)^12 − (σ/r)^6 ] / r
+    // plain LJ: dU/dr = -24 ε [ 2(σ/r)^12 − (σ/r)^6 ] / r
     double inv_r2   = (sigma*sigma) / r2;
     double inv_r6   = inv_r2*inv_r2*inv_r2;
     double inv_r12  = inv_r6*inv_r6;
-    double dUdr     = 24.0*eps*(2.0*inv_r12 - inv_r6) / r;
+    double dUdr     = 24.0*eps*(inv_r6 - 2.0*inv_r12) / r;
     double Fplain   = -dUdr;
 
     EXPECT_NEAR(Fsm, Fplain, tol);
@@ -225,9 +225,35 @@ TEST(ForceMag, SmoothsForceMagnitudeBetweenRlAndRc) {
     double inv_r2  = 1.0/r2;
     double inv_r6  = inv_r2*inv_r2*inv_r2;
     double inv_r12 = inv_r6*inv_r6;
-    double dUdr    = 24.0*eps*(2.0*inv_r12 - inv_r6)/r;
+    double dUdr    = 24.0*eps*(inv_r6 - 2.0*inv_r12)/r;
     double Fplain  = -dUdr;
 
     // with smoothing, |Fsm| must be strictly smaller than |Fplain|
     EXPECT_LT(std::fabs(Fsm), std::fabs(Fplain));
+}
+
+TEST(ForceMag, MatchesNegativeNumericalDerivativeOfPotential) {
+    constexpr double eps = 1.0, sigma = 1.0, rl = 1.5, rc = 3.0;
+    const auto potential = [&](double r) {
+        const double ratio6 = std::pow(sigma / r, 6);
+        return 4.0 * eps * (ratio6 * ratio6 - ratio6) * Smoothing(r*r, rl, rc);
+    };
+    constexpr double h = 1e-6;
+    for (double r : {1.0, 1.3, 1.8, 2.5}) {
+        const double expected = -(potential(r + h) - potential(r - h)) / (2.0*h);
+        EXPECT_NEAR(SmoothedLJForceMag(r, r*r, eps, sigma, rl, rc), expected, 1e-6);
+    }
+}
+
+TEST(LennardJonesForceTest, CoincidentParticlesDoNotProduceNaN) {
+    DirectSumContainer container;
+    for (int i = 0; i < 2; ++i) {
+        container.emplaceParticle({1.0, 1.0, 1.0}, {0.0, 0.0, 0.0}, 1.0, 0, 1.0, 1.0, 0);
+    }
+    LennardJonesForceCalculator calc;
+    calc.computeForces(container);
+    calc.computeRepulsiveForces(container);
+    for (const auto& particle : container.getParticles()) {
+        for (double force : particle.getF()) EXPECT_DOUBLE_EQ(force, 0.0);
+    }
 }

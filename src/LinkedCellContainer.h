@@ -27,7 +27,7 @@ private:
     size_t getCellIndex(size_t x, size_t y, size_t z) const;
     [[nodiscard]]
     size_t getCellIndexForPosition(const std::array<double, 3>& pos) const;
-    void updateCells();
+    void updateCells(const std::array<BoundaryCondition, 3>& lower, const std::array<BoundaryCondition, 3>& upper);
     void createGhostParticles(BoundaryCondition left_bc, BoundaryCondition right_bc,
     BoundaryCondition bottom_bc, BoundaryCondition top_bc, BoundaryCondition front_bc,
     BoundaryCondition back_bc);

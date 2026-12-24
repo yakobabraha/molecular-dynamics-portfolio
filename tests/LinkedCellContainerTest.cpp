@@ -1,6 +1,7 @@
 #include "LennardJonesForceCalculator.h"
 #include "gtest/gtest.h"
 #include "LinkedCellContainer.h"
+#include "DirectSumContainer.h"
 // tests if particles outside a not reflective domain are removed
 TEST(LinkedCellContainerTest, RemovesParticlesOutsideDomain) {
     LinkedCellContainer container({10.0, 10.0, 1.0}, 1.0, 0);
@@ -166,4 +167,54 @@ TEST(LinkedCellContainerTest, DiagonalPeriodicForce) {
     });
 
     EXPECT_FALSE(force_not_applied);
+}
+TEST(LinkedCellContainerTest, ExcludesPairsBeyondCutoffInSameAndAdjacentCells) {
+    // Same cell but diagonal distance > rc; adjacent cells but distance > rc.
+    const std::array<std::array<double, 3>, 2> farPositions{{{2.8, 2.8, 2.8}, {5.8, 0.1, 0.1}}};
+    for (const int strategy : {0, 1, 2}) {
+        for (const auto& far : farPositions) {
+            LinkedCellContainer container({9.0, 9.0, 9.0}, 3.0, strategy);
+            container.emplaceParticle({0.1, 0.1, 0.1}, {0., 0., 0.}, 1., 0, 1., 1., 0);
+            container.emplaceParticle(far, {0., 0., 0.}, 1., 0, 1., 1., 0);
+            LennardJonesForceCalculator calc;
+            calc.computeForces(container);
+            container.forEachParticle([](Particle& p) {
+                for (double force : p.getF()) EXPECT_DOUBLE_EQ(force, 0.0);
+            });
+        }
+    }
+}
+
+TEST(LinkedCellContainerTest, StrategiesMatchDirectSumForNearbyParticles) {
+    const std::array<std::array<double, 3>, 3> positions{{{2.5, 2.5, 2.5}, {3.8, 2.5, 2.5}, {2.5, 3.8, 2.5}}};
+    DirectSumContainer reference;
+    for (const auto& position : positions) reference.emplaceParticle(position, {0., 0., 0.}, 1., 0, 1., 1., 0);
+    LennardJonesForceCalculator calc;
+    calc.computeForces(reference);
+    for (const int strategy : {0, 1, 2}) {
+        LinkedCellContainer container({9.0, 9.0, 9.0}, 3.0, strategy);
+        for (const auto& position : positions) container.emplaceParticle(position, {0., 0., 0.}, 1., 0, 1., 1., 0);
+        calc.computeForces(container);
+        container.forEachParticle([&](Particle& p) {
+            for (const auto& expected : reference.getParticles()) {
+                if (p.getX() != expected.getX()) continue;
+                for (int d = 0; d < 3; ++d) EXPECT_NEAR(p.getF()[d], expected.getF()[d], 1e-12);
+            }
+        });
+    }
+}
+
+TEST(LinkedCellContainerTest, WrapsRealParticlesAcrossPeriodicFaces) {
+    LinkedCellContainer container({10.0, 10.0, 10.0}, 2.0, 0);
+    auto& p = container.emplaceParticle({9.9, 0.1, 5.0}, {1., -1., 0.}, 1., 0, 1., 1., 0);
+    p.getX() = {10.2, -0.3, 5.0};
+    container.updateContainer(BoundaryCondition::Periodic, BoundaryCondition::Periodic,
+                              BoundaryCondition::Periodic, BoundaryCondition::Periodic,
+                              BoundaryCondition::Outflow, BoundaryCondition::Outflow);
+    EXPECT_EQ(container.getParticleNum(), 1u);
+    container.forEachParticle([](Particle& real) {
+        EXPECT_NEAR(real.getX()[0], 0.2, 1e-12);
+        EXPECT_NEAR(real.getX()[1], 9.7, 1e-12);
+        EXPECT_DOUBLE_EQ(real.getX()[2], 5.0);
+    }, true);
 }

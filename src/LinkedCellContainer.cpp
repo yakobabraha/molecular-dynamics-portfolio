@@ -115,7 +115,7 @@ size_t LinkedCellContainer::getParticleNum() const
 void LinkedCellContainer::updateContainer(BoundaryCondition left_bc, BoundaryCondition right_bc,
         BoundaryCondition bottom_bc, BoundaryCondition top_bc, BoundaryCondition front_bc, BoundaryCondition back_bc)
 {
-    updateCells();
+    updateCells({left_bc, bottom_bc, back_bc}, {right_bc, top_bc, front_bc});
     deleteHaloParticles();
     createGhostParticles(left_bc, right_bc, bottom_bc, top_bc, front_bc, back_bc);
 }
@@ -123,32 +123,43 @@ void LinkedCellContainer::updateContainer(BoundaryCondition left_bc, BoundaryCon
 /**
  * @brief Move particles into right Cells and delete particles outside of halo
  */
-void LinkedCellContainer::updateCells() {
+void LinkedCellContainer::updateCells(const std::array<BoundaryCondition, 3>& lower,
+                                      const std::array<BoundaryCondition, 3>& upper) {
     num_particles = 0;
-    // 1. collect all particles
     std::vector<Particle> allParticles;
     for (auto& cell : cells) {
         for (auto& p : cell) {
-            allParticles.push_back(std::move(p));
+            if (p.getState() == 0) allParticles.push_back(std::move(p));
         }
         cell.clear();
     }
 
-    // 2. put particles into right cells or delete particles outside of halo
     for (auto& p : allParticles) {
-        try {
-            size_t index = getCellIndexForPosition(p.getX());
-            if (p.getX()[0] >= 0 && p.getX()[0] < domain_size[0] &&
-        		p.getX()[1] >= 0 && p.getX()[1] < domain_size[1] &&
-				p.getX()[2] >= 0 && p.getX()[2] < domain_size[2]) {
-                num_particles++;
+        auto& position = p.getX();
+        bool outside = false;
+        for (int d = 0; d < 3; ++d) {
+            const double length = domain_size[d];
+            if (!std::isfinite(position[d])) {
+                outside = true;
+                break;
             }
-            cells[index].push_back(std::move(p));
-        } catch (const std::out_of_range& e) {
-            // skip this particle
+            if (position[d] >= 0.0 && position[d] < length) continue;
+            const auto boundary = position[d] < 0.0 ? lower[d] : upper[d];
+            if (boundary != BoundaryCondition::Periodic) {
+                outside = true;
+                break;
+            }
+            // Wrap even when a time step crosses more than one domain length.
+            position[d] = std::fmod(position[d], length);
+            if (position[d] < 0.0) position[d] += length;
+            if (position[d] >= length) position[d] = 0.0;
         }
+        if (outside) continue;
+        cells[getCellIndexForPosition(position)].push_back(std::move(p));
+        ++num_particles;
     }
 }
+
 /**
  * @brief creates new ghost particles with state 1 (for reflection or periodic)
  */
@@ -253,13 +264,13 @@ void LinkedCellContainer::createGhostParticles( BoundaryCondition left_bc, Bound
             }
         }
     }
-    auto mirror = [&](size_t x, size_t y, size_t z, double dx, double dy, double dz, size_t tx, size_t ty, size_t tz) {
+    auto mirror = [&](size_t x, size_t y, size_t z, double dx, double dy, double dz) {
         for (const Particle& p : cells[getCellIndex(x, y, z)]) {
             auto pos = p.getX();
             pos[0] += dx;
             pos[1] += dy;
             pos[2] += dz;
-            cells[getCellIndex(tx, ty, tz)].emplace_back(pos, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 2);
+            cells[getCellIndexForPosition(pos)].emplace_back(pos, p.getV(), p.getM(), p.getSigma(), p.getEpsilon(), p.getType(), 2);
         }
     };
 
@@ -267,78 +278,78 @@ void LinkedCellContainer::createGhostParticles( BoundaryCondition left_bc, Bound
     // x-y Edges (z constant)
     if (left_bc == BoundaryCondition::Periodic && bottom_bc == BoundaryCondition::Periodic)
         for (size_t z = 1; z <= max_z; ++z)
-            mirror(1, 1, z, +domain_size[0], +domain_size[1], 0, 0, 0, z);
+            mirror(1, 1, z, +domain_size[0], +domain_size[1], 0);
 
     if (left_bc == BoundaryCondition::Periodic && top_bc == BoundaryCondition::Periodic)
         for (size_t z = 1; z <= max_z; ++z)
-            mirror(1, max_y, z, +domain_size[0], -domain_size[1], 0, 0, num_cells[1] - 1, z);
+            mirror(1, max_y, z, +domain_size[0], -domain_size[1], 0);
 
     if (right_bc == BoundaryCondition::Periodic && bottom_bc == BoundaryCondition::Periodic)
         for (size_t z = 1; z <= max_z; ++z)
-            mirror(max_x, 1, z, -domain_size[0], +domain_size[1], 0, num_cells[0] - 1, 0, z);
+            mirror(max_x, 1, z, -domain_size[0], +domain_size[1], 0);
 
     if (right_bc == BoundaryCondition::Periodic && top_bc == BoundaryCondition::Periodic)
         for (size_t z = 1; z <= max_z; ++z)
-            mirror(max_x, max_y, z, -domain_size[0], -domain_size[1], 0, num_cells[0] - 1, num_cells[1] - 1, z);
+            mirror(max_x, max_y, z, -domain_size[0], -domain_size[1], 0);
 
     // x-z edges (y constant)
     if (left_bc == BoundaryCondition::Periodic && back_bc == BoundaryCondition::Periodic)
         for (size_t y = 1; y <= max_y; ++y)
-            mirror(1, y, 1, +domain_size[0], 0, +domain_size[2], 0, y, 0);
+            mirror(1, y, 1, +domain_size[0], 0, +domain_size[2]);
 
     if (left_bc == BoundaryCondition::Periodic && front_bc == BoundaryCondition::Periodic)
         for (size_t y = 1; y <= max_y; ++y)
-            mirror(1, y, max_z, +domain_size[0], 0, -domain_size[2], 0, y, num_cells[2] - 1);
+            mirror(1, y, max_z, +domain_size[0], 0, -domain_size[2]);
 
     if (right_bc == BoundaryCondition::Periodic && back_bc == BoundaryCondition::Periodic)
         for (size_t y = 1; y <= max_y; ++y)
-            mirror(max_x, y, 1, -domain_size[0], 0, +domain_size[2], num_cells[0] - 1, y, 0);
+            mirror(max_x, y, 1, -domain_size[0], 0, +domain_size[2]);
 
     if (right_bc == BoundaryCondition::Periodic && front_bc == BoundaryCondition::Periodic)
         for (size_t y = 1; y <= max_y; ++y)
-            mirror(max_x, y, max_z, -domain_size[0], 0, -domain_size[2], num_cells[0] - 1, y, num_cells[2] - 1);
+            mirror(max_x, y, max_z, -domain_size[0], 0, -domain_size[2]);
 
     // y-z edges (x constant)
     if (bottom_bc == BoundaryCondition::Periodic && back_bc == BoundaryCondition::Periodic)
         for (size_t x = 1; x <= max_x; ++x)
-            mirror(x, 1, 1, 0, +domain_size[1], +domain_size[2], x, 0, 0);
+            mirror(x, 1, 1, 0, +domain_size[1], +domain_size[2]);
 
     if (bottom_bc == BoundaryCondition::Periodic && front_bc == BoundaryCondition::Periodic)
         for (size_t x = 1; x <= max_x; ++x)
-            mirror(x, 1, max_z, 0, +domain_size[1], -domain_size[2], x, 0, num_cells[2] - 1);
+            mirror(x, 1, max_z, 0, +domain_size[1], -domain_size[2]);
 
     if (top_bc == BoundaryCondition::Periodic && back_bc == BoundaryCondition::Periodic)
         for (size_t x = 1; x <= max_x; ++x)
-            mirror(x, max_y, 1, 0, -domain_size[1], +domain_size[2], x, num_cells[1] - 1, 0);
+            mirror(x, max_y, 1, 0, -domain_size[1], +domain_size[2]);
 
     if (top_bc == BoundaryCondition::Periodic && front_bc == BoundaryCondition::Periodic)
         for (size_t x = 1; x <= max_x; ++x)
-            mirror(x, max_y, max_z, 0, -domain_size[1], -domain_size[2], x, num_cells[1] - 1, num_cells[2] - 1);
+            mirror(x, max_y, max_z, 0, -domain_size[1], -domain_size[2]);
 
     //corners
     if (left_bc == BoundaryCondition::Periodic && bottom_bc == BoundaryCondition::Periodic && back_bc == BoundaryCondition::Periodic)
-        mirror(1, 1, 1, +domain_size[0], +domain_size[1], +domain_size[2], 0, 0, 0);
+        mirror(1, 1, 1, +domain_size[0], +domain_size[1], +domain_size[2]);
 
     if (left_bc == BoundaryCondition::Periodic && bottom_bc == BoundaryCondition::Periodic && front_bc == BoundaryCondition::Periodic)
-        mirror(1, 1, max_z, +domain_size[0], +domain_size[1], -domain_size[2], 0, 0, num_cells[2] - 1);
+        mirror(1, 1, max_z, +domain_size[0], +domain_size[1], -domain_size[2]);
 
     if (left_bc == BoundaryCondition::Periodic && top_bc == BoundaryCondition::Periodic && back_bc == BoundaryCondition::Periodic)
-        mirror(1, max_y, 1, +domain_size[0], -domain_size[1], +domain_size[2], 0, num_cells[1] - 1, 0);
+        mirror(1, max_y, 1, +domain_size[0], -domain_size[1], +domain_size[2]);
 
     if (left_bc == BoundaryCondition::Periodic && top_bc == BoundaryCondition::Periodic && front_bc == BoundaryCondition::Periodic)
-        mirror(1, max_y, max_z, +domain_size[0], -domain_size[1], -domain_size[2], 0, num_cells[1] - 1, num_cells[2] - 1);
+        mirror(1, max_y, max_z, +domain_size[0], -domain_size[1], -domain_size[2]);
 
     if (right_bc == BoundaryCondition::Periodic && bottom_bc == BoundaryCondition::Periodic && back_bc == BoundaryCondition::Periodic)
-        mirror(max_x, 1, 1, -domain_size[0], +domain_size[1], +domain_size[2], num_cells[0] - 1, 0, 0);
+        mirror(max_x, 1, 1, -domain_size[0], +domain_size[1], +domain_size[2]);
 
     if (right_bc == BoundaryCondition::Periodic && bottom_bc == BoundaryCondition::Periodic && front_bc == BoundaryCondition::Periodic)
-        mirror(max_x, 1, max_z, -domain_size[0], +domain_size[1], -domain_size[2], num_cells[0] - 1, 0, num_cells[2] - 1);
+        mirror(max_x, 1, max_z, -domain_size[0], +domain_size[1], -domain_size[2]);
 
     if (right_bc == BoundaryCondition::Periodic && top_bc == BoundaryCondition::Periodic && back_bc == BoundaryCondition::Periodic)
-        mirror(max_x, max_y, 1, -domain_size[0], -domain_size[1], +domain_size[2], num_cells[0] - 1, num_cells[1] - 1, 0);
+        mirror(max_x, max_y, 1, -domain_size[0], -domain_size[1], +domain_size[2]);
 
     if (right_bc == BoundaryCondition::Periodic && top_bc == BoundaryCondition::Periodic && front_bc == BoundaryCondition::Periodic)
-        mirror(max_x, max_y, max_z, -domain_size[0], -domain_size[1], -domain_size[2], num_cells[0] - 1, num_cells[1] - 1, num_cells[2] - 1);
+        mirror(max_x, max_y, max_z, -domain_size[0], -domain_size[1], -domain_size[2]);
 
 }
 /**
@@ -404,6 +415,16 @@ void LinkedCellContainer::forEachParticlePair(
         {-1, 1, 1}, {-1, 0, 1}, {-1, -1, 1}, {0, -1, 1}, {1, -1, 1}
     };
 
+    const double cutoffSquared = cutoff * cutoff;
+    const auto withinCutoff = [cutoffSquared](const Particle& a, const Particle& b) {
+        double distanceSquared = 0.0;
+        for (int d = 0; d < 3; ++d) {
+            const double delta = a.getX()[d] - b.getX()[d];
+            distanceSquared += delta * delta;
+        }
+        return distanceSquared <= cutoffSquared;
+    };
+
 #if defined(_OPENMP)
     int maxThreads = omp_get_max_threads();
 #else
@@ -437,6 +458,7 @@ void LinkedCellContainer::forEachParticlePair(
 				// 1. Pairs in the same cell
                 for (size_t i = 0; i < cell.size(); ++i) {
                     for (size_t j = i + 1; j < cell.size(); ++j) {
+                        if (!withinCutoff(cell[i], cell[j])) continue;
                         auto force = f(cell[i], cell[j]);
                         for (int d = 0; d < 3; ++d) {
                             if (parallel_strategy == 1) {
@@ -468,6 +490,7 @@ void LinkedCellContainer::forEachParticlePair(
                     }
                     for (auto& p1 : cell) {
                         for (auto& p2 : neighbor) {
+                            if (!withinCutoff(p1, p2)) continue;
                             auto force = f(p1, p2);
                             for (int d = 0; d < 3; ++d) {
                                 if (parallel_strategy == 1) {
